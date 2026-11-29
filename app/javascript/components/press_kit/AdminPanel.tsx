@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import React, { useId, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,7 +20,7 @@ import { orderPressPhotos } from "./photo-order"
 import TourDatesEditor, { withTourDateIds, type TourDate } from "./TourDatesEditor"
 
 interface AdminPanelProps {
-  isOpen: boolean
+  isNew: boolean
   onClose: () => void
   data: PressKitData
   photos?: { id: number | string; url: string; description?: string; tags?: any }[]
@@ -78,20 +78,22 @@ export interface PressKitData extends PressKitDesign {
   }[]
 }
 
-export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSave, onDesignPreview, style }: AdminPanelProps) {
+export function AdminPanel({ isNew, onClose, data, photos = EMPTY_PHOTOS, onSave, onDesignPreview, style }: AdminPanelProps) {
   const [formData, setFormData] = useState<PressKitData>(() => ({ ...data, tourDates: withTourDateIds(data.tourDates || []) }))
   const [published, setPublished] = useState<boolean>(!!(data && (data as any).published))
   const [saving, setSaving] = useState(false)
   const [previewing, setPreviewing] = useState(false)
+  const [activeTab, setActiveTab] = useState(isNew ? "bio" : "design")
+  const artistNameInputId = useId()
   const [prefillTick, setPrefillTick] = useState(0)
   const { toast } = useToast()
   const { username } = useParams()
   const { i18n } = useLocaleStore
   const orderedPhotos = orderPressPhotos(photos, formData.photo_ids)
+  const saveLabel = i18n.t(saving ? "press_kit.saving" : isNew && !published ? "press_kit.onboarding.save_draft" : "press_kit.save_changes")
 
-  // Sync local state when opening panel or when data prop changes
+  // Sync local state after a save or photo upload.
   React.useEffect(() => {
-    if (!isOpen) setPreviewing(false)
     setFormData((prev) => {
       // Merge incoming data but preserve already resolved selections unless backend explicitly provides them
       const next: any = { ...prev, ...data }
@@ -106,7 +108,7 @@ export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSav
       return next
     })
     setPublished(!!(data && (data as any).published))
-  }, [isOpen, data, photos])
+  }, [data, photos])
 
   // Prefill selector UI from stored playlist_ids (only for UI; persisted as IDs)
   React.useEffect(() => {
@@ -143,7 +145,7 @@ export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSav
     }
     fillPlaylistsFromIds()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, formData.playlist_ids, (data as any).playlist_ids, (data as any).selectedPlaylists])
+  }, [formData.playlist_ids, (data as any).playlist_ids, (data as any).selectedPlaylists])
 
   // Prefill selector UI from stored track_ids (only for UI; persisted as IDs)
   React.useEffect(() => {
@@ -180,9 +182,7 @@ export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSav
     }
     fillTracksFromIds()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, formData.track_ids, (data as any).track_ids, (data as any).selectedTracks])
-
-  if (!isOpen) return null
+  }, [formData.track_ids, (data as any).track_ids, (data as any).selectedTracks])
 
   const buildPayload = (): PressKitData => {
     const { selectedPlaylists, selectedTracks, ...payload } = formData
@@ -286,7 +286,7 @@ export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSav
         <span className="text-sm text-muted-foreground">{i18n.t("press_kit.templates.previewing")}</span>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setPreviewing(false)}>{i18n.t("press_kit.templates.back_to_editor")}</Button>
-          <Button onClick={handleSave} disabled={saving}>{i18n.t(saving ? "press_kit.saving" : "press_kit.save_changes")}</Button>
+          <Button onClick={handleSave} disabled={saving}>{saveLabel}</Button>
           <Button variant="ghost" onClick={onClose}>{i18n.t("press_kit.cancel")}</Button>
         </div>
       </div>
@@ -297,10 +297,19 @@ export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSav
     <Dialog.Root open onOpenChange={(open) => { if (!open) onClose() }}>
       <Dialog.Portal>
         <Dialog.Overlay style={style} className="fixed inset-0 z-50 bg-black/80" />
-        <Dialog.Content style={style} aria-describedby={undefined}
+        <Dialog.Content style={style} {...(!isNew && { "aria-describedby": undefined })}
           className="fixed inset-x-3 top-4 z-50 mx-auto flex h-[calc(100dvh-10rem)] max-h-[48rem] min-h-0 max-w-4xl flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-2xl outline-none sm:inset-x-6 sm:top-8">
         <div className="flex shrink-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6 border-b border-border">
-          <Dialog.Title className="text-xl font-bold sm:text-2xl">{i18n.t("press_kit.admin_panel")}</Dialog.Title>
+          <div className="space-y-1">
+            <Dialog.Title className="text-xl font-bold sm:text-2xl">
+              {i18n.t(isNew ? "press_kit.footer.create_yours" : "press_kit.admin_panel")}
+            </Dialog.Title>
+            {isNew && (
+              <Dialog.Description className="text-sm text-muted-foreground">
+                {i18n.t("press_kit.onboarding.editor_description")}
+              </Dialog.Description>
+            )}
+          </div>
 
           <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2 mr-4">
@@ -316,7 +325,7 @@ export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSav
 
             <div className="flex gap-3">
               <Button onClick={handleSave} className="bg-primary hover:bg-primary/90" disabled={saving}>
-                {saving ? i18n.t("press_kit.saving") : i18n.t("press_kit.save_changes")}
+                {saveLabel}
               </Button>
               <Button onClick={onClose} variant="outline">
                 {i18n.t("press_kit.cancel")}
@@ -326,7 +335,7 @@ export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSav
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <Tabs defaultValue="design" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="w-full flex-wrap justify-start border-b rounded-none h-auto p-0 bg-transparent">
               <TabsTrigger value="design" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
                 {i18n.t("press_kit.templates.title")}
@@ -399,8 +408,9 @@ export function AdminPanel({ isOpen, onClose, data, photos = EMPTY_PHOTOS, onSav
                   <h3 className="text-lg font-semibold">{i18n.t("press_kit.artist_info.title")}</h3>
 
                   <div className="space-y-2">
-                    <Label>{i18n.t("press_kit.artist_info.artist_name")}</Label>
+                    <Label htmlFor={artistNameInputId}>{i18n.t("press_kit.artist_info.artist_name")}</Label>
                     <Input
+                      id={artistNameInputId}
                       value={formData.artistName}
                       onChange={(e) => setFormData({ ...formData, artistName: e.target.value })}
                       placeholder="NEON PULSE"

@@ -51,43 +51,65 @@ interface PerformerService {
   service_price_rules?: PerformerServicePriceRule[]
 }
 
+const emptyPressKit: PressKitData = {
+  artistName: "",
+  tagline: "",
+  location: "",
+  listeners: "",
+  bio: {
+    intro: "",
+    career: "",
+    sound: "",
+  },
+  achievements: [],
+  genres: [],
+  socialLinks: [],
+  contacts: [],
+  tourDates: [],
+  technicalRider: "",
+  pressPhotos: [],
+  externalMusicLinks: [],
+  videos: [],
+  template: "classic",
+  theme: "dark",
+}
+
+function withPressKitDefaults(data: PressKitData): PressKitData {
+  return { ...emptyPressKit, ...data, bio: { ...emptyPressKit.bio, ...data.bio } }
+}
+
 export default function PressKitPage() {
   const { username } = useParams()
-  const [searchParams] = useSearchParams()
-  const { currentUser } = useAuthStore()
+  const currentUser = useAuthStore((state) => state.currentUser)
+  if (!username) return null
+
+  const owner = currentUser?.username === username ? currentUser : null
+  return (
+    <PressKitProfile
+      key={`${username}:${owner?.id ?? ""}`}
+      username={username}
+      ownerName={owner ? owner.display_name?.trim() || username : undefined}
+    />
+  )
+}
+
+function PressKitProfile({ username, ownerName }: { username: string; ownerName?: string }) {
+  const [searchParams, setSearchParams] = useSearchParams()
   const { toast } = useToast()
   const { i18n } = useLocaleStore
   const [themeOverride, setThemeOverride] = useState<boolean | null>(null)
   const [previewDesign, setPreviewDesign] = useState<PressKitDesign | null>(null)
   const [activeSection, setActiveSection] = useState("")
   const sectionsRef = useRef<Record<string, HTMLElement | null>>({})
-  const [isAdminOpen, setIsAdminOpen] = useState(false)
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [metadata, setMetadata] = useState<PageMetadata | null>(null)
   usePageMetadata(metadata)
-  const [pressKitData, setPressKitData] = useState<PressKitData>({
-    artistName: "",
-    tagline: "",
-    location: "",
-    listeners: "",
-    bio: {
-      intro: "",
-      career: "",
-      sound: ""
-    },
-    achievements: [],
-    genres: [],
-    socialLinks: [],
-    contacts: [],
-    tourDates: [],
-    technicalRider: "",
-    pressPhotos: [],
-    externalMusicLinks: [],
-    videos: [],
-    template: "classic",
-    theme: "dark",
-  })
+  const [pressKitData, setPressKitData] = useState<PressKitData>(() => ({
+    ...emptyPressKit,
+    artistName: ownerName ?? "",
+  }))
   const [playlists, setPlaylists] = useState<any[]>([])
   const [tracks, setTracks] = useState<any[]>([])
   const [photos, setPhotos] = useState<any[]>([])
@@ -99,7 +121,8 @@ export default function PressKitPage() {
   const hasTechnicalRider = Boolean(pressKitData.technicalRider?.trim())
   const present = (v: any) => S(v).trim().length > 0
 
-  const isOwner = currentUser && currentUser.username === username
+  const isOwner = ownerName !== undefined
+  const isAdminOpen = isOwner && searchParams.get("edit") === "1"
   const setSectionRef = (id: string) => (el: HTMLElement | null) => {
     sectionsRef.current[id] = el
   }
@@ -137,7 +160,15 @@ export default function PressKitPage() {
   const layout = templateLayout[template]
   const pageStyle = templateStyle(template, isDark)
   const heroPhoto = visiblePhotos.find((photo) => String(photo.id) === String(design.heroPhotoId)) || visiblePhotos[0]
-  const closeAdmin = () => { setIsAdminOpen(false); setPreviewDesign(null) }
+  const setEditorOpen = (open: boolean) => {
+    if (!open) setPreviewDesign(null)
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params)
+      if (open) next.set("edit", "1")
+      else next.delete("edit")
+      return next
+    }, { replace: true })
+  }
   const videos = (pressKitData.videos || []).filter((video) => resolveVideoSource(video.url))
   const hasBioText = [bio.career, bio.sound].some(present)
   const hasBioSection = hasBioText || achievements.some(present) || genres.some(present)
@@ -157,45 +188,36 @@ export default function PressKitPage() {
   ]
 
   useEffect(() => {
-    loadPressKit()
-  }, [username])
+    const controller = new AbortController()
+    const { signal } = controller
 
-  useEffect(() => {
-    if (isOwner && searchParams.get("edit") === "1") setIsAdminOpen(true)
-  }, [isOwner, searchParams])
+    const loadPressKit = async () => {
+      try {
+        const response = await get(`/${username}/press-kit.json`, { signal })
+        if (!response.ok) throw new Error("Could not load press kit")
 
-  const loadPressKit = async () => {
-    setMetadata(null)
-    try {
-      const response = await get(`/${username}/press-kit.json`)
-      
-      if ((response as any).ok) {
         const data = await response.json
+        if (signal.aborted) return
+
         setMetadata(data.seo || null)
-        if (data.press_kit && data.press_kit.data) {
-          setPressKitData(data.press_kit.data)
-          setHasPressKit(true)
-          setThemeOverride(null)
-        } else {
-          setHasPressKit(false)
-        }
-        // Load photos from the queryable association
-        if (data.press_kit && data.press_kit.photos) {
-          setPhotos(data.press_kit.photos)
-        }
+        if (data.press_kit?.data) setPressKitData(withPressKitDefaults(data.press_kit.data))
+        setHasPressKit(Boolean(data.press_kit))
+        setPhotos(data.press_kit?.photos || [])
         setPerformerServices(data.press_kit?.performer_services || [])
-      } else {
-        setHasPressKit(false)
-        setPerformerServices([])
+      } catch (error) {
+        if (!signal.aborted) console.error("Error loading press kit:", error)
+      } finally {
+        if (!signal.aborted) setLoading(false)
       }
-    } catch (error) {
-      console.error('Error loading press kit:', error)
-    } finally {
-      setLoading(false)
     }
-  }
+
+    loadPressKit()
+    return () => controller.abort()
+  }, [username, loadAttempt])
 
   const handleSaveData = async (newData: PressKitData) => {
+    if (!isOwner) throw new Error(i18n.t("press_kit.failed_to_save"))
+
     try {
       const response = await patch(`/${username}/press-kit.json`, {
         body: JSON.stringify({
@@ -210,7 +232,7 @@ export default function PressKitPage() {
         setMetadata(data.seo || null)
         // Update press kit data from the response (includes cleaned up photo URLs)
         if (data.press_kit && data.press_kit.data) {
-          setPressKitData(data.press_kit.data)
+          setPressKitData(withPressKitDefaults(data.press_kit.data))
           setHasPressKit(true)
           setThemeOverride(null)
         }
@@ -218,10 +240,6 @@ export default function PressKitPage() {
         if (data.press_kit && data.press_kit.photos) {
           setPhotos(data.press_kit.photos)
         }
-        toast({
-          title: "Success",
-          description: data.message || "Press kit updated successfully"
-        })
       } else {
         const data = await response.json
         throw new Error(data.errors?.join(", ") || i18n.t("press_kit.failed_to_save"))
@@ -699,8 +717,10 @@ export default function PressKitPage() {
     )
   }
 
-  // Empty state when there is no press kit yet
-  if (hasPressKit === false && !isOwner) {
+  const loadFailed = hasPressKit === null
+  if (loadFailed || (!hasPressKit && !isAdminOpen)) {
+    const message = loadFailed ? "load_error" : isOwner ? "onboarding" : "empty_state"
+
     return (
       <div className="flow-root min-h-screen bg-background text-foreground relative" style={pageStyle} data-template={template}>
         <main className="max-w-3xl mx-auto px-6 sm:px-8 lg:px-16 py-24">
@@ -711,6 +731,7 @@ export default function PressKitPage() {
             <div className="relative space-y-6 text-center">
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border bg-secondary/60 mx-auto">
                 <svg
+                  aria-hidden="true"
                   className="h-5 w-5 text-muted-foreground"
                   viewBox="0 0 24 24"
                   fill="none"
@@ -724,16 +745,20 @@ export default function PressKitPage() {
                 </svg>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-bold">{i18n.t("press_kit.empty_state.title")}</h1>
-              <p className="text-muted-foreground">
-                {i18n.t("press_kit.empty_state.description")}
-              </p>
-
+              <h1 className="text-2xl sm:text-3xl font-bold">{i18n.t(`press_kit.${message}.title`)}</h1>
+              <p className="text-muted-foreground">{i18n.t(`press_kit.${message}.description`)}</p>
+              {loadFailed ? (
+                <Button onClick={() => { setLoading(true); setLoadAttempt((attempt) => attempt + 1) }}>
+                  {i18n.t("press_kit.load_error.retry")}
+                </Button>
+              ) : isOwner && (
+                <Button onClick={() => setEditorOpen(true)}>{i18n.t("press_kit.footer.create_yours")}</Button>
+              )}
             </div>
           </div>
         </main>
 
-        <footer className="mx-auto max-w-6xl px-6 pb-12"><PressKitBranding /></footer>
+        <footer className="mx-auto max-w-6xl px-6 pb-12"><PressKitBranding showCreateLink={!isOwner} /></footer>
 
       </div>
     )
@@ -741,11 +766,11 @@ export default function PressKitPage() {
 
   return (
     <div className="flow-root min-h-screen bg-background text-foreground relative" style={pageStyle} data-template={template}>
-      {isOwner && (
+      {isOwner && hasPressKit && (
         <button
-          onClick={() => setIsAdminOpen(true)}
+          onClick={() => setEditorOpen(true)}
           className="fixed top-6 right-6 z-40 p-3 rounded-full bg-primary/10 border border-primary/20 hover:bg-primary/20 hover:border-primary/40 transition-all duration-300 group"
-          aria-label="Open admin panel"
+          aria-label={i18n.t("press_kit.admin_panel")}
         >
           <svg
             className="w-5 h-5 text-primary group-hover:rotate-12 transition-transform duration-300"
@@ -763,15 +788,17 @@ export default function PressKitPage() {
         </button>
       )}
 
-      <AdminPanel
-        isOpen={isAdminOpen}
-        onClose={closeAdmin}
-        data={pressKitData}
-        photos={photos}
-        onSave={handleSaveData}
-        onDesignPreview={setPreviewDesign}
-        style={pageStyle}
-      />
+      {isAdminOpen && (
+        <AdminPanel
+          isNew={!hasPressKit}
+          onClose={() => setEditorOpen(false)}
+          data={pressKitData}
+          photos={photos}
+          onSave={handleSaveData}
+          onDesignPreview={setPreviewDesign}
+          style={pageStyle}
+        />
+      )}
 
       <nav className="fixed left-8 top-1/2 -translate-y-1/2 z-10 hidden lg:block">
         <div className="flex flex-col gap-4">
@@ -1355,7 +1382,7 @@ export default function PressKitPage() {
               </Button>
             </div>
           </div>
-          <PressKitBranding />
+          <PressKitBranding showCreateLink={!isOwner} />
         </footer>
       </main>
     </div>

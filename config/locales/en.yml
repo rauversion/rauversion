@@ -3541,7 +3541,7 @@ en:
         square: "Square · 1:1"
     updated_successfully: Press kit updated successfully
     title: Press Kit
-    admin_panel: Admin Panel
+    admin_panel: Edit your press kit
     save_changes: Save Changes
     cancel: Cancel
     download_pdf: Download PDF
@@ -3552,6 +3552,15 @@ en:
     error: Error
     failed_to_save: Failed to save press kit
     loading: Loading press kit...
+    load_error:
+      title: "Couldn’t load the press kit"
+      description: "Try again to open the press kit."
+      retry: "Try again"
+    onboarding:
+      title: "Your press kit starts here"
+      description: "Bring your bio, music, photos and booking info together on one page."
+      editor_description: "Start with your artist name and a short bio. You can save a draft and publish it when you’re ready."
+      save_draft: "Save draft"
     sections:
       bio_info: Bio & Info
       music: Music

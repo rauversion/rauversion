@@ -3599,7 +3599,7 @@ es:
         square: "Cuadrado · 1:1"
     updated_successfully: Kit de prensa actualizado exitosamente
     title: Kit de Prensa
-    admin_panel: Panel de Administración
+    admin_panel: Edita tu press kit
     save_changes: Guardar Cambios
     cancel: Cancelar
     download_pdf: Descargar PDF
@@ -3610,6 +3610,15 @@ es:
     error: Error
     failed_to_save: Error al guardar el kit de prensa
     loading: Cargando kit de prensa...
+    load_error:
+      title: "No se pudo cargar el press kit"
+      description: "Vuelve a intentar para abrir el press kit."
+      retry: "Reintentar"
+    onboarding:
+      title: "Tu press kit empieza aquí"
+      description: "Reúne tu bio, música, fotos y datos de contacto en una sola página."
+      editor_description: "Parte por tu nombre artístico y una bio breve. Puedes guardar un borrador y publicarlo cuando esté listo."
+      save_draft: "Guardar borrador"
     sections:
       bio_info: Bio e Info
       music: Música

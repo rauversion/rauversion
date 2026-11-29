@@ -2726,7 +2726,7 @@
         "placeholder": "Achievement...",
         "title": "Achievements"
       },
-      "admin_panel": "Admin Panel",
+      "admin_panel": "Edit your press kit",
       "agent": "Agent",
       "artist_info": {
         "artist_name": "Artist Name",
@@ -2817,6 +2817,11 @@
         "placeholder": "Genre...",
         "title": "Genres"
       },
+      "load_error": {
+        "description": "Try again to open the press kit.",
+        "retry": "Try again",
+        "title": "Couldn’t load the press kit"
+      },
       "loading": "Loading press kit...",
       "music": {
         "add_link": "Add Link",
@@ -2852,6 +2857,12 @@
         "music": "Recent Releases",
         "photos": "Press Photos",
         "press": "Press & Reviews"
+      },
+      "onboarding": {
+        "description": "Bring your bio, music, photos and booking info together on one page.",
+        "editor_description": "Start with your artist name and a short bio. You can save a draft and publish it when you’re ready.",
+        "save_draft": "Save draft",
+        "title": "Your press kit starts here"
       },
       "photo_order": {
         "drag": "Move photo %{number}",
@@ -8579,7 +8590,7 @@
         "placeholder": "Logro...",
         "title": "Logros"
       },
-      "admin_panel": "Panel de Administración",
+      "admin_panel": "Edita tu press kit",
       "agent": "Agente",
       "artist_info": {
         "artist_name": "Nombre del Artista",
@@ -8670,6 +8681,11 @@
         "placeholder": "Género...",
         "title": "Géneros"
       },
+      "load_error": {
+        "description": "Vuelve a intentar para abrir el press kit.",
+        "retry": "Reintentar",
+        "title": "No se pudo cargar el press kit"
+      },
       "loading": "Cargando kit de prensa...",
       "music": {
         "add_link": "Agregar Enlace",
@@ -8705,6 +8721,12 @@
         "music": "Lanzamientos Recientes",
         "photos": "Fotos de Prensa",
         "press": "Prensa y Reseñas"
+      },
+      "onboarding": {
+        "description": "Reúne tu bio, música, fotos y datos de contacto en una sola página.",
+        "editor_description": "Parte por tu nombre artístico y una bio breve. Puedes guardar un borrador y publicarlo cuando esté listo.",
+        "save_draft": "Guardar borrador",
+        "title": "Tu press kit empieza aquí"
       },
       "photo_order": {
         "drag": "Mover foto %{number}",
