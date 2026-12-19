@@ -730,6 +730,7 @@ module Admin
               { key: "music_links", label: "Music links", type: "textarea", readonly: true },
               { key: "status", label: "Status", type: "text", readonly: true },
               { key: "review_notes", label: "Review notes", type: "textarea", readonly: true },
+              { key: "artist_profile_id", label: "Existing KMA artist profile ID to link", type: "number", value: ->(_application) { nil } },
               { key: "notes", label: "Reviewer notes for this action", type: "textarea", value: ->(_application) { nil } }
             ],
             permitted_fields: [],
@@ -754,7 +755,13 @@ module Admin
               } }
             ],
             row_actions: lambda { |application|
-              [{ key: "review", label: "Review", kind: "navigate", to: "/admin/kma_artist_applications/#{application.id}" }]
+              [
+                { key: "review", label: "Review", kind: "navigate", to: "/admin/kma_artist_applications/#{application.id}" },
+                { key: "start_review", label: "Start review", kind: "custom", endpoint: "/api/admin/kma_artist_applications/#{application.id}/actions/start_review" },
+                { key: "request_information", label: "Request information", kind: "custom", requires_payload: true, endpoint: "/api/admin/kma_artist_applications/#{application.id}/actions/request_information" },
+                { key: "accept", label: "Accept application", kind: "custom", requires_payload: true, endpoint: "/api/admin/kma_artist_applications/#{application.id}/actions/accept" },
+                { key: "decline", label: "Decline application", kind: "custom", requires_payload: true, endpoint: "/api/admin/kma_artist_applications/#{application.id}/actions/decline" }
+              ]
             }
           },
           kma_legacy_artist_claims: {
@@ -810,7 +817,13 @@ module Admin
               } }
             ],
             row_actions: lambda { |claim|
-              [{ key: "review", label: "Review", kind: "navigate", to: "/admin/kma_legacy_artist_claims/#{claim.id}" }]
+              [
+                { key: "review", label: "Review", kind: "navigate", to: "/admin/kma_legacy_artist_claims/#{claim.id}" },
+                { key: "start_review", label: "Start review", kind: "custom", endpoint: "/api/admin/kma_legacy_artist_claims/#{claim.id}/actions/start_review" },
+                { key: "request_information", label: "Request information", kind: "custom", requires_payload: true, endpoint: "/api/admin/kma_legacy_artist_claims/#{claim.id}/actions/request_information" },
+                { key: "approve_claim", label: "Verify and grant profile access", kind: "custom", requires_payload: true, endpoint: "/api/admin/kma_legacy_artist_claims/#{claim.id}/actions/approve_claim" },
+                { key: "decline", label: "Decline claim", kind: "custom", requires_payload: true, endpoint: "/api/admin/kma_legacy_artist_claims/#{claim.id}/actions/decline" }
+              ]
             }
           }
         }
