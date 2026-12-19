@@ -16,7 +16,7 @@ export default function KmaArtistCatalogueShow() {
     const load = async () => {
       setLoading(true)
       try {
-        const response = await get(`/catalogue/artists/${encodeURIComponent(slug)}.json`, { responseKind: "json" })
+        const response = await get(`/artists/${encodeURIComponent(slug)}.json`, { responseKind: "json" })
         if (!response.ok) throw new Error("This artist profile could not be found.")
         const result = await response.json
         if (!cancelled) setData(result)
@@ -51,7 +51,7 @@ export default function KmaArtistCatalogueShow() {
   }
 
   if (loading) return <main className="min-h-screen bg-[#faf8f3] px-6 py-16 text-[#0a0a08]">Loading artist record…</main>
-  if (error || !data) return <main className="min-h-screen bg-[#faf8f3] px-6 py-16 text-[#0a0a08]"><p>{error || "Artist not found."}</p><Link className="mt-6 inline-block text-[#9a7938]" to="/catalogue/artists">← Back to catalogue</Link></main>
+  if (error || !data) return <main className="min-h-screen bg-[#faf8f3] px-6 py-16 text-[#0a0a08]"><p>{error || "Artist not found."}</p><Link className="mt-6 inline-block text-[#9a7938]" to="/artists">← Back to catalogue</Link></main>
 
   const artist = data.artist
   return (
