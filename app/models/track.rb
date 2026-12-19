@@ -69,7 +69,7 @@ class Track < ApplicationRecord
   attr_accessor :step, :tab
 
   scope :for_tenant, ->(tenant = Current.tenant) { tenant.present? ? where(tenant_id: tenant.id) : none }
-  scope :published, -> { for_tenant.where(private: false, editorial_status: %w[approved legacy]) }
+  scope :published, -> { for_tenant.where(private: false, editorial_status: %w[approved legacy]).where.not(rights_status: %w[disputed restricted]) }
   # scope :private, -> { where.not(:private => true)}
   scope :latests, -> { order("id desc") }
 
