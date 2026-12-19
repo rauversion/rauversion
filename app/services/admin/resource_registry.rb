@@ -153,7 +153,7 @@ module Admin
             order: ->(relation) { relation.includes(:user).order(id: :desc) },
             scopes: [
               { key: "all", label: "All", apply: ->(relation) { relation } },
-              { key: "published", label: "Public", apply: ->(relation) { relation.where(private: [false, nil]) } },
+              { key: "published", label: "Public", apply: ->(relation) { relation.where(private: [false, nil], editorial_status: %w[approved legacy]) } },
               { key: "private", label: "Private", apply: ->(relation) { relation.where(private: true) } },
               { key: "processed", label: "Processed", apply: ->(relation) { relation.where(state: "processed") } },
               { key: "pending", label: "Processing pending", apply: ->(relation) { relation.where(state: "pending") } },
