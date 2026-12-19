@@ -77,4 +77,38 @@ RSpec.describe "KMA public catalogue intake", type: :request do
       expect(Kma::LegacyArtistClaim.count).to eq(0)
     end
   end
+  describe "public track access" do
+    it "does not expose a new track while it awaits editorial review" do
+      artist = create(:user)
+      track = create(
+        :track,
+        tenant: tenant,
+        user: artist,
+        private: false,
+        editorial_status: "pending_review",
+        rights_status: "unverified"
+      )
+
+      get track_path(track, format: :json)
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "does not expose a rights-held track even when it has a signed private URL" do
+      artist = create(:user)
+      track = create(
+        :track,
+        tenant: tenant,
+        user: artist,
+        private: true,
+        editorial_status: "rights_hold",
+        rights_status: "disputed"
+      )
+
+      get private_track_path(track.signed_id, format: :json)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
 end
