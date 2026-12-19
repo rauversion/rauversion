@@ -10,6 +10,7 @@ module Kma
     belongs_to :reviewed_by, class_name: "User", optional: true
 
     validates :claimant_name, :email, :relationship, :authority_statement, presence: true
+    validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
     validates :status, inclusion: { in: STATUSES }
     validate :claim_profile_must_be_in_same_tenant
 
