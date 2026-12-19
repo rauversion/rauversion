@@ -15,7 +15,7 @@ json.track do
     json.video_url MediaStreamUrl.for(video_media)
   end
   json.artist_name @track.artists.any? ? @track.artists.map(&:display_name).reject(&:blank?).join(", ") : (@track.artist.presence || @track.user.display_name)
-  json.album_title @track.album_title.presence || @track.release_title.presence || @track.playlists.find { |playlist| %w[album ep single compilation].include?(playlist.playlist_type.to_s) }&.title || "Rauversion"
+  json.album_title @track.album_title.presence || @track.release_title.presence || @track.playlists.find { |playlist| %w[album ep single compilation].include?(playlist.playlist_type.to_s) }&.title || "KMA"
   json.likes_count @track.respond_to?(:likes_count) ? @track.likes_count.to_i : @track.likes.count
   json.like_id @track.respond_to?(:like_id) && @track.like_id.present?
   json.liked_by_current_user @track.respond_to?(:like_id) && @track.like_id.present?
@@ -38,7 +38,7 @@ json.track do
 end
 
 # Get the playlist from the store if available
-playlist = Track.where(id: params[:playlist_ids]&.split(','))
+playlist = Track.published.where(id: params[:playlist_ids]&.split(','))
                 .with_attached_cover
                 .includes(user: {avatar_attachment: :blob})
                 .order(created_at: :desc)
@@ -47,7 +47,7 @@ json.playlist playlist.map(&:id) if playlist.present?
 
 # Add next and previous track information
 json.next_track do
-  next_track = Track.where("id > ?", @track.id).order(id: :asc).first
+  next_track = Track.published.where("id > ?", @track.id).order(id: :asc).first
   if next_track
     json.id next_track.id
     json.title next_track.title
@@ -56,7 +56,7 @@ json.next_track do
 end
 
 json.previous_track do
-  prev_track = Track.where("id < ?", @track.id).order(id: :desc).first
+  prev_track = Track.published.where("id < ?", @track.id).order(id: :desc).first
   if prev_track
     json.id prev_track.id
     json.title prev_track.title
