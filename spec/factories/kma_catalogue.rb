@@ -8,6 +8,14 @@ FactoryBot.define do
     metadata { {} }
   end
 
+  factory :kma_artist_profile_track, class: "Kma::ArtistProfileTrack" do
+    association :tenant
+    association :artist_profile, factory: :kma_artist_profile
+    association :track
+    role { "primary_artist" }
+    position { 0 }
+  end
+
   factory :kma_artist_profile_manager, class: "Kma::ArtistProfileManager" do
     association :artist_profile, factory: :kma_artist_profile
     association :user
