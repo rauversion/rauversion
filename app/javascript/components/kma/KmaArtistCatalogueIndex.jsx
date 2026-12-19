@@ -73,7 +73,7 @@ export default function KmaArtistCatalogueIndex() {
 
         <div className="mt-10 grid gap-px border border-[#d9d3c6] bg-[#d9d3c6] sm:grid-cols-2 lg:grid-cols-3">
           {artists.map((artist, index) => (
-            <Link key={artist.id} to={`/catalogue/artists/${artist.slug}`} className="group flex min-h-64 flex-col justify-between bg-[#faf8f3] p-6 transition hover:bg-white sm:p-8">
+            <Link key={artist.id} to={`/artists/${artist.slug}`} className="group flex min-h-64 flex-col justify-between bg-[#faf8f3] p-6 transition hover:bg-white sm:p-8">
               <div>
                 <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-[0.2em] text-[#9a7938]">
                   <span>{artist.catalogue_tier}</span>
