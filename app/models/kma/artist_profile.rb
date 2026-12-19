@@ -7,6 +7,8 @@ module Kma
     CLAIM_STATUSES = %w[unclaimed claim_pending claimed disputed].freeze
 
     belongs_to :tenant
+    has_many :profile_tracks, class_name: "Kma::ArtistProfileTrack", foreign_key: :artist_profile_id, dependent: :destroy
+    has_many :tracks, through: :profile_tracks
     has_many :profile_managers,
       class_name: "Kma::ArtistProfileManager",
       foreign_key: :artist_profile_id,
