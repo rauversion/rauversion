@@ -15,6 +15,11 @@ json.track do
     json.video_url MediaStreamUrl.for(video_media)
   end
   json.artist_name @track.artists.any? ? @track.artists.map(&:display_name).reject(&:blank?).join(", ") : (@track.artist.presence || @track.user.display_name)
+  json.kma_artist_profiles @track.kma_artist_profiles.published do |profile|
+    json.id profile.id
+    json.slug profile.slug
+    json.display_name profile.display_name
+  end
   json.album_title @track.album_title.presence || @track.release_title.presence || @track.playlists.find { |playlist| %w[album ep single compilation].include?(playlist.playlist_type.to_s) }&.title || "KMA"
   json.likes_count @track.respond_to?(:likes_count) ? @track.likes_count.to_i : @track.likes.count
   json.like_id @track.respond_to?(:like_id) && @track.like_id.present?
