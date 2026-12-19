@@ -33,6 +33,7 @@ module Kma
     scope :living, -> { where(life_status: "living") }
     scope :deceased, -> { where(life_status: "deceased") }
 
+    before_validation -> { self.tenant ||= Current.tenant }, on: :create
     before_validation :set_slug, if: -> { slug.blank? && display_name.present? }
 
     def published?
