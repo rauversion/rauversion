@@ -2,7 +2,7 @@ module Admin
   class ResourceRegistry
     class ResourceNotFound < StandardError; end
     class ActionFailed < StandardError; end
-    TENANT_RESOURCE_KEYS = %i[tracks events posts].freeze
+    TENANT_RESOURCE_KEYS = %i[tracks events posts kma_artist_profiles kma_artist_applications kma_legacy_artist_claims].freeze
 
     class << self
       def nav_items(platform_admin: true)
@@ -641,6 +641,171 @@ module Admin
                 )
               end
               actions
+            }
+          },
+          kma_artist_profiles: {
+            label: "KMA Artist Profiles",
+            icon: "Mic2",
+            model: Kma::ArtistProfile,
+            description: "Create and curate artist identities independently of user accounts.",
+            creatable: true,
+            editable: true,
+            destroyable: false,
+            search_fields: %w[display_name slug biography country region],
+            order: ->(relation) { relation.order(updated_at: :desc) },
+            scopes: [
+              { key: "all", label: "All profiles", apply: ->(relation) { relation } },
+              { key: "unpublished", label: "Unpublished", apply: ->(relation) { relation.where(published_at: nil) } },
+              { key: "published", label: "Published", apply: ->(relation) { relation.where.not(published_at: nil) } },
+              { key: "heritage", label: "Heritage", apply: ->(relation) { relation.where(catalogue_tier: "heritage") } },
+              { key: "unclaimed", label: "Unclaimed", apply: ->(relation) { relation.where(claim_status: "unclaimed") } }
+            ],
+            columns: [
+              { key: "id", label: "ID", type: "number", value: ->(profile) { profile.id } },
+              { key: "display_name", label: "Artist", type: "text", value: ->(profile) { profile.display_name } },
+              { key: "life_status", label: "Life status", type: "badge", value: ->(profile) { profile.life_status } },
+              { key: "catalogue_tier", label: "Catalogue", type: "text", value: ->(profile) { profile.catalogue_tier } },
+              { key: "claim_status", label: "Claim", type: "badge", value: ->(profile) { profile.claim_status } },
+              { key: "published_at", label: "Published", type: "datetime", value: ->(profile) { profile.published_at } }
+            ],
+            form_fields: [
+              { key: "display_name", label: "Artist name", type: "text", required: true },
+              { key: "slug", label: "Slug", type: "text" },
+              { key: "biography", label: "Biography", type: "textarea" },
+              { key: "country", label: "Country", type: "text" },
+              { key: "region", label: "Region", type: "text" },
+              { key: "life_status", label: "Life status", type: "select", options: %w[living deceased unknown] },
+              { key: "catalogue_tier", label: "Catalogue tier", type: "select", options: %w[heritage established emerging] },
+              { key: "claim_status", label: "Claim status", type: "text", readonly: true },
+              { key: "published_at", label: "Published at", type: "datetime", readonly: true }
+            ],
+            permitted_fields: %i[display_name slug biography country region life_status catalogue_tier],
+            custom_actions: [
+              {
+                key: "publish_profile",
+                label: "Publish artist profile",
+                run: lambda { |profile|
+                  profile.update!(published_at: profile.published_at || Time.current)
+                  { message: "Artist profile published. Recordings remain subject to separate rights clearance." }
+                }
+              }
+            ],
+            row_actions: lambda { |profile|
+              [
+                { key: "review", label: "Review", kind: "navigate", to: "/admin/kma_artist_profiles/#{profile.id}" }
+              ]
+            }
+          },
+          kma_artist_applications: {
+            label: "Artist Applications",
+            icon: "FileCheck",
+            model: Kma::ArtistApplication,
+            description: "Review artist applications before creating or publishing artist catalogue entries.",
+            creatable: false,
+            editable: false,
+            destroyable: false,
+            search_fields: %w[artist_name contact_name email country],
+            order: ->(relation) { relation.order(submitted_at: :desc) },
+            scopes: %w[submitted under_review needs_information accepted declined].map { |status|
+              { key: status, label: status.humanize, apply: ->(relation) { relation.where(status: status) } }
+            }.prepend({ key: "all", label: "All", apply: ->(relation) { relation } }),
+            columns: [
+              { key: "id", label: "ID", type: "number", value: ->(application) { application.id } },
+              { key: "artist_name", label: "Artist", type: "text", value: ->(application) { application.artist_name } },
+              { key: "contact_name", label: "Contact", type: "text", value: ->(application) { application.contact_name } },
+              { key: "email", label: "Email", type: "text", value: ->(application) { application.email } },
+              { key: "country", label: "Country", type: "text", value: ->(application) { application.country } },
+              { key: "status", label: "Status", type: "badge", value: ->(application) { application.status } },
+              { key: "submitted_at", label: "Submitted", type: "datetime", value: ->(application) { application.submitted_at } }
+            ],
+            form_fields: [
+              { key: "artist_name", label: "Artist name", type: "text", readonly: true },
+              { key: "contact_name", label: "Contact", type: "text", readonly: true },
+              { key: "email", label: "Email", type: "text", readonly: true },
+              { key: "country", label: "Country", type: "text", readonly: true },
+              { key: "biography", label: "Biography", type: "textarea", readonly: true },
+              { key: "rights_declaration", label: "Rights declaration", type: "textarea", readonly: true },
+              { key: "music_links", label: "Music links", type: "textarea", readonly: true },
+              { key: "status", label: "Status", type: "text", readonly: true },
+              { key: "review_notes", label: "Review notes", type: "textarea", readonly: true }
+            ],
+            permitted_fields: [],
+            custom_actions: [
+              { key: "start_review", label: "Start review", run: lambda { |application|
+                application.start_review!(reviewer: Current.user)
+                { message: "Application moved to review." }
+              } },
+              { key: "request_information", label: "Request information", run: lambda { |application, payload|
+                application.request_information!(reviewer: Current.user, notes: payload["notes"])
+                { message: "Further information requested." }
+              } },
+              { key: "accept", label: "Accept application", run: lambda { |application, payload|
+                profile = Kma::ArtistProfile.find_by(id: payload["artist_profile_id"], tenant_id: Current.tenant.id)
+                raise ActionFailed, "Select an existing KMA artist profile first." unless profile
+                application.accept!(reviewer: Current.user, artist_profile: profile)
+                { message: "Application accepted and linked to the artist profile." }
+              } },
+              { key: "decline", label: "Decline application", run: lambda { |application, payload|
+                application.decline!(reviewer: Current.user, notes: payload["notes"])
+                { message: "Application declined with review notes." }
+              } }
+            ],
+            row_actions: lambda { |application|
+              [{ key: "review", label: "Review", kind: "navigate", to: "/admin/kma_artist_applications/#{application.id}" }]
+            }
+          },
+          kma_legacy_artist_claims: {
+            label: "Legacy Artist Claims",
+            icon: "Users",
+            model: Kma::LegacyArtistClaim,
+            description: "Verify family and estate representatives before granting profile access.",
+            creatable: false,
+            editable: false,
+            destroyable: false,
+            search_fields: %w[claimant_name email relationship],
+            order: ->(relation) { relation.order(submitted_at: :desc) },
+            scopes: %w[submitted under_review needs_information approved declined].map { |status|
+              { key: status, label: status.humanize, apply: ->(relation) { relation.where(status: status) } }
+            }.prepend({ key: "all", label: "All", apply: ->(relation) { relation } }),
+            columns: [
+              { key: "id", label: "ID", type: "number", value: ->(claim) { claim.id } },
+              { key: "claimant_name", label: "Claimant", type: "text", value: ->(claim) { claim.claimant_name } },
+              { key: "email", label: "Email", type: "text", value: ->(claim) { claim.email } },
+              { key: "relationship", label: "Relationship", type: "text", value: ->(claim) { claim.relationship } },
+              { key: "artist_profile", label: "Artist", type: "text", value: ->(claim) { claim.artist_profile.display_name } },
+              { key: "status", label: "Status", type: "badge", value: ->(claim) { claim.status } },
+              { key: "submitted_at", label: "Submitted", type: "datetime", value: ->(claim) { claim.submitted_at } }
+            ],
+            form_fields: [
+              { key: "claimant_name", label: "Claimant", type: "text", readonly: true },
+              { key: "email", label: "Email", type: "text", readonly: true },
+              { key: "relationship", label: "Relationship", type: "text", readonly: true },
+              { key: "authority_statement", label: "Authority statement", type: "textarea", readonly: true },
+              { key: "status", label: "Status", type: "text", readonly: true },
+              { key: "verification_reference", label: "Verification reference", type: "text", readonly: true },
+              { key: "review_notes", label: "Review notes", type: "textarea", readonly: true }
+            ],
+            permitted_fields: [],
+            custom_actions: [
+              { key: "start_review", label: "Start review", run: lambda { |claim|
+                claim.start_review!(reviewer: Current.user)
+                { message: "Claim moved to review." }
+              } },
+              { key: "request_information", label: "Request information", run: lambda { |claim, payload|
+                claim.request_information!(reviewer: Current.user, notes: payload["notes"])
+                { message: "Further information requested." }
+              } },
+              { key: "approve_claim", label: "Verify representative and grant profile access", run: lambda { |claim, payload|
+                claim.approve!(reviewer: Current.user, verification_reference: payload["verification_reference"])
+                { message: "Representative verified. Profile access granted; catalogue rights remain separate." }
+              } },
+              { key: "decline", label: "Decline claim", run: lambda { |claim, payload|
+                claim.decline!(reviewer: Current.user, notes: payload["notes"])
+                { message: "Claim declined with review notes." }
+              } }
+            ],
+            row_actions: lambda { |claim|
+              [{ key: "review", label: "Review", kind: "navigate", to: "/admin/kma_legacy_artist_claims/#{claim.id}" }]
             }
           }
         }
