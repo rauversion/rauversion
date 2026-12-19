@@ -25,7 +25,7 @@ module Kma
     def show
       @artist = ArtistProfile.published.find_by!(tenant: Current.tenant, slug: params[:slug])
       @tracks = @artist.tracks.merge(Track.published)
-        .includes(:kma_artist_profiles, cover_attachment: :blob)
+        .includes(:kma_artist_profile_tracks, cover_attachment: :blob)
         .order("kma_artist_profile_tracks.position ASC, tracks.created_at DESC")
 
       set_meta_tags(
