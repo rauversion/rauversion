@@ -14,6 +14,8 @@ class Track < ApplicationRecord
   belongs_to :rights_verified_by, class_name: "User", optional: true
   has_many :track_artists, dependent: :destroy
   has_many :artists, through: :track_artists, source: :user
+  has_many :kma_artist_profile_tracks, class_name: "Kma::ArtistProfileTrack", dependent: :destroy
+  has_many :kma_artist_profiles, through: :kma_artist_profile_tracks, source: :artist_profile
 
   has_many :track_comments
   has_many :track_playlists, dependent: :destroy
