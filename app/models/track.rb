@@ -280,8 +280,12 @@ class Track < ApplicationRecord
   scope :awaiting_editorial_review, -> { where(editorial_status: "pending_review") }
   scope :rights_attention_required, -> { where(rights_status: %w[unverified submitted disputed restricted]) }
 
+  def playback_blocked?
+    rights_status.in?(%w[disputed restricted]) || editorial_status == "rights_hold"
+  end
+
   def publicly_available?
-    !private? && %w[approved legacy].include?(editorial_status)
+    !private? && !playback_blocked? && %w[approved legacy].include?(editorial_status)
   end
 
   def clear_rights!(reviewer:, evidence_reference:)
