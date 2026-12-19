@@ -53,7 +53,8 @@ export default function KmaArtistCatalogueIndex() {
             placeholder="Search artists or biographies"
             className="w-full border border-[#d9d3c6] bg-transparent px-4 py-3 text-sm outline-none focus:border-[#9a7938] sm:max-w-md"
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/artists/apply" className="mr-2 border border-[#9a7938] px-4 py-2 text-xs uppercase tracking-wider text-[#765a25] hover:bg-[#f1ecdf]">Apply as an artist</Link>
             {[["", "All artists"], ["heritage", "Heritage"], ["established", "Established"], ["emerging", "Emerging"]].map(([value, label]) => (
               <button
                 key={value || "all"}
