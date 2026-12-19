@@ -349,4 +349,62 @@ RSpec.describe Track, type: :model do
       expect(track.analysis_source_metadata).to eq({ "filename" => "clip.mp3" })
     end
   end
+  describe "KMA editorial and rights review" do
+    let(:tenant) { create(:tenant) }
+    let(:uploader) { create(:user) }
+    let(:track) do
+      create(
+        :track,
+        tenant: tenant,
+        user: uploader,
+        private: false,
+        editorial_status: "pending_review",
+        rights_status: "unverified"
+      )
+    end
+
+    it "keeps new uploads pending editorial review by default" do
+      new_track = Track.new(tenant: tenant, user: uploader, title: "New submission")
+
+      expect(new_track.editorial_status).to eq("pending_review")
+      expect(new_track.rights_status).to eq("unverified")
+      expect(new_track).not_to be_publicly_available
+    end
+
+    it "requires documented rights clearance before editorial approval" do
+      reviewer = create(:admin_user)
+
+      expect {
+        track.approve_for_publication!(reviewer: reviewer)
+      }.to raise_error(ArgumentError, "Rights must be cleared before publication")
+
+      track.clear_rights!(reviewer: reviewer, evidence_reference: "KMA-AGREEMENT-2026-001")
+      track.approve_for_publication!(reviewer: reviewer, notes: "Editorial review complete.")
+
+      expect(track.reload.editorial_status).to eq("approved")
+      expect(track.rights_status).to eq("cleared")
+      expect(track.rights_evidence_reference).to eq("KMA-AGREEMENT-2026-001")
+      expect(track).to be_publicly_available
+    end
+
+    it "does not allow artist accounts to clear rights or approve tracks" do
+      artist = create(:user, role: "artist")
+
+      expect {
+        track.clear_rights!(reviewer: artist, evidence_reference: "UNVERIFIED")
+      }.to raise_error(ArgumentError, "A reviewer is required")
+    end
+
+    it "removes a track from public availability when placed on rights hold" do
+      reviewer = create(:admin_user)
+      track.update!(editorial_status: "legacy")
+
+      track.place_on_rights_hold!(reviewer: reviewer, notes: "Rights dispute received.")
+
+      expect(track.reload.editorial_status).to eq("rights_hold")
+      expect(track.rights_status).to eq("disputed")
+      expect(track).not_to be_publicly_available
+    end
+  end
+
 end
