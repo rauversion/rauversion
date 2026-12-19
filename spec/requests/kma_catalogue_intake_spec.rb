@@ -143,4 +143,45 @@ RSpec.describe "KMA public catalogue intake", type: :request do
     end
   end
 
+  describe "signed KMA track media" do
+    let(:audio_file) { fixture_file_upload("spec/fixtures/audio.mp3", "audio/mpeg") }
+
+    it "uses a short-lived signed media route for track playback" do
+      artist = create(:user)
+      track = create(
+        :track,
+        tenant: tenant,
+        user: artist,
+        private: false,
+        editorial_status: "approved",
+        rights_status: "cleared"
+      )
+      track.mp3_audio.attach(audio_file)
+      media_url = MediaStreamUrl.for(track.playback_media)
+
+      expect(media_url).to include("/tracks/media/")
+      get media_url
+
+      expect(response).to have_http_status(:redirect)
+    end
+
+    it "rejects signed media requests after a track enters rights hold" do
+      artist = create(:user)
+      track = create(
+        :track,
+        tenant: tenant,
+        user: artist,
+        private: false,
+        editorial_status: "rights_hold",
+        rights_status: "disputed"
+      )
+      track.mp3_audio.attach(audio_file)
+      signed_id = track.signed_id(purpose: :track_media, expires_in: 15.minutes)
+
+      get track_media_path(signed_id, :mp3_audio)
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
 end
