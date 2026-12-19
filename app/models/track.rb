@@ -316,6 +316,7 @@ class Track < ApplicationRecord
 
   def place_on_rights_hold!(reviewer:, notes:)
     raise ArgumentError, "A reviewer is required" unless authorized_editor?(reviewer)
+    raise ArgumentError, "A reason is required" if notes.to_s.strip.blank?
 
     update!(
       editorial_status: "rights_hold",
