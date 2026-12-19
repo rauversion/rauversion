@@ -63,4 +63,27 @@ RSpec.describe Kma::ArtistProfile, type: :model do
     expect(claim).not_to be_valid
     expect(claim.errors[:artist_profile]).to include("must belong to the same tenant")
   end
+  it "verifies a legacy representative but grants profile access only" do
+    profile = create(:kma_artist_profile, tenant: tenant)
+    claimant = create(:user)
+    reviewer = create(:admin_user)
+    claim = create(
+      :kma_legacy_artist_claim,
+      tenant: tenant,
+      artist_profile: profile,
+      claimant: claimant,
+      email: claimant.email
+    )
+
+    claim.approve!(reviewer: reviewer, verification_reference: "ESTATE-VERIFICATION-2026-004")
+
+    manager = profile.profile_managers.find_by!(user: claimant)
+    expect(manager.permission_level).to eq("profile")
+    expect(manager.verified_at).to be_present
+    expect(manager.verified_by).to eq(reviewer)
+    expect(profile.reload.claim_status).to eq("claimed")
+    expect(claim.reload.status).to eq("approved")
+    expect(claim.verification_reference).to eq("ESTATE-VERIFICATION-2026-004")
+  end
+
 end
