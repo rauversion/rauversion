@@ -16,7 +16,44 @@ module Kma
 
     before_validation :set_submitted_at, on: :create
 
+    def start_review!(reviewer:)
+      authorize_reviewer!(reviewer)
+      update!(status: "under_review", reviewed_by: reviewer, reviewed_at: Time.current)
+    end
+
+    def request_information!(reviewer:, notes:)
+      authorize_reviewer!(reviewer)
+      raise ArgumentError, "Review notes are required" if notes.to_s.strip.blank?
+
+      update!(status: "needs_information", review_notes: notes, reviewed_by: reviewer, reviewed_at: Time.current)
+    end
+
+    def accept!(reviewer:, artist_profile:)
+      authorize_reviewer!(reviewer)
+      raise ArgumentError, "Artist profile must belong to the same tenant" unless artist_profile&.tenant_id == tenant_id
+
+      update!(
+        status: "accepted",
+        artist_profile: artist_profile,
+        reviewed_by: reviewer,
+        reviewed_at: Time.current
+      )
+    end
+
+    def decline!(reviewer:, notes:)
+      authorize_reviewer!(reviewer)
+      raise ArgumentError, "A reason is required" if notes.to_s.strip.blank?
+
+      update!(status: "declined", review_notes: notes, reviewed_by: reviewer, reviewed_at: Time.current)
+    end
+
     private
+
+    def authorize_reviewer!(reviewer)
+      return if reviewer&.admin? || reviewer&.membership_for(tenant)&.role.to_s.in?(%w[editor admin owner])
+
+      raise ArgumentError, "A KMA editor or administrator is required"
+    end
 
     def set_submitted_at
       self.submitted_at ||= Time.current
