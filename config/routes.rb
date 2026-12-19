@@ -409,6 +409,8 @@ Rails.application.routes.draw do
 
   get "/tracks/genre/:tag", to: "tags#index", as: :track_tag
 
+  get "/tracks/media/:signed_track_id/:attachment_name", to: "track_media#show", as: :track_media
+
   resources :tracks do
     collection do
       get :by_id
