@@ -233,6 +233,8 @@ Rails.application.routes.draw do
   get "/oembed/", to: "oembed#show", as: :oembed
   get "/become/:id", to: "application#become"
   get "/artists", to: "users#index"
+  post "/artist-applications", to: "kma/artist_applications#create"
+  post "/legacy-artist-claims", to: "kma/legacy_artist_claims#create"
   patch "/profiles/:id/description", to: "users#update_description", as: :profile_description
   get "/store", to: "store#index"
   
