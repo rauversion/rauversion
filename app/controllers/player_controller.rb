@@ -60,13 +60,13 @@ class PlayerController < ApplicationController
   private
 
   def visible_tracks_scope
-    scope = Track.published
-    if current_user.present?
-      scope = scope
-        .or(Track.for_tenant.where(user_id: current_user.id))
-        .or(Track.for_tenant.where(label_id: current_user.id))
-    end
-    scope
+    eligible = Track.for_tenant.where.not(rights_status: %w[disputed restricted])
+    public_tracks = eligible.where(private: false, editorial_status: %w[approved legacy])
+    return public_tracks if current_user.blank?
+
+    public_tracks
+      .or(eligible.where(user_id: current_user.id))
+      .or(eligible.where(label_id: current_user.id))
   end
 
   def load_track_for_player
