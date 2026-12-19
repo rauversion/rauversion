@@ -466,9 +466,11 @@ function AppContent() {
       <Route path="/releases/:id/preview/:pageId" element={<ReleasePagesPreview />} />
       <Route path="/releases/:id" element={<ReleasePreview />} />
       <Route path="/albums" element={<AlbumsIndex />} />
+      <Route path="/artists" element={<KmaArtistCatalogueIndex />} />
+      <Route path="/artists/:slug" element={<KmaArtistCatalogueShow />} />
+      <Route path="/community/artists" element={<ArtistsIndex />} />
       <Route path="/catalogue/artists" element={<KmaArtistCatalogueIndex />} />
       <Route path="/catalogue/artists/:slug" element={<KmaArtistCatalogueShow />} />
-      <Route path="/artists" element={<ArtistsIndex />} />
       <Route path="/store" element={<StoreIndex />} />
       <Route path="/store/:type" element={<CategoryView />} />
       <Route path="/demo/alerts" element={<InterestAlertDemo />} />
