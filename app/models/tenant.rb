@@ -37,6 +37,9 @@ class Tenant < ApplicationRecord
   has_many :users, through: :memberships
   has_many :tenant_profiles, dependent: :restrict_with_exception
   has_many :tracks, dependent: :restrict_with_exception
+  has_many :kma_artist_profiles, class_name: "Kma::ArtistProfile", dependent: :restrict_with_exception
+  has_many :kma_artist_applications, class_name: "Kma::ArtistApplication", dependent: :restrict_with_exception
+  has_many :kma_legacy_artist_claims, class_name: "Kma::LegacyArtistClaim", dependent: :restrict_with_exception
   has_many :playlists, dependent: :restrict_with_exception
   has_many :events, dependent: :restrict_with_exception
   has_many :products, dependent: :restrict_with_exception
