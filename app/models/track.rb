@@ -11,6 +11,7 @@ class Track < ApplicationRecord
   belongs_to :tenant
   belongs_to :user
   belongs_to :editorial_reviewed_by, class_name: "User", optional: true
+  belongs_to :rights_verified_by, class_name: "User", optional: true
   has_many :track_artists, dependent: :destroy
   has_many :artists, through: :track_artists, source: :user
 
@@ -281,6 +282,18 @@ class Track < ApplicationRecord
 
   def publicly_available?
     !private? && %w[approved legacy].include?(editorial_status)
+  end
+
+  def clear_rights!(reviewer:, evidence_reference:)
+    raise ArgumentError, "A reviewer is required" unless authorized_editor?(reviewer)
+    raise ArgumentError, "A rights evidence reference is required" if evidence_reference.to_s.strip.blank?
+
+    update!(
+      rights_status: "cleared",
+      rights_evidence_reference: evidence_reference.to_s.strip,
+      rights_verified_by: reviewer,
+      rights_verified_at: Time.current
+    )
   end
 
   def approve_for_publication!(reviewer:, notes: nil)
