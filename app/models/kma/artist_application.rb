@@ -1,3 +1,5 @@
+require "uri"
+
 module Kma
   class ArtistApplication < ApplicationRecord
     self.table_name = "kma_artist_applications"
