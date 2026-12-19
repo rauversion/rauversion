@@ -15,7 +15,62 @@ module Kma
 
     before_validation :set_submitted_at, on: :create
 
+    def start_review!(reviewer:)
+      authorize_reviewer!(reviewer)
+      update!(status: "under_review", reviewed_by: reviewer, reviewed_at: Time.current)
+    end
+
+    def request_information!(reviewer:, notes:)
+      authorize_reviewer!(reviewer)
+      raise ArgumentError, "Review notes are required" if notes.to_s.strip.blank?
+
+      update!(status: "needs_information", review_notes: notes, reviewed_by: reviewer, reviewed_at: Time.current)
+    end
+
+    def approve!(reviewer:, verification_reference:)
+      authorize_reviewer!(reviewer)
+      reference = verification_reference.to_s.strip
+      raise ArgumentError, "A verification evidence reference is required" if reference.blank?
+
+      claimant_user = claimant || User.find_by(email: email)
+      raise ArgumentError, "The claimant must have a KMA account before access can be granted" if claimant_user.blank?
+      if artist_profile.claim_status == "claimed" && !artist_profile.managers.exists?(id: claimant_user.id)
+        raise ArgumentError, "This artist profile already has a verified representative"
+      end
+
+      transaction do
+        manager = artist_profile.profile_managers.find_or_initialize_by(user: claimant_user)
+        manager.relationship = relationship
+        manager.permission_level = "profile"
+        manager.verified_at = Time.current
+        manager.verified_by = reviewer
+        manager.save!
+
+        update!(
+          claimant: claimant_user,
+          status: "approved",
+          reviewed_by: reviewer,
+          reviewed_at: Time.current,
+          verification_reference: reference
+        )
+        artist_profile.update!(claim_status: "claimed", verified_at: Time.current)
+      end
+    end
+
+    def decline!(reviewer:, notes:)
+      authorize_reviewer!(reviewer)
+      raise ArgumentError, "A reason is required" if notes.to_s.strip.blank?
+
+      update!(status: "declined", review_notes: notes, reviewed_by: reviewer, reviewed_at: Time.current)
+    end
+
     private
+
+    def authorize_reviewer!(reviewer)
+      return if reviewer&.admin? || reviewer&.membership_for(tenant)&.role.to_s.in?(%w[editor admin owner])
+
+      raise ArgumentError, "A KMA editor or administrator is required"
+    end
 
     def set_submitted_at
       self.submitted_at ||= Time.current
