@@ -10,9 +10,11 @@ module Kma
     belongs_to :artist_profile, class_name: "Kma::ArtistProfile", optional: true
 
     validates :artist_name, :contact_name, :email, presence: true
+    validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
     validates :status, inclusion: { in: STATUSES }
     validates :music_links, presence: true
     validate :accepted_application_must_link_profile
+    validate :music_links_must_be_http_urls
 
     before_validation :set_submitted_at, on: :create
 
@@ -53,6 +55,20 @@ module Kma
       return if reviewer&.admin? || reviewer&.membership_for(tenant)&.role.to_s.in?(%w[editor admin owner])
 
       raise ArgumentError, "A KMA editor or administrator is required"
+    end
+
+    def music_links_must_be_http_urls
+      links = Array(music_links)
+      links.each do |link|
+        uri = URI.parse(link.to_s)
+        next if uri.is_a?(URI::HTTP) && uri.host.present?
+
+        errors.add(:music_links, "must contain valid HTTP or HTTPS URLs")
+        break
+      rescue URI::InvalidURIError
+        errors.add(:music_links, "must contain valid HTTP or HTTPS URLs")
+        break
+      end
     end
 
     def set_submitted_at
