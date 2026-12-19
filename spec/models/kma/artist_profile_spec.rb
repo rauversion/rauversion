@@ -12,7 +12,7 @@ RSpec.describe Kma::ArtistProfile, type: :model do
     )
 
     expect(profile.slug).to eq("a-heritage-artist")
-    expect(profile).to be_deceased
+    expect(profile.life_status).to eq("deceased")
     expect(profile.managers).to be_empty
   end
 
