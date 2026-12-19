@@ -111,4 +111,10 @@ json.track do
   json.artists @track.artists do |artist|
     json.partial! 'users/user', user: artist
   end
+  json.kma_artist_profiles @track.kma_artist_profiles.published do |profile|
+    json.id profile.id
+    json.slug profile.slug
+    json.display_name profile.display_name
+    json.catalogue_tier profile.catalogue_tier
+  end
 end
