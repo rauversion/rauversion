@@ -233,6 +233,7 @@ Rails.application.routes.draw do
   get "/oembed/", to: "oembed#show", as: :oembed
   get "/become/:id", to: "application#become"
   get "/artists", to: "kma/artist_profiles#index"
+  get "/artists/apply", to: "kma/artist_applications#new", as: :kma_artist_application
   get "/artists/:slug", to: "kma/artist_profiles#show", as: :kma_artist
   get "/community/artists", to: "users#index"
   get "/catalogue/artists", to: "kma/artist_profiles#index", as: :kma_artist_profiles
