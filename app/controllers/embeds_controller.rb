@@ -4,7 +4,7 @@ class EmbedsController < ApplicationController
   before_action :remove_frame_options_header
 
   def show
-    @track = Track.for_tenant.friendly.find(params[:track_id]) if params[:track_id].present?
+    @track = Track.published.friendly.find(params[:track_id]) if params[:track_id].present?
     @playlist = Playlist.for_tenant.friendly.find(params[:playlist_id]) if params[:playlist_id].present?
   end
 
@@ -31,7 +31,7 @@ class EmbedsController < ApplicationController
 
   def oembed_show
     if params[:track_id]
-      @track = Track.for_tenant.friendly.find(params[:track_id])
+      @track = Track.published.friendly.find(params[:track_id])
       return render status: 404, plain: "This track is private or not found" unless @track
       render json: data_for_oembed_track(@track)
     else
@@ -43,7 +43,7 @@ class EmbedsController < ApplicationController
 
   def oembed_private_show
     @track = Track.find_signed(params[:track_id])
-    return render status: 404, plain: "This track is private or not found" unless @track
+    return render status: 404, plain: "This track is private or not found" unless @track&.tenant_id == Current.tenant.id
 
     render json: data_for_oembed_track(@track)
   end
@@ -73,7 +73,7 @@ class EmbedsController < ApplicationController
     {
       version: 1,
       type: "rich",
-      provider_name: "Rauversion",
+      provider_name: "KMA",
       provider_url: root_url,
       height: 450,
       width: "100%",
