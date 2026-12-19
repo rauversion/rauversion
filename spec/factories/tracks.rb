@@ -4,6 +4,8 @@ FactoryBot.define do
     association :user
     sequence(:title) { |n| "title-#{n}" }
     private { false }
+    editorial_status { "legacy" }
+    rights_status { "unverified" }
     caption { "MyString" }
     likes_count { 1 }
     reposts_count { 1 }
