@@ -49,6 +49,7 @@ export type AdminAction = {
   to?: string
   href?: string
   endpoint?: string
+  requires_payload?: boolean
 }
 
 export type AdminRecord = {
