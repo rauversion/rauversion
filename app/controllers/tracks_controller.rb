@@ -19,7 +19,8 @@ class TracksController < ApplicationController
       .with_attached_cover
       .includes(
         user: { avatar_attachment: :blob },
-        artists: { avatar_attachment: :blob }
+        artists: { avatar_attachment: :blob },
+        kma_artist_profiles: []
       )
 
     respond_to do |format|
