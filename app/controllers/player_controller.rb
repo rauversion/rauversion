@@ -46,13 +46,13 @@ class PlayerController < ApplicationController
   end
 
   def next_track(id)
-    Track.for_tenant.where("id > ?", id).order(id: :asc).first
+    Track.published.where("id > ?", id).order(id: :asc).first
       .with_attached_cover
       .includes(user: {avatar_attachment: :blob})
   end
 
   def previous(id)
-    Track.for_tenant.where("id < ?", id).order(id: :desc).first
+    Track.published.where("id < ?", id).order(id: :desc).first
       .with_attached_cover
       .includes(user: {avatar_attachment: :blob})
   end
