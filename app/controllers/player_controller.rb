@@ -1,6 +1,6 @@
 class PlayerController < ApplicationController
   def update
-    @tracks = Track.for_tenant.where(id: params[:player][:ids])
+    @tracks = visible_tracks_scope.where(id: params[:player][:ids])
       .with_attached_cover
       .includes(user: {avatar_attachment: :blob})
   end
@@ -30,7 +30,7 @@ class PlayerController < ApplicationController
     if params[:ids].present?
       # Find tracks by IDs and maintain the order they were sent in
       track_ids = params[:ids]
-      @tracks = Track.for_tenant.where(id: track_ids)
+      @tracks = visible_tracks_scope.where(id: track_ids)
                     .with_attached_cover
                     .includes(user: {avatar_attachment: :blob})
       
@@ -59,8 +59,18 @@ class PlayerController < ApplicationController
 
   private
 
+  def visible_tracks_scope
+    scope = Track.published
+    if current_user.present?
+      scope = scope
+        .or(Track.for_tenant.where(user_id: current_user.id))
+        .or(Track.for_tenant.where(label_id: current_user.id))
+    end
+    scope
+  end
+
   def load_track_for_player
-    base_track = Track.for_tenant
+    base_track = visible_tracks_scope
       .friendly
       .with_attached_cover
       .includes(:artists, :playlists, user: { avatar_attachment: :blob })
