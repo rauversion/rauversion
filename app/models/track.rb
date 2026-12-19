@@ -65,7 +65,7 @@ class Track < ApplicationRecord
   attr_accessor :step, :tab
 
   scope :for_tenant, ->(tenant = Current.tenant) { tenant.present? ? where(tenant_id: tenant.id) : none }
-  scope :published, -> { for_tenant.where(private: false) }
+  scope :published, -> { for_tenant.where(private: false, editorial_status: %w[approved legacy]) }
   # scope :private, -> { where.not(:private => true)}
   scope :latests, -> { order("id desc") }
 
@@ -267,6 +267,43 @@ class Track < ApplicationRecord
     return Rails.application.routes.url_helpers.rails_storage_proxy_url(url) if url.present?
 
     url || AlbumsHelper.default_image_sqr
+  end
+
+  EDITORIAL_STATUSES = %w[pending_review approved rejected rights_hold legacy].freeze
+  RIGHTS_STATUSES = %w[unverified submitted cleared disputed restricted].freeze
+
+  validates :editorial_status, inclusion: { in: EDITORIAL_STATUSES }
+  validates :rights_status, inclusion: { in: RIGHTS_STATUSES }
+
+  scope :awaiting_editorial_review, -> { where(editorial_status: "pending_review") }
+  scope :rights_attention_required, -> { where(rights_status: %w[unverified submitted disputed restricted]) }
+
+  def publicly_available?
+    !private? && EDITORIAL_STATUSES.values_at(1, 4).include?(editorial_status)
+  end
+
+  def approve_for_publication!(reviewer:, notes: nil)
+    raise ArgumentError, "Rights must be cleared before publication" unless rights_status == "cleared"
+    raise ArgumentError, "A reviewer is required" if reviewer.blank?
+
+    update!(
+      editorial_status: "approved",
+      editorial_reviewed_by: reviewer,
+      editorial_reviewed_at: Time.current,
+      editorial_notes: notes
+    )
+  end
+
+  def place_on_rights_hold!(reviewer:, notes:)
+    raise ArgumentError, "A reviewer is required" if reviewer.blank?
+
+    update!(
+      editorial_status: "rights_hold",
+      rights_status: "disputed",
+      editorial_reviewed_by: reviewer,
+      editorial_reviewed_at: Time.current,
+      editorial_notes: notes
+    )
   end
 
   def self.permission_definitions
