@@ -61,7 +61,13 @@ module Kma
       authorize_reviewer!(reviewer)
       raise ArgumentError, "A reason is required" if notes.to_s.strip.blank?
 
-      update!(status: "declined", review_notes: notes, reviewed_by: reviewer, reviewed_at: Time.current)
+      transaction do
+        update!(status: "declined", review_notes: notes, reviewed_by: reviewer, reviewed_at: Time.current)
+        if artist_profile.claim_status == "claim_pending" &&
+            artist_profile.legacy_claims.where(status: %w[submitted under_review needs_information]).none?
+          artist_profile.update!(claim_status: "unclaimed")
+        end
+      end
     end
 
     private
