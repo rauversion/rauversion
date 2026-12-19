@@ -29,6 +29,10 @@ class User < ApplicationRecord
   has_many :participants
   has_many :conversations, through: :participants
   has_many :tracks
+  has_many :kma_artist_profile_managers, class_name: "Kma::ArtistProfileManager", dependent: :destroy
+  has_many :kma_artist_profiles, through: :kma_artist_profile_managers, source: :artist_profile
+  has_many :kma_artist_applications, class_name: "Kma::ArtistApplication", foreign_key: :applicant_id, dependent: :nullify
+  has_many :kma_legacy_artist_claims, class_name: "Kma::LegacyArtistClaim", foreign_key: :claimant_id, dependent: :nullify
   has_many :track_artists, dependent: :destroy
   has_many :featured_tracks, through: :track_artists, source: :track
   has_many :playlists
