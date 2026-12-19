@@ -2,7 +2,6 @@ FactoryBot.define do
   factory :kma_artist_profile, class: "Kma::ArtistProfile" do
     association :tenant
     sequence(:display_name) { |number| "KMA Artist #{number}" }
-    sequence(:slug) { |number| "kma-artist-#{number}" }
     life_status { "unknown" }
     catalogue_tier { "heritage" }
     claim_status { "unclaimed" }
