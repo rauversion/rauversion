@@ -111,4 +111,36 @@ RSpec.describe "KMA public catalogue intake", type: :request do
     end
   end
 
+  describe "GET /artists" do
+    it "lists published KMA artist profiles and not unpublished drafts" do
+      published = create(:kma_artist_profile, tenant: tenant, display_name: "Published Heritage Artist", published_at: Time.current)
+      create(:kma_artist_profile, tenant: tenant, display_name: "Unpublished Draft", published_at: nil)
+
+      get "/artists.json", as: :json
+
+      expect(response).to have_http_status(:ok)
+      names = response.parsed_body.fetch("artists").map { |artist| artist.fetch("display_name") }
+      expect(names).to include(published.display_name)
+      expect(names).not_to include("Unpublished Draft")
+    end
+  end
+
+  describe "GET /artists/:slug" do
+    it "shows only recordings cleared for the public catalogue" do
+      profile = create(:kma_artist_profile, tenant: tenant, published_at: Time.current)
+      uploader = create(:user)
+      available = create(:track, tenant: tenant, user: uploader, editorial_status: "approved", rights_status: "cleared")
+      pending = create(:track, tenant: tenant, user: uploader, editorial_status: "pending_review", rights_status: "unverified")
+      create(:kma_artist_profile_track, tenant: tenant, artist_profile: profile, track: available)
+      create(:kma_artist_profile_track, tenant: tenant, artist_profile: profile, track: pending)
+
+      get "/artists/#{profile.slug}.json", as: :json
+
+      expect(response).to have_http_status(:ok)
+      titles = response.parsed_body.fetch("tracks").map { |track| track.fetch("title") }
+      expect(titles).to include(available.title)
+      expect(titles).not_to include(pending.title)
+    end
+  end
+
 end
