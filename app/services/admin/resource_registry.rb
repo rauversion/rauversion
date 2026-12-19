@@ -213,6 +213,8 @@ module Admin
               { key: "editorial_notes", label: "Editorial notes", type: "textarea", readonly: true },
               { key: "evidence_reference", label: "Rights evidence reference for this action", type: "text", value: ->(_track) { nil } },
               { key: "notes", label: "Reviewer notes for this action", type: "textarea", value: ->(_track) { nil } },
+              { key: "artist_profile_id", label: "KMA artist profile ID to attach", type: "number", value: ->(_track) { nil } },
+              { key: "artist_profile_role", label: "Artist credit role", type: "select", options: %w[primary_artist featured_artist contributor], value: ->(_track) { nil } },
               { key: "private", label: "Private", type: "boolean" },
               { key: "podcast", label: "Podcast", type: "boolean" },
               { key: "description", label: "Description", type: "textarea" },
@@ -380,6 +382,20 @@ module Admin
                 }
               },
               {
+                key: "link_artist_profile",
+                label: "Attach KMA artist identity",
+                run: lambda { |track, payload|
+                  profile = Kma::ArtistProfile.find_by(id: payload["artist_profile_id"], tenant_id: track.tenant_id)
+                  raise ActionFailed, "Choose an artist profile from this KMA tenant." unless profile
+
+                  link = track.kma_artist_profile_tracks.find_or_initialize_by(artist_profile: profile)
+                  link.tenant = track.tenant
+                  link.role = payload["artist_profile_role"].presence || "primary_artist"
+                  link.save!
+                  { message: "Artist identity linked to recording. Rights clearance remains separate." }
+                }
+              },
+              {
                 key: "analyze",
                 label: "Analyze",
                 run: lambda { |track, payload|
@@ -420,6 +436,13 @@ module Admin
                 kind: "custom",
                 requires_payload: true,
                 endpoint: "/api/admin/tracks/#{track.id}/actions/rights_hold"
+              }
+              actions << {
+                key: "link_artist_profile",
+                label: "Attach KMA artist identity",
+                kind: "custom",
+                requires_payload: true,
+                endpoint: "/api/admin/tracks/#{track.id}/actions/link_artist_profile"
               }
               actions << {
                 key: "reprocess",
