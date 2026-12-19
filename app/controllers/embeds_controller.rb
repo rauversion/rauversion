@@ -43,7 +43,7 @@ class EmbedsController < ApplicationController
 
   def oembed_private_show
     @track = Track.find_signed(params[:track_id])
-    return render status: 404, plain: "This track is private or not found" unless @track&.tenant_id == Current.tenant.id
+    return render status: 404, plain: "This track is private or not found" unless @track&.tenant_id == Current.tenant.id && !@track.playback_blocked?
 
     render json: data_for_oembed_track(@track)
   end
