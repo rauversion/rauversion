@@ -10,6 +10,7 @@ class Track < ApplicationRecord
 
   belongs_to :tenant
   belongs_to :user
+  belongs_to :editorial_reviewed_by, class_name: "User", optional: true
   has_many :track_artists, dependent: :destroy
   has_many :artists, through: :track_artists, source: :user
 
@@ -279,12 +280,12 @@ class Track < ApplicationRecord
   scope :rights_attention_required, -> { where(rights_status: %w[unverified submitted disputed restricted]) }
 
   def publicly_available?
-    !private? && EDITORIAL_STATUSES.values_at(1, 4).include?(editorial_status)
+    !private? && %w[approved legacy].include?(editorial_status)
   end
 
   def approve_for_publication!(reviewer:, notes: nil)
     raise ArgumentError, "Rights must be cleared before publication" unless rights_status == "cleared"
-    raise ArgumentError, "A reviewer is required" if reviewer.blank?
+    raise ArgumentError, "A reviewer is required" unless authorized_editor?(reviewer)
 
     update!(
       editorial_status: "approved",
@@ -295,7 +296,7 @@ class Track < ApplicationRecord
   end
 
   def place_on_rights_hold!(reviewer:, notes:)
-    raise ArgumentError, "A reviewer is required" if reviewer.blank?
+    raise ArgumentError, "A reviewer is required" unless authorized_editor?(reviewer)
 
     update!(
       editorial_status: "rights_hold",
@@ -304,6 +305,13 @@ class Track < ApplicationRecord
       editorial_reviewed_at: Time.current,
       editorial_notes: notes
     )
+  end
+
+  def authorized_editor?(reviewer)
+    return false if reviewer.blank?
+    return true if reviewer.admin?
+
+    reviewer.membership_for(tenant)&.role.in?(%w[editor admin owner])
   end
 
   def self.permission_definitions
