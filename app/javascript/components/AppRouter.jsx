@@ -37,6 +37,7 @@ import UserArtists from './users/Artists'
 import ArtistsIndex from './artists/Index'
 import KmaArtistCatalogueIndex from './kma/KmaArtistCatalogueIndex'
 import KmaArtistCatalogueShow from './kma/KmaArtistCatalogueShow'
+import KmaArtistApplicationForm from './kma/KmaArtistApplicationForm'
 import AccountConnectionForm from './artists/AccountConnectionForm'
 import UserAlbums from './users/Albums'
 import UserInsights from './users/Insights'
@@ -467,6 +468,7 @@ function AppContent() {
       <Route path="/releases/:id" element={<ReleasePreview />} />
       <Route path="/albums" element={<AlbumsIndex />} />
       <Route path="/artists" element={<KmaArtistCatalogueIndex />} />
+      <Route path="/artists/apply" element={<KmaArtistApplicationForm />} />
       <Route path="/artists/:slug" element={<KmaArtistCatalogueShow />} />
       <Route path="/community/artists" element={<ArtistsIndex />} />
       <Route path="/catalogue/artists" element={<KmaArtistCatalogueIndex />} />
