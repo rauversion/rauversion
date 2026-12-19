@@ -157,7 +157,7 @@ RSpec.describe "KMA public catalogue intake", type: :request do
         rights_status: "cleared"
       )
       track.mp3_audio.attach(audio_file)
-      media_url = MediaStreamUrl.for(track.playback_media)
+      media_url = MediaStreamUrl.for(track.mp3_audio)
 
       expect(media_url).to include("/tracks/media/")
       get media_url
