@@ -328,7 +328,7 @@ class Track < ApplicationRecord
     return false if reviewer.blank?
     return true if reviewer.admin?
 
-    reviewer.membership_for(tenant)&.role.in?(%w[editor admin owner])
+    reviewer.membership_for(tenant)&.role.to_s.in?(%w[editor admin owner])
   end
 
   def self.permission_definitions
