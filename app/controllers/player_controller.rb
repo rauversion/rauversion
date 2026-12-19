@@ -73,7 +73,7 @@ class PlayerController < ApplicationController
     base_track = visible_tracks_scope
       .friendly
       .with_attached_cover
-      .includes(:artists, :playlists, user: { avatar_attachment: :blob })
+      .includes(:artists, :playlists, :kma_artist_profiles, user: { avatar_attachment: :blob })
       .find(params[:id])
 
     if current_user.present?
