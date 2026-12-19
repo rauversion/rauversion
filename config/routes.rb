@@ -232,7 +232,9 @@ Rails.application.routes.draw do
   post "/search", to: "search#create"
   get "/oembed/", to: "oembed#show", as: :oembed
   get "/become/:id", to: "application#become"
-  get "/artists", to: "users#index"
+  get "/artists", to: "kma/artist_profiles#index"
+  get "/artists/:slug", to: "kma/artist_profiles#show", as: :kma_artist
+  get "/community/artists", to: "users#index"
   get "/catalogue/artists", to: "kma/artist_profiles#index", as: :kma_artist_profiles
   get "/catalogue/artists/:slug", to: "kma/artist_profiles#show", as: :kma_artist_profile
   post "/artist-applications", to: "kma/artist_applications#create"
