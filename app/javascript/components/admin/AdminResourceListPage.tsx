@@ -1,5 +1,5 @@
 import React from "react"
-import { Link, useParams, useSearchParams } from "react-router-dom"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { adminDelete, adminGetJson, adminPostJson } from "./api"
 import type { AdminAction, AdminListResponse } from "./types"
 import { useToast } from "@/hooks/use-toast"
@@ -40,6 +40,7 @@ function renderValue(type: string, value: any) {
 
 export default function AdminResourceListPage() {
   const { toast } = useToast()
+  const navigate = useNavigate()
   const { resourceKey = "" } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const [payload, setPayload] = React.useState<AdminListResponse | null>(null)
@@ -119,7 +120,11 @@ export default function AdminResourceListPage() {
     setSearchParams(next)
   }
 
-  const runAction = async (action: AdminAction) => {
+  const runAction = async (action: AdminAction, recordId: number | string) => {
+    if (action.requires_payload) {
+      navigate(`/admin/${resourceKey}/${recordId}`)
+      return
+    }
     if (runningAction) return
     setRunningAction(true)
     try {
@@ -244,7 +249,7 @@ export default function AdminResourceListPage() {
                             }
 
                             return (
-                              <DropdownMenuItem key={action.key} disabled={runningAction} onClick={() => runAction(action)}>
+                              <DropdownMenuItem key={action.key} disabled={runningAction} onClick={() => runAction(action, record.id)}>
                                 {action.label}
                               </DropdownMenuItem>
                             )
