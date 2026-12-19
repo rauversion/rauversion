@@ -401,6 +401,27 @@ module Admin
                 to: "/admin/tracks/#{track.id}"
               }
               actions << {
+                key: "clear_rights",
+                label: "Record rights clearance",
+                kind: "custom",
+                requires_payload: true,
+                endpoint: "/api/admin/tracks/#{track.id}/actions/clear_rights"
+              }
+              actions << {
+                key: "approve_publication",
+                label: "Approve publication",
+                kind: "custom",
+                requires_payload: true,
+                endpoint: "/api/admin/tracks/#{track.id}/actions/approve_publication"
+              }
+              actions << {
+                key: "rights_hold",
+                label: "Place on rights hold",
+                kind: "custom",
+                requires_payload: true,
+                endpoint: "/api/admin/tracks/#{track.id}/actions/rights_hold"
+              }
+              actions << {
                 key: "reprocess",
                 label: "Reprocess",
                 kind: "custom",
@@ -694,7 +715,8 @@ module Admin
             ],
             row_actions: lambda { |profile|
               [
-                { key: "review", label: "Review", kind: "navigate", to: "/admin/kma_artist_profiles/#{profile.id}" }
+                { key: "review", label: "Review", kind: "navigate", to: "/admin/kma_artist_profiles/#{profile.id}" },
+                { key: "publish_profile", label: "Publish profile", kind: "custom", endpoint: "/api/admin/kma_artist_profiles/#{profile.id}/actions/publish_profile" }
               ]
             }
           },
