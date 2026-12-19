@@ -155,7 +155,7 @@ class TracksController < ApplicationController
 
   def private_access
     @track = Track.find_signed(params[:id])
-    raise ActiveRecord::RecordNotFound unless @track&.tenant_id == Current.tenant.id
+    raise ActiveRecord::RecordNotFound unless @track&.tenant_id == Current.tenant.id && !@track.playback_blocked?
     get_meta_tags
     render "show"
   end
@@ -266,6 +266,7 @@ class TracksController < ApplicationController
 
   def load_track_for_show
     track = Track.for_tenant.friendly.find(params[:id])
+    raise ActiveRecord::RecordNotFound if track.playback_blocked?
     raise ActiveRecord::RecordNotFound unless track.publicly_available? || track.editable_by?(current_user)
 
     @user = track.user
