@@ -211,6 +211,8 @@ module Admin
               { key: "rights_status", label: "Rights status", type: "text", readonly: true },
               { key: "rights_evidence_reference", label: "Rights evidence reference", type: "text", readonly: true },
               { key: "editorial_notes", label: "Editorial notes", type: "textarea", readonly: true },
+              { key: "evidence_reference", label: "Rights evidence reference for this action", type: "text", value: ->(_track) { nil } },
+              { key: "notes", label: "Reviewer notes for this action", type: "textarea", value: ->(_track) { nil } },
               { key: "private", label: "Private", type: "boolean" },
               { key: "podcast", label: "Podcast", type: "boolean" },
               { key: "description", label: "Description", type: "textarea" },
@@ -727,7 +729,8 @@ module Admin
               { key: "rights_declaration", label: "Rights declaration", type: "textarea", readonly: true },
               { key: "music_links", label: "Music links", type: "textarea", readonly: true },
               { key: "status", label: "Status", type: "text", readonly: true },
-              { key: "review_notes", label: "Review notes", type: "textarea", readonly: true }
+              { key: "review_notes", label: "Review notes", type: "textarea", readonly: true },
+              { key: "notes", label: "Reviewer notes for this action", type: "textarea", value: ->(_application) { nil } }
             ],
             permitted_fields: [],
             custom_actions: [
@@ -783,7 +786,9 @@ module Admin
               { key: "authority_statement", label: "Authority statement", type: "textarea", readonly: true },
               { key: "status", label: "Status", type: "text", readonly: true },
               { key: "verification_reference", label: "Verification reference", type: "text", readonly: true },
-              { key: "review_notes", label: "Review notes", type: "textarea", readonly: true }
+              { key: "review_notes", label: "Review notes", type: "textarea", readonly: true },
+              { key: "verification_reference", label: "Verification evidence reference", type: "text" },
+              { key: "notes", label: "Reviewer notes for this action", type: "textarea", value: ->(_claim) { nil } }
             ],
             permitted_fields: [],
             custom_actions: [
