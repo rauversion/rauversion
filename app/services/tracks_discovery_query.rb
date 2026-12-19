@@ -283,7 +283,8 @@ class TracksDiscoveryQuery
       .with_attached_mp3_audio
       .includes(
         user: { avatar_attachment: :blob },
-        artists: { avatar_attachment: :blob }
+        artists: { avatar_attachment: :blob },
+        kma_artist_profiles: []
       )
   end
 
