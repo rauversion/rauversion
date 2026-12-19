@@ -156,7 +156,9 @@ module Admin
               { key: "published", label: "Public", apply: ->(relation) { relation.where(private: [false, nil]) } },
               { key: "private", label: "Private", apply: ->(relation) { relation.where(private: true) } },
               { key: "processed", label: "Processed", apply: ->(relation) { relation.where(state: "processed") } },
-              { key: "pending", label: "Pending", apply: ->(relation) { relation.where(state: "pending") } },
+              { key: "pending", label: "Processing pending", apply: ->(relation) { relation.where(state: "pending") } },
+              { key: "editorial_review", label: "Editorial review", apply: ->(relation) { relation.where(editorial_status: "pending_review") } },
+              { key: "rights_attention", label: "Rights attention", apply: ->(relation) { relation.where(rights_status: %w[unverified submitted disputed restricted]) } },
               { key: "podcasts", label: "Podcasts", apply: ->(relation) { relation.where(podcast: true) } },
               { key: "dj_sets", label: "DJ sets", apply: ->(relation) { relation.dj_sets } }
             ],
@@ -173,6 +175,8 @@ module Admin
               { key: "bpm", label: "BPM", type: "text", value: ->(track) { track.bpm } },
               { key: "state", label: "State", type: "badge", value: ->(track) { track.state } },
               { key: "private", label: "Private", type: "boolean", value: ->(track) { track.private? } },
+              { key: "editorial_status", label: "Editorial", type: "badge", value: ->(track) { track.editorial_status } },
+              { key: "rights_status", label: "Rights", type: "badge", value: ->(track) { track.rights_status } },
               { key: "podcast", label: "Podcast", type: "boolean", value: ->(track) { track.podcast? } },
               { key: "dj_set", label: "DJ set", type: "boolean", value: ->(track) { track.dj_set? } },
               { key: "created_at", label: "Created", type: "datetime", value: ->(track) { track.created_at } }
@@ -202,7 +206,11 @@ module Admin
                 readonly: true,
                 value: ->(track) { track.user&.email }
               },
-              { key: "state", label: "State", type: "text", readonly: true },
+              { key: "state", label: "Processing state", type: "text", readonly: true },
+              { key: "editorial_status", label: "Editorial status", type: "text", readonly: true },
+              { key: "rights_status", label: "Rights status", type: "text", readonly: true },
+              { key: "rights_evidence_reference", label: "Rights evidence reference", type: "text", readonly: true },
+              { key: "editorial_notes", label: "Editorial notes", type: "textarea", readonly: true },
               { key: "private", label: "Private", type: "boolean" },
               { key: "podcast", label: "Podcast", type: "boolean" },
               { key: "description", label: "Description", type: "textarea" },
@@ -331,6 +339,42 @@ module Admin
                   end
 
                   { message: "Track queued for reprocessing" }
+                }
+              },
+              {
+                key: "clear_rights",
+                label: "Record rights clearance",
+                run: lambda { |track, payload|
+                  begin
+                    track.clear_rights!(reviewer: Current.user, evidence_reference: payload["evidence_reference"])
+                  rescue ArgumentError => error
+                    raise ActionFailed, error.message
+                  end
+                  { message: "Rights clearance recorded with evidence reference." }
+                }
+              },
+              {
+                key: "approve_publication",
+                label: "Approve publication",
+                run: lambda { |track, payload|
+                  begin
+                    track.approve_for_publication!(reviewer: Current.user, notes: payload["notes"])
+                  rescue ArgumentError => error
+                    raise ActionFailed, error.message
+                  end
+                  { message: "Track approved for public catalogue." }
+                }
+              },
+              {
+                key: "rights_hold",
+                label: "Place on rights hold",
+                run: lambda { |track, payload|
+                  begin
+                    track.place_on_rights_hold!(reviewer: Current.user, notes: payload["notes"])
+                  rescue ArgumentError => error
+                    raise ActionFailed, error.message
+                  end
+                  { message: "Track placed on rights hold." }
                 }
               },
               {
