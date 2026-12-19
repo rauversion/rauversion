@@ -1,3 +1,5 @@
+require "uri"
+
 module Kma
   class LegacyArtistClaim < ApplicationRecord
     self.table_name = "kma_legacy_artist_claims"
