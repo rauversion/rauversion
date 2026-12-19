@@ -1,5 +1,9 @@
 module Kma
   class ArtistApplicationsController < ApplicationController
+    def new
+      render_blank
+    end
+
     def create
       application = ArtistApplication.new(application_params)
       application.tenant = Current.tenant || Tenant.central
