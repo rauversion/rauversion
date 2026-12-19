@@ -105,7 +105,7 @@ export default function AdminResourceFormPage({ createMode = false }: AdminResou
     if (!action.endpoint) return
 
     try {
-      const payload = await adminPostJson<AdminRecordResponse>(action.endpoint)
+      const payload = await adminPostJson<AdminRecordResponse>(action.endpoint, { payload: formData })
       setRecord(payload.record)
       setFormData((current) => ({
         ...current,
