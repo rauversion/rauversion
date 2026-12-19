@@ -50,7 +50,7 @@ class EmbedsController < ApplicationController
 
   def private_track
     @track = Track.find_signed(params[:track_id])
-    return render status: 404, plain: "This track is private or not found" unless @track
+    return render status: 404, plain: "This track is private or not found" unless @track&.tenant_id == Current.tenant.id
 
     render :show
   end
@@ -91,7 +91,7 @@ class EmbedsController < ApplicationController
     {
       version: 1,
       type: "rich",
-      provider_name: "Rauversion",
+      provider_name: "KMA",
       provider_url: root_url,
       height: 450,
       width: "100%",
