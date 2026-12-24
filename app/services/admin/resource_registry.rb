@@ -32,6 +32,13 @@ module Admin
 
         platform_items = [
           {
+            key: "ip_blocks",
+            label: I18n.t("admin_ip_blocks.title"),
+            kind: "resource",
+            icon: "ShieldBan",
+            path: "/admin/ip_blocks"
+          },
+          {
             key: "bookings",
             label: "Bookings",
             kind: "dashboard",

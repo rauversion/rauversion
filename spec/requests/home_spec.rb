@@ -44,6 +44,20 @@ RSpec.describe "Homes", type: :request do
     end
   end
 
+  describe "GET /home/artists.json" do
+    it "returns artist names without unqueried track and follower counts" do
+      artist = create(:user, role: :artist, username: "synth-hero", first_name: "Synth", last_name: "Hero")
+
+      get "/home/artists.json"
+
+      expect(response).to have_http_status(:ok)
+      card = response.parsed_body.fetch("collection").find { |item| item["id"] == artist.id }
+      expect(card).to include("username" => "synth-hero", "display_name" => "synth-hero", "full_name" => "Synth Hero")
+      expect(card).not_to have_key("tracks_count")
+      expect(card).not_to have_key("followers_count")
+    end
+  end
+
   describe "GET /home/events.json" do
     let!(:user) { create(:user) }
     let!(:published_event) { create(:event, user: user, state: 'published', event_start: 1.day.from_now) }

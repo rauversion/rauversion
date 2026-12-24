@@ -17,6 +17,8 @@ gem "pg", "~> 1.1"
 gem "puma"
 # gem "falcon"
 
+gem "rack-attack", "~> 6.7"
+
 # Bundle and transpile JavaScript [https://github.com/rails/jsbundling-rails]
 gem "jsbundling-rails"
 
@@ -181,6 +183,7 @@ gem "ruby-oembed", github: "basecamp/ruby-oembed", branch: "fix-spotify-redirect
 
 gem "solid_queue"
 gem "solid_cable"
+gem "solid_cache", "~> 1.0"
 gem "mission_control-jobs"
 
 gem "rubyzip", "~> 2.3"

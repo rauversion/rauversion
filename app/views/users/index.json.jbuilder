@@ -9,8 +9,8 @@ json.collection @artists do |artist|
   json.country profile&.country
   json.bio profile&.bio
   json.display_name profile&.display_name
-  json.tracks_count artist.read_attribute(:tracks_count).to_i
-  json.followers_count artist.read_attribute(:followers_count).to_i
+  json.tracks_count artist[:tracks_count].to_i if artist.has_attribute?(:tracks_count)
+  json.followers_count artist[:followers_count].to_i if artist.has_attribute?(:followers_count)
   json.avatar_url do
     json.small artist.avatar_url(:small)
     json.medium artist.avatar_url(:medium)

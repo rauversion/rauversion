@@ -166,6 +166,7 @@ Rails.application.routes.draw do
       get "listening", to: "listening#show"
       get "event_sales", to: "event_sales#show"
       get "bookings", to: "bookings#show"
+      resources :ip_blocks, only: [:index, :create, :destroy]
       get ":resource_key", to: "resources#index"
       post ":resource_key", to: "resources#create"
       get ":resource_key/:id", to: "resources#show"

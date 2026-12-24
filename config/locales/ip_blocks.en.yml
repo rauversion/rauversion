@@ -1,0 +1,37 @@
+en:
+  admin_ip_blocks:
+    title: IP blocks
+    description: Blocks apply to every Rauversion site until you remove them. Changes can take up to 5 seconds.
+    current_ip: Your IP
+    address: IPv4 or IPv6 address
+    reason: Reason (optional)
+    reason_hint: Internal note for platform admins
+    block: Block IP
+    blocked: "Blocked %{ip}"
+    active: Active blocks
+    search: Search by IP or reason
+    empty: No IP addresses are blocked.
+    no_results: No blocks match your search.
+    blocked_by: "Blocked by %{name}"
+    unblock: Unblock
+    confirm: "Unblock %{ip}?"
+    confirm_hint: This will restore access from this address across all Rauversion sites.
+    cancel: Cancel
+    unblocked: "Unblocked %{ip}"
+    loading: Loading blocks…
+    load_error: Could not load IP blocks.
+    retry: Retry
+    previous: Previous
+    next: Next
+    page: "Page %{page} of %{total}"
+  activerecord:
+    errors:
+      models:
+        ip_block:
+          attributes:
+            ip_address:
+              blank: Enter a single IPv4 or IPv6 address without a network prefix.
+              taken: This IP address is already blocked.
+              own_address: You cannot block your current IP address.
+            reason:
+              too_long: "The reason must be %{count} characters or fewer."

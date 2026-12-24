@@ -12,6 +12,7 @@ module RauversionRor
     config.load_defaults 7.0
 
     config.exceptions_app = routes
+    config.middleware.move_after ActionDispatch::RemoteIp, Rack::Attack
 
     config.hosts << "chaskiq.sa.ngrok.io"
     app_domain = ENV["APP_DOMAIN"].presence || ENV["HOST"].presence

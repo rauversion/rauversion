@@ -28,6 +28,7 @@ jobs:
 
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/test
+      CACHE_DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_cache
       REDIS_URL: redis://localhost:6379/0
       RAILS_ENV: test
       RAILS_MASTER_KEY: ${{ secrets.RAILS_MASTER_KEY }}

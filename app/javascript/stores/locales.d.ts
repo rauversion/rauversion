@@ -1,5 +1,6 @@
 declare module '@/stores/locales' {
   interface I18n {
+    locale: string;
     t(key: string, options?: Record<string, any>): string;
   }
 

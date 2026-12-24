@@ -1,13 +1,17 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Button } from '../ui/button'
 import I18n from 'stores/locales'
 import { getUserDisplayName } from '@/utils/userDisplayName'
 
 const ArtistCard = ({ artist }) => {
   const [isHovered, setIsHovered] = useState(false)
+  const username = artist.username?.trim()
   const displayName = getUserDisplayName(artist)
+  const fullName = artist.full_name?.trim()
+  const name = displayName === username && fullName ? fullName : displayName
+  const showUsername = username && name.replace(/^@/, '').toLowerCase() !== username.toLowerCase()
 
   return (
     <motion.div
@@ -18,7 +22,7 @@ const ArtistCard = ({ artist }) => {
       onHoverEnd={() => setIsHovered(false)}
       className="relative aspect-[4/5] group"
     >
-      <Link to={`/${artist.username}`}>
+      <Link to={`/${username}`}>
         <div className="dark absolute inset-0 overflow-hidden rounded-2xl">
           {/* Background Image with Glitch Effect */}
           <motion.div 
@@ -42,16 +46,16 @@ const ArtistCard = ({ artist }) => {
           />
 
           {/* Content */}
-          <div className="absolute inset-0 p-6 flex flex-col justify-end">
+          <div className="absolute inset-0 p-3 sm:p-6 flex flex-col justify-end">
             <motion.div
               initial={false}
               animate={isHovered ? { y: 0, opacity: 1 } : { y: 20, opacity: 0.8 }}
               transition={{ duration: 0.3 }}
-              className="space-y-4"
+              className="space-y-2 sm:space-y-4"
             >
               {/* Artist Name with Glitch Effect  */}
               <motion.h3 
-                className="text-3xl md:text-4xl font-default tracking-tight text-foreground mix-blend-difference"
+                className="line-clamp-2 break-words text-xl sm:text-3xl md:text-4xl font-default tracking-tight text-foreground mix-blend-difference"
                 animate={isHovered ? {
                   textShadow: [
                     "2px 2px 0 color-mix(in srgb, var(--primary) 50%, transparent), -2px -2px 0 color-mix(in srgb, var(--accent) 50%, transparent)",
@@ -61,26 +65,18 @@ const ArtistCard = ({ artist }) => {
                 } : {}}
                 transition={{ duration: 0.2, repeat: isHovered ? Infinity : 0 }}
               >
-                {displayName}
+                {name}
               </motion.h3>
 
-              {/* Artist Full Name */}
-              {artist.username && (
-                <motion.p 
-                  className="text-lg text-default font-medium"
+              {showUsername && (
+                <motion.p
+                  className="truncate text-sm sm:text-lg text-default font-medium"
                   animate={isHovered ? { x: [-1, 1, -1] } : {}}
                   transition={{ duration: 0.1, repeat: isHovered ? Infinity : 0 }}
                 >
-                  @{artist.username}
+                  @{username}
                 </motion.p>
               )}
-
-              {/* Stats */}
-              <div className="flex items-center gap-4 text-sm text-default">
-                <span>{artist.tracks_count || 0} {I18n.t('home.featured_artists.tracks')}</span>
-                <span className="w-1 h-1 rounded-full bg-border" />
-                <span>{artist.followers_count || 0} {I18n.t('home.featured_artists.followers')}</span>
-              </div>
 
               {/* View Profile Button */}
               <motion.div

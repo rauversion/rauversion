@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "vector"
@@ -457,6 +457,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_interest_alerts_on_user_id"
+  end
+
+  create_table "ip_blocks", force: :cascade do |t|
+    t.string "ip_address", limit: 45, null: false
+    t.string "reason", limit: 250
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_ip_blocks_on_created_by_id"
+    t.index ["ip_address"], name: "index_ip_blocks_on_ip_address", unique: true
   end
 
   create_table "lessons", force: :cascade do |t|
@@ -1676,6 +1686,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_120000) do
   add_foreign_key "events", "tenants"
   add_foreign_key "events", "users"
   add_foreign_key "interest_alerts", "users"
+  add_foreign_key "ip_blocks", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "lessons", "course_modules"
   add_foreign_key "memberships", "tenants"
   add_foreign_key "memberships", "users"

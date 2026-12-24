@@ -1,0 +1,37 @@
+es:
+  admin_ip_blocks:
+    title: Bloqueos de IP
+    description: Los bloqueos se aplican a todos los sitios de Rauversion hasta que los retires. Los cambios pueden tardar hasta 5 segundos.
+    current_ip: Tu IP
+    address: Dirección IPv4 o IPv6
+    reason: Motivo (opcional)
+    reason_hint: Nota interna para administradores
+    block: Bloquear IP
+    blocked: "Se bloqueó %{ip}"
+    active: Bloqueos activos
+    search: Buscar por IP o motivo
+    empty: No hay direcciones IP bloqueadas.
+    no_results: No hay bloqueos que coincidan con tu búsqueda.
+    blocked_by: "Bloqueada por %{name}"
+    unblock: Desbloquear
+    confirm: "¿Desbloquear %{ip}?"
+    confirm_hint: Esta dirección volverá a tener acceso a todos los sitios de Rauversion.
+    cancel: Cancelar
+    unblocked: "Se desbloqueó %{ip}"
+    loading: Cargando bloqueos…
+    load_error: No se pudieron cargar los bloqueos de IP.
+    retry: Reintentar
+    previous: Anterior
+    next: Siguiente
+    page: "Página %{page} de %{total}"
+  activerecord:
+    errors:
+      models:
+        ip_block:
+          attributes:
+            ip_address:
+              blank: Ingresa una sola dirección IPv4 o IPv6 sin prefijo de red.
+              taken: Esta dirección IP ya está bloqueada.
+              own_address: No puedes bloquear tu dirección IP actual.
+            reason:
+              too_long: "El motivo debe tener un máximo de %{count} caracteres."

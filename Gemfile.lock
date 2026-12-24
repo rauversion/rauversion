@@ -508,6 +508,8 @@ GEM
     raabro (1.4.0)
     racc (1.8.1)
     rack (3.2.6)
+    rack-attack (6.7.0)
+      rack (>= 1.0, < 4)
     rack-protection (4.1.1)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
@@ -640,6 +642,10 @@ GEM
       activerecord
     solid_cable (3.0.4)
       actioncable (>= 7.2)
+      activejob (>= 7.2)
+      activerecord (>= 7.2)
+      railties (>= 7.2)
+    solid_cache (1.0.8)
       activejob (>= 7.2)
       activerecord (>= 7.2)
       railties (>= 7.2)
@@ -777,6 +783,7 @@ DEPENDENCIES
   pry-nav
   puma
   qdrant-ruby (~> 0.9.2)
+  rack-attack (~> 6.7)
   rails (~> 8.1.4, >= 8.1.4.1)
   rails_autolink (~> 1.1)
   rails_heroicon
@@ -799,6 +806,7 @@ DEPENDENCIES
   sitemap_generator
   socialization (~> 2.0)
   solid_cable
+  solid_cache (~> 1.0)
   solid_queue
   sprockets-rails
   standardrb (~> 1.0)

@@ -1,0 +1,5 @@
+shared:
+  database: cache
+  store_options:
+    namespace: <%= Rails.env %>
+    max_size: <%= 256.megabytes %>

@@ -22,6 +22,7 @@ import {
   Newspaper,
   ShoppingCart,
   Settings2,
+  ShieldBan,
   Ticket,
   Users,
 } from "lucide-react"
@@ -40,6 +41,7 @@ const icons: Record<string, React.ComponentType<any>> = {
   Headphones,
   Ticket,
   Settings2,
+  ShieldBan,
   CreditCard,
 }
 
@@ -78,6 +80,7 @@ export default function AdminLayout() {
   const [navigation, setNavigation] = React.useState<AdminNavItem[]>([])
   const [context, setContext] = React.useState<AdminMetaResponse["context"] | null>(null)
   const [switchingTenant, setSwitchingTenant] = React.useState(false)
+  const [menuOpen, setMenuOpen] = React.useState(false)
 
   React.useEffect(() => {
     const loadMeta = async () => {
@@ -135,22 +138,22 @@ export default function AdminLayout() {
           </div>
         </aside>
 
-        <div className="flex min-h-screen flex-1 flex-col">
+        <div className="flex min-h-screen min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
             <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-10">
               <div className="flex items-center gap-3">
-                <Sheet>
+                <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                   <SheetTrigger asChild>
-                    <Button variant="outline" size="icon" className="lg:hidden">
+                    <Button variant="outline" size="icon" className="lg:hidden" aria-label="Admin">
                       <Menu className="h-5 w-5" />
                     </Button>
                   </SheetTrigger>
-                  <SheetContent side="left" className="w-80 border-border bg-sidebar p-0 text-sidebar-foreground">
+                  <SheetContent side="left" className="w-80 overflow-y-auto border-border bg-sidebar p-0 text-sidebar-foreground">
                     <SheetHeader className="border-b border-sidebar-border p-6 text-left">
                       <SheetTitle className="text-sidebar-foreground">Admin</SheetTitle>
                     </SheetHeader>
                     <div className="p-6">
-                      <NavItems navigation={navigation} pathname={location.pathname} />
+                      <NavItems navigation={navigation} pathname={location.pathname} onNavigate={() => setMenuOpen(false)} />
                     </div>
                   </SheetContent>
                 </Sheet>

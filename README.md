@@ -121,6 +121,12 @@ Prepare Database:
 bundle exec rails db:prepare
 ```
 
+### IP blocks
+
+Platform admins manage individual addresses at `/admin/ip_blocks`. Blocks apply across all sites. The primary database stores the IP, reason, moderator and timestamps. Rack::Attack reads a shared list of addresses from Solid Cache and keeps a short copy per worker. Changes propagate within five seconds. Clearing the cache leaves the records intact.
+
+Development uses `POSTGRES_DATABASE_CACHE` and tests use a dedicated test cache database. For production, set `DATABASE_CACHE_URL` to a separate PostgreSQL database shared by all web workers and run `bin/rails db:prepare` before starting them. The IP list has its own Solid Cache store, so other uses of `Rails.cache` keep their existing configuration.
+
 ### Start the server
 
 There are some ways to start the server, the most straigforward is
