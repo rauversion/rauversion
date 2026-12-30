@@ -62,9 +62,8 @@ function LatestTracks() {
   )
 }
 
-function Spotlight() {
-  const { data } = useCollection("spotlight")
-  const albums = (data?.collection || []).map(album => ({
+function Spotlight({ records }) {
+  const albums = records.map(album => ({
     entity_id: album.id,
     title: album.title,
     subtitle: getUserDisplayName(album.user),
@@ -77,32 +76,37 @@ function Spotlight() {
   return <RecordSpotlight title={t("featured")} albums={albums} />
 }
 
-function HomeShelf({ section, ...props }) {
+function useShelfItems(section, limit = 4) {
   const { data } = useCollection(section)
-  return <Shelf items={data?.collection?.slice(0, 4)} {...props} />
+  return data?.collection?.slice(0, limit) || []
 }
 
 function Explore() {
-  const magazine = useCollection("posts")
+  const records = useShelfItems("spotlight")
+  const events = useShelfItems("events")
+  const articles = useShelfItems("posts", 3)
+  const specials = useShelfItems("releases")
+  const artists = useShelfItems("artists")
+  const playlists = useShelfItems("playlists")
   const podcasts = useCollection("podcasts")
   const episodes = podcasts.data?.tracks || []
-  return (
-    <main>
-      <LatestTracks />
-      <Spotlight />
-      <HomeShelf section="events" title={I18n.t("menu.events")} href="/events"
-        describe={event => ["/events/" + event.slug, event.title,
-          [eventDate(event, event.event_start, { month: "short", day: "numeric" }), event.online ? I18n.t("events.online") : event.city].filter(Boolean).join(" · ")]} />
-      <MagazineShelf title={I18n.t("menu.magazine")} articles={magazine.data?.collection?.slice(0, 3)} />
-      <HomeShelf section="releases" title={t("editorial")} href="/releases"
-        describe={release => [release.urls.show, release.title, getUserDisplayName(release.user)]} />
-      <HomeShelf section="artists" title={I18n.t("menu_main.music.artists.title")} href="/artists"
-        describe={describeArtist} />
-      <HomeShelf section="playlists" title={I18n.t("home.curated_playlists.title")} href="/playlists"
-        describe={describePlaylist} />
-      {episodes.length > 0 && <TrackGallery heading="h2" tracks={episodes} title={I18n.t("home.podcasts.title")} />}
-    </main>
-  )
+  const sections = [
+    records.length > 0 && <Spotlight key="spotlight" records={records} />,
+    events.length > 0 && <Shelf key="events" items={events} title={I18n.t("menu.events")} href="/events"
+      describe={event => ["/events/" + event.slug, event.title,
+        [eventDate(event, event.event_start, { month: "short", day: "numeric" }), event.online ? I18n.t("events.online") : event.city].filter(Boolean).join(" · ")]} />,
+    articles.length > 0 && <MagazineShelf key="posts" title={I18n.t("menu.magazine")} articles={articles} />,
+    specials.length > 0 && <Shelf key="releases" items={specials} title={t("editorial")} href="/albums"
+      describe={release => [release.urls.show, release.title, getUserDisplayName(release.user)]} />,
+    artists.length > 0 && <Shelf key="artists" items={artists} title={I18n.t("menu_main.music.artists.title")} href="/artists"
+      describe={describeArtist} />,
+    playlists.length > 0 && <Shelf key="playlists" items={playlists} title={I18n.t("home.curated_playlists.title")} href="/playlists"
+      describe={describePlaylist} />,
+    episodes.length > 0 && <TrackGallery key="podcasts" heading="h2" tracks={episodes} title={I18n.t("home.podcasts.title")} />,
+  ].filter(Boolean)
+
+  sections.splice(2, 0, <LatestTracks key="latest" />)
+  return <main>{sections}</main>
 }
 
 export default function GalleryHome() {
