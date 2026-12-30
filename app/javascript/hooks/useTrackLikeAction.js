@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react"
+import { useCallback, useContext, useState } from "react"
 import { post } from "@rails/request.js"
+import { QueryClientContext } from "@tanstack/react-query"
 
 import useAuthStore from "@/stores/authStore"
 import { useToast } from "@/hooks/use-toast"
@@ -10,6 +11,8 @@ function t(key, options = {}) {
 
 export default function useTrackLikeAction() {
   const { currentUser } = useAuthStore()
+  // The standalone Stimulus player can mount without the React app provider.
+  const queryClient = useContext(QueryClientContext)
   const { toast } = useToast()
   const [isPending, setIsPending] = useState(false)
 
@@ -52,6 +55,9 @@ export default function useTrackLikeAction() {
       }
 
       onPatch?.(patch, { liked, resource })
+      await Promise.all(["liked-tracks", "music-library", "personalized-home"].map(key =>
+        queryClient?.invalidateQueries({ queryKey: [key, currentUser.id] })
+      ))
 
       toast({
         title: t("audio_player.like_success_title"),
@@ -72,7 +78,7 @@ export default function useTrackLikeAction() {
     } finally {
       setIsPending(false)
     }
-  }, [currentUser, isPending, toast])
+  }, [currentUser, isPending, toast, queryClient])
 
   return {
     isPending,

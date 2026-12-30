@@ -16,8 +16,10 @@ import {
 import I18n from "@/stores/locales";
 import { getUserDisplayName } from "@/utils/userDisplayName";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import { pill } from "../gallery/styles";
 
-export default function DescriptionEditor({ user, onSaved }) {
+export default function DescriptionEditor({ user, onSaved, gallery }) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [bio, setBio] = useState("");
@@ -67,16 +69,18 @@ export default function DescriptionEditor({ user, onSaved }) {
           type="button"
           variant="ghost"
           size="icon"
-          className="shrink-0 text-white hover:bg-white/10 hover:text-white"
+          className={gallery ? "rounded-full" : "shrink-0 text-white hover:bg-white/10 hover:text-white"}
           aria-label={I18n.t("users.description_editor.edit")}
           title={I18n.t("users.description_editor.edit")}
         >
           <Settings className="h-5 w-5" aria-hidden="true" />
         </Button>
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{I18n.t("users.description_editor.edit")}</DialogTitle>
+      <DialogContent className={cn(gallery && "w-[94%] gap-7 border-0 sm:rounded-[3px] sm:p-8")}>
+        <DialogHeader className={cn(gallery && "space-y-3 text-left")}>
+          <DialogTitle className={cn(gallery && "pr-5 text-3xl font-bold leading-none tracking-[-.05em] sm:text-4xl")}>
+            {I18n.t("users.description_editor.edit")}
+          </DialogTitle>
           <DialogDescription>
             {I18n.t("users.description_editor.help", { name: getUserDisplayName(user) })}
           </DialogDescription>
@@ -93,15 +97,15 @@ export default function DescriptionEditor({ user, onSaved }) {
               value={bio}
               onChange={(event) => setBio(event.target.value)}
               disabled={saving}
-              className="min-h-36"
+              className={cn("min-h-36", gallery && "rounded-none border-x-0 border-t-0 border-foreground/35 px-0 tracking-tight shadow-none focus-visible:border-primary focus-visible:ring-0 md:text-base")}
             />
           </div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={saving} onClick={() => handleOpenChange(false)}>
+          <DialogFooter className={cn(gallery && "gap-2")}>
+            <Button type="button" variant={gallery ? "ghost" : "outline"} className={cn(gallery && pill)} disabled={saving} onClick={() => handleOpenChange(false)}>
               {I18n.t("cancel")}
             </Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" className={cn(gallery && pill)} disabled={saving}>
               {I18n.t(saving ? "users.description_editor.saving" : "save")}
             </Button>
           </DialogFooter>

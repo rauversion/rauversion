@@ -1,396 +1,132 @@
-import React, { useEffect, useRef, useCallback, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { useToast } from '@/hooks/use-toast'
-import { useActionCable } from '@/hooks/useActionCable'
+import React, { useRef, useState } from "react"
+import { useMutation } from "@tanstack/react-query"
+import { Link } from "react-router-dom"
+import { ArrowDown, ArrowUp, Loader2, RotateCcw } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Reply, MoreHorizontal, Archive, Trash2, Users, Settings, Image, PanelRightClose, PanelRightOpen } from 'lucide-react'
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import useConversationStore from '../../stores/conversationStore'
-import { useInfiniteScroll } from '@/hooks/useInfiniteScroll'
-import Message from './Message'
-import I18n from '@/stores/locales'
+import { getUserDisplayName } from "@/utils/userDisplayName"
+import * as styles from "../gallery/styles"
+import ConversationDetails, { RelatedBooking } from "./ConversationDetails"
+import Message from "./Message"
+import { Back, dateLabel, detailColumn, Failed, Pending, Portrait, t, title } from "./MessagingUI"
+import { otherUsers } from "./messages"
+import { useThread } from "./useConversations"
 
-const Conversation = ({ conversationId, currentUserId }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { toast } = useToast()
-  const messagesEndRef = useRef(null)
-  const scrollAreaRef = useRef(null)
-  const { register, handleSubmit, reset } = useForm()
-  const { subscribe, unsubscribe } = useActionCable()
-
-  const {
-    currentConversation,
-    loading: conversationLoading,
-    error: conversationError,
-    fetchConversation,
-    sendMessage,
-    updateConversationStatus,
-    appendMessage,
-    messages,
-    setMessages,
-    markAsRead
-  } = useConversationStore()
-
-  window.messages = messages
-
-  const {
-    items: paginatedMessages,
-    loading: messagesLoading,
-    error: messagesError,
-    hasMore,
-    loadMore,
-    resetList: resetMessages
-  } = useInfiniteScroll(`/conversations/${conversationId}/messages.json`, {
-    reverse: true,
-    perPage: 20
+function Reply({ send, onSent }) {
+  const [body, setBody] = useState("")
+  const field = useRef(null)
+  const reply = useMutation({
+    mutationFn: send,
+    onSuccess() {
+      setBody("")
+      onSent()
+      field.current?.focus({ preventScroll: true })
+    },
   })
 
-  useEffect(() => {
-    if (!paginatedMessages.length > 0) return
-    if (messagesLoading) return
-    //if(conversationLoading) return
-    setMessages(paginatedMessages)
-  }, [paginatedMessages, conversationId])
-
-  useEffect(() => {
-    if (conversationId) {
-      fetchConversation(conversationId)
-      resetMessages()
-
-      // Subscribe to conversation channel
-      const channel = subscribe(
-        'ConversationChannel',
-        { conversation_id: conversationId },
-        {
-          received: (data) => {
-            if (data.type === 'new_message') {
-              appendMessage(data.message)
-              markAsRead(data.message)
-            }
-          }
-        }
-      )
-
-      return () => {
-        unsubscribe('ConversationChannel')
-      }
-    }
-  }, [conversationId])
-
-  useEffect(() => {
-    if (conversationError) {
-      toast({
-        variant: "destructive",
-        title: I18n.t('messages.error'),
-        description: conversationError
-      })
-    }
-  }, [conversationError])
-
-  useEffect(() => {
-    if (messagesError) {
-      toast({
-        variant: "destructive",
-        title: I18n.t('messages.error'),
-        description: messagesError
-      })
-    }
-  }, [messagesError])
-
-  useEffect(() => {
-    // Only scroll to bottom on new messages
-    if (messages.length > 0 && !messagesLoading) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-    }
-  }, [messages.length, messagesLoading])
-
-  const handleScroll = useCallback((event) => {
-    const { scrollTop } = event.target
-
-    // Load more when scrolled near the top
-    if (scrollTop < 100 && hasMore && !messagesLoading) {
-      loadMore()
-    }
-  }, [hasMore, messagesLoading, loadMore])
-
-  const onSubmit = async (data) => {
-    try {
-      await sendMessage(conversationId, data.message)
-      reset()
-      toast({
-        title: I18n.t('messages.notifications.message_sent')
-      })
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: I18n.t('messages.error'),
-        description: I18n.t('messages.notifications.error.send')
-      })
-    }
+  function submit(event) {
+    event.preventDefault()
+    if (body.trim() && !reply.isPending) reply.mutate(body.trim())
   }
 
-  const handleStatusUpdate = async (status) => {
-    try {
-      await updateConversationStatus(conversationId, status)
-      toast({
-        title: I18n.t('messages.notifications.status_updated', { status: I18n.t(`messages.status.${status}`) })
-      })
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: I18n.t('messages.error'),
-        description: I18n.t('messages.notifications.error.status')
-      })
+  function handleKey(event) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && window.matchMedia("(pointer: fine)").matches) {
+      submit(event)
     }
   }
-
-  if (conversationLoading && !currentConversation) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-          <p className="mt-2 text-sm text-muted-foreground">{I18n.t('messages.loading')}</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!currentConversation) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <div className="text-center">
-          <h3 className="text-lg font-medium">{I18n.t('messages.no_messages')}</h3>
-          <p className="text-sm text-muted-foreground">
-            {I18n.t('messages.start_conversation')}
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  const participant = currentConversation.participants[0]
 
   return (
-    <div className="flex flex-col h-full">
-      {/* Header */}
-      <div className="border-b p-4">
-        <div className="flex items-start justify-between">
-          <div className="flex items-start gap-3">
-            <Avatar className="h-10 w-10">
-              <AvatarImage src={participant.user.avatar_url.small} />
-              <AvatarFallback>{participant.user.username[0].toUpperCase()}</AvatarFallback>
-            </Avatar>
-
-            <div>
-              <h2 className="text-lg font-semibold">{currentConversation.subject}</h2>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-sm text-muted-foreground">
-                  with {participant.user.username}
-                </span>
-                <Badge variant="outline" className="text-xs">
-                  {currentConversation.messageable_type}
-                </Badge>
-                <Badge
-                  variant={
-                    currentConversation.status === 'active' ? 'default' :
-                      currentConversation.status === 'archived' ? 'secondary' :
-                        'outline'
-                  }
-                  className="text-xs"
-                >
-                  {I18n.t(`messages.status.${currentConversation.status}`)}
-                </Badge>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => handleStatusUpdate('archived')}
-              disabled={currentConversation.status !== 'active'}
-              title={I18n.t('messages.actions.archive')}
-            >
-              <Archive className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => handleStatusUpdate('closed')}
-              disabled={currentConversation.status === 'closed'}
-              title={I18n.t('messages.actions.close')}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-            <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  {sidebarOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="w-[400px] p-0">
-                <Tabs defaultValue="participants" className="h-full flex flex-col">
-                  <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="participants">
-                      <Users className="h-4 w-4 mr-2" />
-                      Participants
-                    </TabsTrigger>
-                    <TabsTrigger value="settings">
-                      <Settings className="h-4 w-4 mr-2" />
-                      Settings
-                    </TabsTrigger>
-                    <TabsTrigger value="media">
-                      <Image className="h-4 w-4 mr-2" />
-                      Media
-                    </TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="participants" className="flex-1">
-                    <ScrollArea className="h-[calc(100vh-8rem)] p-4">
-                      <div className="space-y-4">
-                        {currentConversation.participants.map((participant) => (
-                          <div key={participant.id} className="flex items-center gap-3">
-                            <Avatar>
-                              <AvatarImage src={participant.user.avatar_url} />
-                              <AvatarFallback>{participant.user.username[0].toUpperCase()}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                              <p className="font-medium">{participant.user.username}</p>
-                              <p className="text-sm text-muted-foreground">{participant.role}</p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </ScrollArea>
-                  </TabsContent>
-
-                  <TabsContent value="settings" className="flex-1">
-                    <ScrollArea className="h-[calc(100vh-8rem)] p-4">
-                      <div className="space-y-4">
-                        <div>
-                          <h3 className="font-medium mb-2">Conversation Status</h3>
-                          <div className="flex gap-2">
-                            <Button
-                              variant={currentConversation.status === 'active' ? 'default' : 'outline'}
-                              size="sm"
-                              onClick={() => handleStatusUpdate('active')}
-                              disabled={currentConversation.status === 'active'}
-                            >
-                              Active
-                            </Button>
-                            <Button
-                              variant={currentConversation.status === 'archived' ? 'default' : 'outline'}
-                              size="sm"
-                              onClick={() => handleStatusUpdate('archived')}
-                              disabled={currentConversation.status === 'archived'}
-                            >
-                              Archive
-                            </Button>
-                            <Button
-                              variant={currentConversation.status === 'closed' ? 'default' : 'outline'}
-                              size="sm"
-                              onClick={() => handleStatusUpdate('closed')}
-                              disabled={currentConversation.status === 'closed'}
-                            >
-                              Close
-                            </Button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <h3 className="font-medium mb-2">Conversation Type</h3>
-                          <Badge variant="outline">
-                            {currentConversation.messageable_type}
-                          </Badge>
-                        </div>
-                      </div>
-                    </ScrollArea>
-                  </TabsContent>
-
-                  <TabsContent value="media" className="flex-1">
-                    <ScrollArea className="h-[calc(100vh-8rem)] p-4">
-                      <div className="text-center text-muted-foreground">
-                        <Image className="h-8 w-8 mx-auto mb-2" />
-                        <p>No media files in this conversation yet</p>
-                      </div>
-                    </ScrollArea>
-                  </TabsContent>
-                </Tabs>
-              </SheetContent>
-            </Sheet>
-          </div>
-        </div>
+    <form className="shrink-0 pt-3" onSubmit={submit}>
+      {reply.isError && <p role="alert" className="mb-2 text-sm text-destructive">{t("send_error")}</p>}
+      <div className="flex items-end gap-2 rounded-[28px] bg-muted p-2 pl-5 focus-within:ring-1 focus-within:ring-ring">
+        <Textarea ref={field} value={body} onChange={event => setBody(event.target.value)} onKeyDown={handleKey}
+          rows={1} readOnly={reply.isPending} placeholder={t("reply")} aria-label={t("reply")}
+          className="field-sizing-content max-h-36 min-h-10 min-w-0 flex-1 resize-none border-0 px-0 shadow-none focus-visible:ring-0 md:text-base" />
+        <Button type="submit" disabled={!body.trim() || reply.isPending} size="icon" aria-label={t("send")}
+          className={cn(styles.icon, "shadow-none disabled:bg-foreground disabled:text-background disabled:opacity-40")}>
+          {reply.isPending ? <Loader2 className="animate-spin" /> : <ArrowUp />}
+        </Button>
       </div>
-
-      {/* Messages */}
-      <ScrollArea
-        ref={scrollAreaRef}
-        className="flex-1-- px-6 pt-6 h-[calc(100vh-28rem)]"
-        onScroll={handleScroll}
-      >
-        {messagesLoading && hasMore && (
-          <div className="text-center py-4">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto"></div>
-            <p className="text-sm text-muted-foreground mt-2">{I18n.t('messages.loading')}</p>
-          </div>
-        )}
-
-        {
-          messagesLoading
-        }
-
-        {!messagesLoading &&
-          <AnimatePresence>
-            {messages.map((message) => (
-              <Message
-                key={message.id}
-                message={message}
-                currentUserId={currentUserId}
-              />
-            ))}
-          </AnimatePresence>
-        }
-        <div ref={messagesEndRef} />
-      </ScrollArea>
-
-      {/* Reply Box */}
-      {currentConversation.status === 'active' && (
-        <div className="border-t p-4">
-          <form onSubmit={handleSubmit(onSubmit)} className="flex items-center gap-4">
-            <div className="relative flex-1">
-              <Reply className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground" />
-              <Input
-                {...register('message', { required: true })}
-                placeholder={I18n.t('messages.reply')}
-                className="pl-10"
-              />
-            </div>
-            <Button type="submit">{I18n.t('messages.send')}</Button>
-          </form>
-        </div>
-      )}
-
-      {
-        currentConversation.status === 'archived' && (
-          <Alert variant={"info"} className="bg-muted">
-            <AlertTitle>Conversation Archived</AlertTitle>
-            <AlertDescription>
-              This conversation
-            </AlertDescription>
-          </Alert>
-        )
-      }
-    </div>
+    </form>
   )
 }
 
-export default Conversation
+export default function Conversation({ thread, userId }) {
+  const { history, messages, send, setStatus } = useThread(thread, userId)
+  const status = useMutation({ mutationFn: setStatus })
+  const scroll = useRef(null)
+  const [showLatest, setShowLatest] = useState(false)
+  const users = otherUsers(thread, userId)
+  const person = users[0] || thread.participants[0].user
+  const names = users.map(getUserDisplayName).join(", ") || t("you")
+  const participants = new Map(thread.participants.map(p => [p.user.id, p]))
+  const canManage = participants.get(userId)?.role === "owner"
+  const toBottom = () => scroll.current?.scrollTo({ top: 0 })
+
+  return (
+    <section className={detailColumn} aria-label={thread.subject}>
+      <header className="flex shrink-0 items-center gap-3 pb-4 md:gap-4">
+        <Back />
+        <Link to={"/" + person.username} aria-label={getUserDisplayName(person)} className="shrink-0">
+          <Portrait user={person} className="size-11 md:size-14" />
+        </Link>
+        <div className="min-w-0 flex-1">
+          <h2 className={cn(title, "line-clamp-2 py-0.5 text-2xl [overflow-wrap:anywhere] leading-[1.06] md:text-3xl md:leading-[1.06] lg:text-4xl lg:leading-[1.06]")}>{thread.subject}</h2>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm tracking-tight text-muted-foreground">
+            <span className="truncate">{names}</span>
+            <RelatedBooking thread={thread} />
+          </div>
+        </div>
+        <ConversationDetails {...{ thread, messages, userId, canManage, status }} />
+      </header>
+
+      <div className="relative min-h-0 flex-1">
+        {/* Bottom origin keeps the latest message visible and older pages above the current view. */}
+        <div ref={scroll} role="log" aria-label={t("title")} onScroll={event => setShowLatest(event.currentTarget.scrollTop < -180)}
+          className="flex h-full flex-col-reverse overflow-y-auto overscroll-contain">
+          <div className={cn("shrink-0 py-3", !messages.length && "my-auto")}>
+            {history.isPending ? <Pending /> : history.isError && !messages.length ? <Failed retry={() => history.refetch()} /> :
+              !messages.length ? <p className={styles.notice}>{t("no_messages")}</p> : (
+                <>
+                  {history.hasNextPage && (
+                    <Button type="button" variant="secondary" className="mx-auto mb-5 flex rounded-full shadow-none"
+                      onClick={() => history.fetchNextPage()} disabled={history.isFetching}>
+                      {history.isFetchingNextPage && <Loader2 className="animate-spin" />}
+                      {t(history.isFetchNextPageError ? "retry" : "older")}
+                    </Button>
+                  )}
+                  {messages.map((message, i) => {
+                    const previous = messages[i - 1]
+                    const date = new Date(message.created_at)
+                    const newDay = !previous || new Date(previous.created_at).toDateString() !== date.toDateString()
+                    const grouped = !newDay && previous.message_type === "text" && message.user.id === previous.user.id &&
+                      date - new Date(previous.created_at) < 300000
+                    return (
+                      <React.Fragment key={message.id}>
+                        {newDay && <p className={cn(styles.eyebrow, "my-5 justify-center text-muted-foreground")}>{dateLabel(message.created_at)}</p>}
+                        <Message message={message} sender={participants.get(message.user.id)?.user}
+                          currentUserId={userId} grouped={grouped} />
+                      </React.Fragment>
+                    )
+                  })}
+                </>
+              )}
+          </div>
+        </div>
+        {showLatest && <Button className={cn(styles.icon, "absolute bottom-1 left-1/2 -translate-x-1/2 shadow-md")}
+          size="icon" onClick={toBottom} aria-label={t("latest")}><ArrowDown /></Button>}
+      </div>
+
+      {thread.status === "active" ? <Reply send={send} onSent={toBottom} /> : (
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 pt-3">
+          <p role="status" className="text-sm text-muted-foreground">{t("readonly." + thread.status)}</p>
+          {canManage && <Button className={styles.pill} onClick={() => status.mutate("active")} disabled={status.isPending}>
+            <RotateCcw />{t("action.active")}
+          </Button>}
+          {status.isError && <p role="alert" className="text-sm text-destructive">{t("status_error")}</p>}
+        </div>
+      )}
+    </section>
+  )
+}

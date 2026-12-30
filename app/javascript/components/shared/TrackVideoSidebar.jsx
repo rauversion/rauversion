@@ -1,842 +1,250 @@
 import React, { useEffect, useRef, useState } from "react"
+import { Link, useLocation } from "react-router-dom"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { get, post } from "@rails/request.js"
-import { Link } from "react-router-dom"
-import {
-  Heart,
-  Loader2,
-  Maximize2,
-  Minimize2,
-  Music2,
-  PanelRightClose,
-  Share2,
-  UserCheck,
-  UserPlus,
-} from "lucide-react"
-
+import { Check, ListMusic, Loader2, Maximize2, Minimize2, PanelRightClose, Pause, Play, Plus } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { useToast } from "@/hooks/use-toast"
+import usePlayerQueueTracks from "@/hooks/usePlayerQueueTracks"
+import { useSavedTrackIds } from "@/hooks/useSavedTracks"
+import { cn } from "@/lib/utils"
 import useAudioStore from "@/stores/audioStore"
+import useArtistStore from "@/stores/artistStore"
 import useAuthStore from "@/stores/authStore"
+import I18n from "@/stores/locales"
 import usePlayerQueueSheetStore from "@/stores/playerQueueSheetStore"
 import useTrackVideoSidebarStore from "@/stores/trackVideoSidebarStore"
-import { Button } from "@/components/ui/button"
-import usePlayerQueueTracks from "@/hooks/usePlayerQueueTracks"
-import useTrackLikeAction from "@/hooks/useTrackLikeAction"
-import { useToast } from "@/hooks/use-toast"
-import { ShareDialog } from "@/components/ui/share-dialog"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { cn } from "@/lib/utils"
 import { getUserDisplayName } from "@/utils/userDisplayName"
+import Artwork from "../gallery/Artwork"
+import { ShareButton } from "../gallery/RecordDetail"
+import { SaveButton } from "../gallery/TrackGallery"
+import * as styles from "../gallery/styles"
 
-function t(key, options = {}) {
-  return I18n.t(`track_video_sidebar.${key}`, options)
-}
+const t = (key, options) => I18n.t("track_video_sidebar." + key, options)
+const icon = cn(styles.icon, "size-9")
 
-function currentLocale() {
-  return I18n.locale?.startsWith("es") ? "es-CL" : "en-US"
-}
-
-function normalizeArtist(data) {
-  if (!data?.user) return null
-
-  const user = data.user
-
-  return {
-    ...user,
-    display_name: getUserDisplayName(user),
-  }
-}
-
-function formatCompactCount(value) {
-  return new Intl.NumberFormat(currentLocale(), {
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(Number(value) || 0)
-}
-
-export default function TrackVideoSidebar({
-  className,
-  elevated = false,
-  fillHeight = false,
-  track: providedTrack = null,
-  showShellControls = false,
-}) {
-  const currentTrackMeta = useAudioStore((state) => state.currentTrackMeta)
-  const { currentTrackId, isPlaying } = useAudioStore()
-  const { currentUser } = useAuthStore()
-  const { toast } = useToast()
-  const isExpanded = useTrackVideoSidebarStore((state) => state.isExpanded)
-  const close = useTrackVideoSidebarStore((state) => state.close)
-  const toggleExpanded = useTrackVideoSidebarStore((state) => state.toggleExpanded)
-  const openPlayerQueue = usePlayerQueueSheetStore((state) => state.open)
-  const { loading: queueLoading, nextTrack } = usePlayerQueueTracks()
-  const { isPending: isLikePending, toggleLike } = useTrackLikeAction()
-  const sourceTrack = providedTrack || currentTrackMeta
-  const videoRef = useRef(null)
-  const [artistProfile, setArtistProfile] = useState(null)
-  const [trackState, setTrackState] = useState(sourceTrack)
-  const [isFollowPending, setIsFollowPending] = useState(false)
+function Media({ track, playing, expanded }) {
+  const video = useRef(null)
+  const [failed, setFailed] = useState(false)
+  const audio = useAudioStore(state => state.audioElement)
+  const toggle = useAudioStore(state => state.togglePlay)
+  const hasVideo = track.has_video && track.video_url && !failed
+  const artwork = track.artwork_urls?.large || track.cover_url?.large || track.artwork_url
 
   useEffect(() => {
-    setTrackState(sourceTrack)
-  }, [sourceTrack])
-
-  const track = trackState
-
-  const artistUsername = track?.user?.username || track?.user_username || null
-  const artistName =
-    getUserDisplayName(artistProfile) ||
-    getUserDisplayName(track?.user) ||
-    track?.user_full_name ||
-    artistUsername
-
-  const artworkUrl =
-    track?.cover_url?.large ||
-    track?.cover_url?.cropped_image ||
-    track?.artwork_urls?.large ||
-    track?.artwork_url ||
-    null
-
-  const isCurrentTrackPlaying =
-    isPlaying &&
-    currentTrackId !== null &&
-    `${currentTrackId}` === `${track?.id}`
-
-  useEffect(() => {
-    const videoElement = videoRef.current
-    if (!videoElement || !track?.has_video || !track?.video_url) return
-
-    if (isCurrentTrackPlaying) {
-      const playPromise = videoElement.play()
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {})
-      }
-    } else {
-      videoElement.pause()
-      videoElement.currentTime = 0
-    }
-  }, [isCurrentTrackPlaying, track?.has_video, track?.video_url])
-
-  useEffect(() => {
-    if (!artistUsername) {
-      setArtistProfile(null)
-      return
-    }
-
-    let cancelled = false
-
-    const loadArtist = async () => {
-      try {
-        const response = await get(`/${artistUsername}.json`, {
-          responseKind: "json",
-        })
-
-        if (!response.ok) {
-          if (!cancelled) {
-            setArtistProfile(null)
-          }
-          return
-        }
-
-        const data = await response.json
-        if (!cancelled) {
-          setArtistProfile(normalizeArtist(data))
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setArtistProfile(null)
-        }
+    const element = video.current
+    if (!element) return
+    function sync() {
+      if (audio && Number.isFinite(element.duration) && element.duration > 0) {
+        element.currentTime = audio.currentTime % element.duration
       }
     }
-
-    loadArtist()
-
+    sync()
+    element.addEventListener("loadedmetadata", sync)
+    audio?.addEventListener("seeked", sync)
+    if (playing) element.play().catch(() => {})
+    else element.pause()
     return () => {
-      cancelled = true
+      element.removeEventListener("loadedmetadata", sync)
+      audio?.removeEventListener("seeked", sync)
     }
-  }, [artistUsername])
+  }, [audio, playing, hasVideo])
 
-  if (!track?.id) {
-    return null
-  }
-
-  const sidebarLabel = track.has_video ? t("video_label") : t("now_playing_label")
-  const artistAvatar =
-    artistProfile?.avatar_url?.medium ||
-    track?.user?.avatar_url?.medium ||
-    track?.user_avatar_url?.medium ||
-    null
-  const artistHeaderUrl =
-    artistProfile?.profile_header_url?.large ||
-    artistProfile?.profile_header_url?.medium ||
-    artistProfile?.profile_header_url?.small ||
-    null
-  const isLiked = Boolean(track?.like_id || track?.liked_by_current_user)
-  const isFollowing = Boolean(artistProfile?.is_following)
-  const shareUrl = track?.url
-    ? `${window.location.origin}${track.url}`
-    : track?.slug
-      ? `${window.location.origin}/tracks/${track.slug}`
-      : window.location.href
-  const nextTrackArtwork =
-    nextTrack?.cover_url?.small ||
-    nextTrack?.cover_url?.cropped_image ||
-    nextTrack?.cover_url?.medium ||
-    nextTrack?.user?.avatar_url?.small ||
-    null
-  const nextTrackArtist =
-    getUserDisplayName(nextTrack?.user) ||
-    null
-  const statusLabel = isCurrentTrackPlaying ? t("status_playing") : t("status_queued")
-  const followLabel = isFollowing ? t("following") : t("follow")
-  const likeLabel = I18n.t(isLiked ? "audio_player.unlike" : "audio_player.like")
-  const shareDescription = t("share_description", {
-    title: track.title,
-    artist: artistName,
-  })
-  const likesBadgeLabel = t("likes_badge", {
-    count: formatCompactCount(track.likes_count),
-  })
-
-  const patchTrack = (patch) => {
-    setTrackState((previousTrack) => (
-      previousTrack ? { ...previousTrack, ...patch } : previousTrack
-    ))
-
-    if (!providedTrack) {
-      useAudioStore.setState((state) => {
-        if (!state.currentTrackMeta) return state
-
-        return {
-          currentTrackMeta: {
-            ...state.currentTrackMeta,
-            ...patch,
-          },
-        }
-      })
-    }
-  }
-
-  const requireAuth = (description) => {
-    toast({
-      title: I18n.t("audio_player.auth_required_title"),
-      description,
-      variant: "destructive",
-    })
-  }
-
-  const handleToggleLike = async () => {
-    await toggleLike({
-      track,
-      onPatch: patchTrack,
-    })
-  }
-
-  const handleToggleFollow = async () => {
-    if (!artistUsername) return
-
-    if (!currentUser) {
-      requireAuth(t("auth_follow_required_description"))
-      return
-    }
-
-    if (isFollowPending) return
-
-    setIsFollowPending(true)
-
-    try {
-      const response = await post(`/${artistUsername}/follows`, {
-        responseKind: "json",
-      })
-
-      if (!response.ok) {
-        throw new Error("Unable to update follow")
-      }
-
-      const data = await response.json
-
-      setArtistProfile((previousArtist) => (
-        previousArtist
-          ? {
-            ...previousArtist,
-            is_following: data.is_following,
-            stats: previousArtist.stats
-              ? {
-                ...previousArtist.stats,
-                followers_count: data.following_count,
-              }
-              : previousArtist.stats,
-          }
-          : {
-            username: artistUsername,
-            display_name: artistName,
-            avatar_url: artistAvatar ? { medium: artistAvatar } : null,
-            is_following: data.is_following,
-            stats: {
-              followers_count: data.following_count,
-              following_count: 0,
-              tracks_count: 0,
-            },
-          }
-      ))
-    } catch (error) {
-      toast({
-        title: t("error_title"),
-        description: t("follow_error"),
-        variant: "destructive",
-      })
-    } finally {
-      setIsFollowPending(false)
-    }
-  }
-
-  const renderShellControls = ({ overlay = false } = {}) => {
-    if (!showShellControls) return null
-
-    const buttonClassName = overlay
-      ? "h-9 w-9 rounded-full border border-white/15 bg-black/35 text-white backdrop-blur-sm hover:bg-black/50 hover:text-white"
-      : "h-8 w-8 rounded-full"
-
-    return (
-      <div className="flex shrink-0 items-center gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={handleToggleLike}
-          disabled={isLikePending}
-          aria-label={likeLabel}
-          title={likeLabel}
-          className={cn(
-            buttonClassName,
-            isLiked && (overlay ? "text-rose-300" : "text-rose-500")
-          )}
-        >
-          {isLikePending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
-          )}
-        </Button>
-
-        <ShareDialog
-          url={shareUrl}
-          title={track.title}
-          description={shareDescription}
-        >
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t("share_track")}
-            title={t("share_track")}
-            className={buttonClassName}
-          >
-            <Share2 className="h-4 w-4" />
-          </Button>
-        </ShareDialog>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={toggleExpanded}
-          aria-label={isExpanded ? t("collapse_panel") : t("expand_panel")}
-          title={isExpanded ? t("collapse_panel") : t("expand_panel")}
-          className={buttonClassName}
-        >
-          {isExpanded ? (
-            <Minimize2 className="h-4 w-4" />
-          ) : (
-            <Maximize2 className="h-4 w-4" />
-          )}
-        </Button>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={close}
-          aria-label={t("hide_panel")}
-          title={t("hide_panel")}
-          className={buttonClassName}
-        >
-          <PanelRightClose className="h-4 w-4" />
-        </Button>
-      </div>
-    )
-  }
-
-  const heroMediaClassName = cn(
-    "relative overflow-hidden bg-black",
-    track.has_video && track.video_url
-      ? isExpanded
-        ? "aspect-[16/9]"
-        : fillHeight
-          ? "aspect-[10/14]"
-          : "aspect-[9/16]"
-      : isExpanded
-        ? "aspect-[16/9]"
-        : "aspect-square"
+  const Icon = playing ? Pause : Play
+  return (
+    <button type="button" onClick={toggle} aria-label={I18n.t(playing ? "gallery.pause" : "gallery.play") + " · " + track.title}
+      className={cn("group relative block w-full overflow-hidden rounded-[3px] focus-visible:outline-offset-[-3px]",
+        expanded ? "h-full min-h-0" : "aspect-square", hasVideo && "bg-black")}>
+      {hasVideo ? (
+        <video ref={video} src={track.video_url} poster={artwork} loop muted playsInline preload="metadata"
+          className={cn("absolute inset-0 size-full", expanded ? "object-contain" : "object-cover")}
+          onError={() => setFailed(true)} />
+      ) : (
+        <Artwork eager item={{ ...track, artwork_url: artwork }} className={cn("size-full", expanded && "object-contain")} />
+      )}
+      <span className={cn("absolute bottom-3 left-3 grid size-11 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity",
+        playing && "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100")}>
+        <Icon className="size-5 fill-current" />
+      </span>
+    </button>
   )
-  const heroImageUrl = isExpanded ? (artistHeaderUrl || artworkUrl) : artworkUrl
+}
+
+function Artist({ track, onNavigate }) {
+  const user = useAuthStore(state => state.currentUser)
+  const client = useQueryClient()
+  const { toast } = useToast()
+  const username = track.user?.username || track.user_username
+  const path = "/" + username
+  const key = ["panel-artist", window.ENV.TENANT_ID, username, user?.id]
+  const { data: artist } = useQuery({
+    queryKey: key,
+    enabled: Boolean(username),
+    queryFn: async ({ signal }) => {
+      const response = await get(path + ".json", { responseKind: "json", signal })
+      if (!response.ok) throw new Error(t("error_title"))
+      return (await response.json).user || null
+    },
+    staleTime: 30000,
+    retry: false,
+  })
+  const { mutate: follow, isPending } = useMutation({
+    mutationFn: async () => {
+      const response = await post(path + "/follows.json", { responseKind: "json" })
+      if (!response.ok) throw new Error(t("follow_error"))
+      return response.json
+    },
+    onSuccess: data => {
+      const updateArtist = previous => ({
+        ...previous, is_following: data.is_following,
+        stats: { ...previous?.stats, following_count: data.following_count },
+      })
+      client.setQueryData(key, updateArtist)
+      const profile = useArtistStore.getState()
+      if (profile.artist?.username === username) profile.setArtist(updateArtist(profile.artist))
+      client.invalidateQueries({ queryKey: ["music-library", user.id] })
+      client.invalidateQueries({ queryKey: ["personalized-home", user.id] })
+    },
+    onError: () => toast({ title: t("error_title"), description: t("follow_error"), variant: "destructive" }),
+  })
+
+  if (!username) return <p className={styles.artist}>{track.artist_name}</p>
+  const following = artist?.is_following
+  const name = getUserDisplayName(artist) || getUserDisplayName(track.user) || track.user_full_name || username
+  const stats = artist?.stats
+  const count = new Intl.NumberFormat(I18n.locale, { notation: "compact", maximumFractionDigits: 1 })
+  return (
+    <section className="min-w-0">
+      <div className="flex flex-wrap items-center gap-3">
+        <Link to={path} onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-2.5 hover:underline">
+          <Artwork item={{ id: track.user_id, avatar_url: artist?.avatar_url || track.user_avatar_url }} small
+            className="size-10 shrink-0 rounded-full" />
+          <span className="min-w-0">
+            <span className="block truncate font-semibold tracking-tight">{name}</span>
+            <span className="block truncate text-sm text-muted-foreground">@{username}</span>
+          </span>
+        </Link>
+        {user?.username !== username && <Button type="button" variant={following ? "secondary" : "default"} size="sm"
+          disabled={isPending} aria-pressed={Boolean(following)} className="rounded-full shadow-none"
+          onClick={() => user ? follow() : toast({ title: I18n.t("audio_player.auth_required_title"), description: t("auth_follow_required_description") })}>
+          {isPending ? <Loader2 className="animate-spin" /> : following ? <Check /> : <Plus />}
+          {t(following ? "following" : "follow")}
+        </Button>}
+      </div>
+      {stats && <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+        {[[t("followers"), stats.following_count], [t("following_count"), stats.followers_count], [t("tracks_count"), stats.tracks_count]].map(([label, value]) =>
+          value != null && <div className="flex flex-col-reverse" key={label}>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="font-semibold tracking-tight">{count.format(value)}</dd>
+          </div>)}
+      </dl>}
+      {artist?.bio && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">{artist.bio}</p>}
+    </section>
+  )
+}
+
+function NextTrack({ onNavigate }) {
+  const { loading, nextTrack, isError } = usePlayerQueueTracks()
+  const openQueue = usePlayerQueueSheetStore(state => state.open)
+  return (
+    <section>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3 className="text-xl font-semibold tracking-[-.045em]">{t("next_in_queue")}</h3>
+        <Button size="icon" variant="ghost" onClick={() => { onNavigate(); openQueue() }}
+          title={t("open_queue")} aria-label={t("open_queue")} className={icon}><ListMusic /></Button>
+      </div>
+      {isError ? <p className="text-sm text-muted-foreground">{I18n.t("player_queue.error")}</p> :
+        loading ? <p className="text-sm text-muted-foreground">{t("loading_queue")}</p> : nextTrack ? (
+        <Link to={nextTrack.url || "/tracks/" + nextTrack.slug} onClick={onNavigate}
+          className="flex min-w-0 items-center gap-3 hover:underline">
+          <Artwork item={nextTrack} small className="size-12 shrink-0" />
+          <span className="min-w-0">
+            <span className={styles.title}>{nextTrack.title}</span>
+            <span className={styles.artist}>{getUserDisplayName(nextTrack.user)}</span>
+          </span>
+        </Link>
+      ) : <p className="text-sm text-muted-foreground">{t("empty_queue")}</p>}
+    </section>
+  )
+}
+
+export default function TrackVideoSidebar({ drawer = false }) {
+  const track = useAudioStore(state => state.currentTrackMeta)
+  const playing = useAudioStore(state => state.isPlaying && state.currentTrackId === String(state.currentTrackMeta?.id))
+  const { close, isExpanded, toggleExpanded } = useTrackVideoSidebarStore()
+  const saved = useSavedTrackIds()
+  const { key } = useLocation()
+  const previousPage = useRef(key)
+  useEffect(() => {
+    if (key !== previousPage.current && (isExpanded || drawer)) close()
+    previousPage.current = key
+  }, [key, isExpanded, drawer, close])
+  if (!track) return null
+
+  const expanded = !drawer && isExpanded
+  const resizeLabel = t(expanded ? "collapse_panel" : "expand_panel")
+  const url = track.url || "/tracks/" + track.slug
+  function onNavigate() {
+    if (expanded || drawer) close()
+  }
 
   return (
-    <div
-      className={cn(
-        "@container/track-sidebar overflow-hidden rounded-[28px] border border-border/60 bg-card/90 backdrop-blur",
-        elevated && "shadow-[0_24px_60px_rgba(0,0,0,0.22)]",
-        fillHeight && "h-full",
-        className
-      )}
-    >
-      <div className={cn("flex flex-col", fillHeight && "h-full")}>
-        {!isExpanded && (
-          <div className="border-b border-border/60 px-4 py-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                {sidebarLabel}
-              </p>
-              <p className="mt-1 truncate text-lg font-semibold text-foreground">
-                {track.title}
-              </p>
-            </div>
-
-            {renderShellControls()}
-          </div>
-
-          <div className="mt-3 flex items-center gap-2">
-            <span
-              className={cn(
-                "inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-medium",
-                isCurrentTrackPlaying
-                  ? "bg-primary/15 text-primary"
-                  : "bg-muted text-muted-foreground"
-              )}
-            >
-              {statusLabel}
-            </span>
-
-            {track.album_title && (
-              <span className="truncate text-xs text-muted-foreground">
-                {track.album_title}
-              </span>
-            )}
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="inline-flex rounded-full border border-border/60 bg-muted/50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              {likesBadgeLabel}
-            </span>
-
-            {track.album_title && (
-              <span className="inline-flex rounded-full border border-border/60 bg-muted/50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                {track.album_title}
-              </span>
-            )}
-
-            {artistUsername && (
-              <Button
-                type="button"
-                variant={isFollowing ? "secondary" : "outline"}
-                size="sm"
-                onClick={handleToggleFollow}
-                disabled={isFollowPending}
-                className="rounded-full"
-              >
-                {isFollowPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : isFollowing ? (
-                  <UserCheck className="mr-2 h-4 w-4" />
-                ) : (
-                  <UserPlus className="mr-2 h-4 w-4" />
-                )}
-                {followLabel}
-              </Button>
-            )}
-          </div>
-          </div>
-        )}
-
-        <ScrollArea className={cn("min-h-0", fillHeight && "flex-1")}>
-          <div className="space-y-4 p-3">
-            <section className="overflow-hidden rounded-[24px] border border-border/50 bg-black">
-              {track.has_video && track.video_url ? (
-                <div className={heroMediaClassName}>
-                  <video
-                    ref={videoRef}
-                    src={track.video_url}
-                    poster={artworkUrl}
-                    className="h-full w-full object-cover"
-                    loop
-                    muted
-                    playsInline
-                    preload="metadata"
-                  />
-
-                  {isExpanded && (
-                    <>
-                      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/85 via-black/45 to-transparent" />
-                      <div className="absolute inset-x-0 top-0 z-10 p-5 @sm/track-sidebar:p-6">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="min-w-0">
-                            <p className="truncate text-xl font-semibold text-white @sm/track-sidebar:text-2xl">
-                              {track.title}
-                            </p>
-                            <p className="mt-1 truncate text-sm text-white/70">
-                              {artistName}
-                            </p>
-
-                            <div className="mt-3 flex flex-wrap items-center gap-2">
-                              <span
-                                className={cn(
-                                  "inline-flex rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm",
-                                  isCurrentTrackPlaying
-                                    ? "border-primary/30 bg-primary/25 text-primary"
-                                    : "border-white/15 bg-black/30 text-white/75"
-                                )}
-                              >
-                                {statusLabel}
-                              </span>
-
-                              <span className="inline-flex rounded-full border border-white/15 bg-black/30 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm">
-                                {likesBadgeLabel}
-                              </span>
-
-                              {track.album_title && (
-                                <span className="inline-flex rounded-full border border-white/15 bg-black/30 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm">
-                                  {track.album_title}
-                                </span>
-                              )}
-
-                              {artistUsername && (
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={handleToggleFollow}
-                                  disabled={isFollowPending}
-                                  className="h-8 rounded-full border border-white/15 bg-black/30 px-3 text-white backdrop-blur-sm hover:bg-black/45 hover:text-white"
-                                >
-                                  {isFollowPending ? (
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                  ) : isFollowing ? (
-                                    <UserCheck className="mr-2 h-4 w-4" />
-                                  ) : (
-                                    <UserPlus className="mr-2 h-4 w-4" />
-                                  )}
-                                  {followLabel}
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-
-                          {renderShellControls({ overlay: true })}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              ) : heroImageUrl ? (
-                <div className={heroMediaClassName}>
-                  <img
-                    src={heroImageUrl}
-                    alt={track.title}
-                    className="h-full w-full object-cover"
-                  />
-
-                  {isExpanded ? (
-                    <>
-                      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/85 via-black/45 to-transparent" />
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-                      <div className="absolute inset-x-0 top-0 z-10 p-5 @sm/track-sidebar:p-6">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="min-w-0">
-                            <p className="truncate text-xl font-semibold text-white @sm/track-sidebar:text-2xl">
-                              {track.title}
-                            </p>
-                            <p className="mt-1 truncate text-sm text-white/70">
-                              {artistName}
-                            </p>
-
-                            <div className="mt-3 flex flex-wrap items-center gap-2">
-                              <span
-                                className={cn(
-                                  "inline-flex rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm",
-                                  isCurrentTrackPlaying
-                                    ? "border-primary/30 bg-primary/25 text-primary"
-                                    : "border-white/15 bg-black/30 text-white/75"
-                                )}
-                              >
-                                {statusLabel}
-                              </span>
-
-                              <span className="inline-flex rounded-full border border-white/15 bg-black/30 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm">
-                                {likesBadgeLabel}
-                              </span>
-
-                              {track.album_title && (
-                                <span className="inline-flex rounded-full border border-white/15 bg-black/30 px-3 py-1 text-xs font-medium text-white/75 backdrop-blur-sm">
-                                  {track.album_title}
-                                </span>
-                              )}
-
-                              {artistUsername && (
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={handleToggleFollow}
-                                  disabled={isFollowPending}
-                                  className="h-8 rounded-full border border-white/15 bg-black/30 px-3 text-white backdrop-blur-sm hover:bg-black/45 hover:text-white"
-                                >
-                                  {isFollowPending ? (
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                  ) : isFollowing ? (
-                                    <UserCheck className="mr-2 h-4 w-4" />
-                                  ) : (
-                                    <UserPlus className="mr-2 h-4 w-4" />
-                                  )}
-                                  {followLabel}
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-
-                          {renderShellControls({ overlay: true })}
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
-                  )}
-                </div>
-              ) : (
-                <div className={cn(heroMediaClassName, "flex items-center justify-center bg-muted/20 text-muted-foreground")}>
-                  <Music2 className="h-10 w-10" />
-
-                  {isExpanded && (
-                    <div className="absolute inset-x-0 top-0 z-10 p-5 @sm/track-sidebar:p-6">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <p className="truncate text-xl font-semibold text-white @sm/track-sidebar:text-2xl">
-                            {track.title}
-                          </p>
-                          <p className="mt-1 truncate text-sm text-white/70">
-                            {artistName}
-                          </p>
-                        </div>
-
-                        {renderShellControls({ overlay: true })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {!isExpanded && (
-                <div className="border-t border-white/10 bg-neutral-950 px-4 py-4 text-white">
-                <p className="truncate text-base font-semibold">{track.title}</p>
-                <p className="truncate text-sm text-white/70">{artistName}</p>
-                {track.description && (
-                  <p className="mt-3 line-clamp-3 text-sm text-white/70">
-                    {track.description}
-                  </p>
-                )}
-
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-white/65">
-                  <span className="rounded-full bg-white/10 px-2.5 py-1">
-                    {likesBadgeLabel}
-                  </span>
-                  {track.album_title && (
-                    <span className="rounded-full bg-white/10 px-2.5 py-1">
-                      {track.album_title}
-                    </span>
-                  )}
-                  <span className="rounded-full bg-white/10 px-2.5 py-1">
-                    {track.has_video ? t("media_type_video") : t("media_type_audio")}
-                  </span>
-                </div>
-                </div>
-              )}
-            </section>
-
-            <div className="space-y-4">
-              <section className="rounded-[24px] border border-border/60 bg-background/60 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                  {t("artist")}
-                </p>
-
-                <div className="mt-4 flex items-center gap-3">
-                  {artistAvatar ? (
-                    <img
-                      src={artistAvatar}
-                      alt={artistName}
-                      className="h-14 w-14 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                      <Music2 className="h-5 w-5" />
-                    </div>
-                  )}
-
-                  <div className="min-w-0">
-                    {artistUsername ? (
-                      <Link
-                        to={`/${artistUsername}`}
-                        className="block truncate text-base font-semibold text-foreground hover:text-primary"
-                      >
-                        {artistName}
-                      </Link>
-                    ) : (
-                      <p className="truncate text-base font-semibold text-foreground">
-                        {artistName}
-                      </p>
-                    )}
-
-                    {artistUsername && (
-                      <p className="truncate text-sm text-muted-foreground">
-                        @{artistUsername}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {(artistProfile?.stats || artistProfile?.bio) && (
-                  <div className="mt-4 space-y-3">
-                    {artistProfile?.stats && (
-                      <div className="grid grid-cols-1 gap-2 text-center @sm/track-sidebar:grid-cols-3">
-                        <div className="rounded-2xl bg-muted/60 px-3 py-3">
-                          <p className="text-lg font-semibold text-foreground">
-                            {artistProfile.stats.followers_count || 0}
-                          </p>
-                          <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                            {t("followers")}
-                          </p>
-                        </div>
-
-                        <div className="rounded-2xl bg-muted/60 px-3 py-3">
-                          <p className="text-lg font-semibold text-foreground">
-                            {artistProfile.stats.following_count || 0}
-                          </p>
-                          <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                            {t("following_count")}
-                          </p>
-                        </div>
-
-                        <div className="rounded-2xl bg-muted/60 px-3 py-3">
-                          <p className="text-lg font-semibold text-foreground">
-                            {artistProfile.stats.tracks_count || 0}
-                          </p>
-                          <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-                            {t("tracks_count")}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {artistProfile?.bio && (
-                      <p className="whitespace-pre-line text-sm leading-6 text-muted-foreground">
-                        {artistProfile.bio}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </section>
-
-              <section className="rounded-[24px] border border-border/60 bg-background/60 p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-                  {t("track_details")}
-                </p>
-
-                <div className="mt-4 space-y-3">
-                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-3">
-                    <span className="text-sm text-muted-foreground">{t("title_label")}</span>
-                    <span className="max-w-[60%] truncate text-right text-sm font-medium text-foreground">
-                      {track.title}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-3">
-                    <span className="text-sm text-muted-foreground">{t("album_label")}</span>
-                    <span className="max-w-[60%] truncate text-right text-sm font-medium text-foreground">
-                      {track.album_title || t("single_fallback")}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-3">
-                    <span className="text-sm text-muted-foreground">{t("format_label")}</span>
-                    <span className="text-sm font-medium text-foreground">
-                      {track.has_video ? t("format_video_audio") : t("format_audio_only")}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted/60 px-4 py-3">
-                    <span className="text-sm text-muted-foreground">{t("likes_label")}</span>
-                    <span className="text-sm font-medium text-foreground">
-                      {track.likes_count || 0}
-                    </span>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            <section className="rounded-[24px] border border-border/60 bg-background/60 p-4">
-              <div className="flex items-center justify-between gap-4">
-                <p className="text-base font-semibold text-foreground">
-                  {t("next_in_queue")}
-                </p>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={openPlayerQueue}
-                  className="h-auto p-0 text-sm font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground"
-                >
-                  {t("open_queue")}
-                </Button>
+    <div className="flex h-full min-w-0 flex-col bg-background text-foreground">
+      <div className={cn("mb-3 flex items-center justify-between gap-1", drawer && "h-10 pr-10", expanded && "px-[4%]")}>
+        <div className={cn(styles.eyebrow, "gap-x-2", playing ? "text-primary dark:text-ring" : "text-muted-foreground")}>
+          <span className="size-2 rounded-full bg-current" />{t(playing ? "status_playing" : "status_queued")}
+        </div>
+        {!drawer && <div className="flex">
+          <Button variant="ghost" size="icon" className={icon} onClick={toggleExpanded} aria-label={resizeLabel} title={resizeLabel}>
+            {expanded ? <Minimize2 /> : <Maximize2 />}
+          </Button>
+          <Button variant="ghost" size="icon" className={icon} onClick={close} aria-label={t("hide_panel")} title={t("hide_panel")}>
+            <PanelRightClose />
+          </Button>
+        </div>}
+      </div>
+      <div key={track.id} className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain",
+        expanded && "grid grid-cols-[minmax(0,1fr)_32%] grid-rows-1 gap-[4%] px-[4%]")}>
+        <Media track={track} playing={playing} expanded={expanded} />
+        <div className={cn("min-w-0 space-y-6 pb-6", expanded ? "overflow-y-auto" : "mt-4")}>
+          <section>
+            <h2 className={cn(styles.detailTitle, "text-[1.75rem] leading-[1.04]!", expanded && "text-[clamp(2rem,3.5vw,4rem)]")}>
+              <Link to={url} onClick={onNavigate} className="hover:underline">{track.title}</Link>
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">{track.artist_name || track.user_full_name}</p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-1">
+              <div className={cn(styles.eyebrow, "min-w-0 flex-1 gap-1 text-muted-foreground")}>
+                <span className="truncate">{track.album_title || t("single_fallback")}</span>
+                <span aria-hidden="true">·</span>
+                <span>{t(track.has_video ? "format_video_audio" : "format_audio_only")}</span>
               </div>
-
-              <div className="mt-4">
-                {queueLoading ? (
-                  <p className="text-sm text-muted-foreground">
-                    {t("loading_queue")}
-                  </p>
-                ) : nextTrack ? (
-                  <div className="flex flex-col items-start gap-3 rounded-2xl bg-muted/60 p-3 @sm/track-sidebar:flex-row @sm/track-sidebar:items-center">
-                    {nextTrackArtwork ? (
-                      <img
-                        src={nextTrackArtwork}
-                        alt={nextTrack.title}
-                        className="h-14 w-14 rounded-xl object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-                        <Music2 className="h-5 w-5" />
-                      </div>
-                    )}
-
-                    <div className="min-w-0">
-                      <p className="truncate text-base font-medium text-foreground">
-                        {nextTrack.title}
-                      </p>
-                      {nextTrackArtist && (
-                        <p className="truncate text-sm text-muted-foreground">
-                          {nextTrackArtist}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {t("empty_queue")}
-                  </p>
-                )}
+              <div className="flex items-center">
+                <SaveButton track={track} saved={saved} showCount className="h-9 px-2" />
+                <ShareButton url={url} title={track.title} className={icon}
+                  description={t("share_description", { title: track.title, artist: track.artist_name })} />
               </div>
-            </section>
-          </div>
-        </ScrollArea>
+            </div>
+            {track.description && <p className="mt-3 whitespace-pre-line text-sm text-muted-foreground [overflow-wrap:anywhere]">{track.description}</p>}
+          </section>
+          <Artist track={track} onNavigate={onNavigate} />
+          <NextTrack onNavigate={onNavigate} />
+        </div>
       </div>
     </div>
+  )
+}
+
+export function TrackVideoDrawer() {
+  const hasTrack = useAudioStore(state => Boolean(state.currentTrackMeta?.id))
+  const { isOpen, close } = useTrackVideoSidebarStore()
+  return (
+    <Sheet open={isOpen && hasTrack} onOpenChange={open => { if (!open) close() }}>
+      <SheetContent side="right" aria-describedby={undefined}
+        className="h-dvh w-full border-0 px-5 py-4 shadow-none sm:max-w-md [&>button]:right-5 [&>button]:rounded-full [&>button]:p-3">
+        <SheetTitle className="sr-only">{t("track_details")}</SheetTitle>
+        <TrackVideoSidebar drawer />
+      </SheetContent>
+    </Sheet>
   )
 }

@@ -6,6 +6,8 @@ import { useToast } from "@/hooks/use-toast"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { X, GripVertical } from 'lucide-react'
+import TrackGallery, { t } from "../gallery/TrackGallery"
+import * as styles from "../gallery/styles"
 import I18n from '@/stores/locales'
 import selectTheme from "@/components/ui/selectTheme"
 import { useThemeStore } from '@/stores/theme'
@@ -88,7 +90,7 @@ const SortableSpotlightItem = ({ spotlight, onRemove }) => {
   )
 }
 
-export default function SpotlightEditor({ isPlaying, handlePlay, currentTrackId }) {
+export default function SpotlightEditor({ isPlaying, handlePlay, currentTrackId, gallery = false }) {
   const { username } = useParams()
   const { toast } = useToast()
   const [spotlights, setSpotlights] = useState([])
@@ -111,7 +113,7 @@ export default function SpotlightEditor({ isPlaying, handlePlay, currentTrackId 
 
   const fetchSpotlights = async () => {
     try {
-      const response = await get(`${username}/spotlight.json`)
+      const response = await get(`/${username}/spotlight.json`)
       if (response.ok) {
         const data = await response.json
         setSpotlights(data.collection || [])
@@ -271,6 +273,15 @@ export default function SpotlightEditor({ isPlaying, handlePlay, currentTrackId 
     }
   }
 
+  if (gallery && !isEditing) {
+    const owner = currentUser?.username === username
+    if (loading || (!owner && !spotlights.length)) return null
+    const edit = owner && <Button variant="outline" className="rounded-full shadow-none" onClick={() => setIsEditing(true)}>{t("edit_spotlights")}</Button>
+    return spotlights.length ? (
+      <TrackGallery heading="h2" title={t("featured")} tracks={spotlights.map(item => item.track)} actions={edit} />
+    ) : <div className={styles.frame}><div className="pt-6">{edit}</div></div>
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center py-4">
@@ -280,7 +291,7 @@ export default function SpotlightEditor({ isPlaying, handlePlay, currentTrackId 
   }
 
   return (
-    <div className="space-y-4">
+    <div className={gallery ? styles.frame + " space-y-4 py-8" : "space-y-4"}>
       <div className="flex items-center justify-between mb-4">
         {
           spotlights.length > 0 && (
@@ -296,7 +307,7 @@ export default function SpotlightEditor({ isPlaying, handlePlay, currentTrackId 
             variant="outline"
             onClick={() => setIsEditing(!isEditing)}
           >
-            {isEditing ? 'Done' : 'Edit Spotlights'}
+            {t(isEditing ? "done" : "edit_spotlights")}
           </Button>
         )}
       </div>

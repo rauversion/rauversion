@@ -2,6 +2,7 @@ json.playlist do
   json.id @playlist.id
   json.title @playlist.title
   json.description @playlist.description
+  json.description_html sanitize(@playlist.description)
   json.slug @playlist.slug
   json.playlist_type @playlist.playlist_type
   json.private @playlist.private

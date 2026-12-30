@@ -1,32 +1,31 @@
 class ProductsController < ApplicationController
+  include PageMetadata
+
   before_action :authenticate_user!, except: [:index, :show, :used_gear]
   before_action :require_product_sales_setup!, only: [:new, :create]
   before_action :set_product, only: [:edit, :update, :destroy]
   before_action :authorize_user, only: [:edit, :update, :destroy]
 
   def index
+    return redirect_to(store_index_path(view: "all")) if request.format.html? && !params[:user_id] && !params[:id]
     @profile = TenantProfile.for_tenant.find_by(username: params[:id] || params[:user_id])&.user
+    return head :not_found unless @profile
+    return render_blank if request.format.html?
 
-    if @profile == current_user
-      @q = @profile.products.for_tenant
-    else
-      @q = @profile.products.active
+    @q = @profile.products.for_tenant.storefront
+    @q = @q.active unless @profile == current_user
+    if request.format.json? && params[:catalog] == "true"
+      @products = @q.catalog_cards.page(params[:page]).per(12)
+      return render "store/index"
     end
     
-    @q = @q.includes(:user, :album, product_images: {image_attachment: :blob}) 
-                 # .where.not(category: ['instrument', 'audio_gear', 'dj_gear', 'accessories'])
-                 .ransack(params[:q])
+    @q = @q.includes(:user, :album, product_images: { image_attachment: :blob }).ransack(params[:q])
     @products = @q.result(distinct: true).order(created_at: :desc)
 
     @products = @products.by_category(params[:category]) if params[:category].present?
-    # TODO: until we release couses we show this 
-    @products = @products.where.not(type: "Products::CourseProduct")
     @available_brands = Products::GearProduct.distinct.pluck(:brand).compact
-    @products = @products.page(params[:page]).per(20) # Assuming you're using Kaminari for pagination
-    respond_to do |format| 
-      format.html { render_blank }
-      format.json { render 'index' }
-    end
+    @products = @products.page(params[:page]).per(20)
+    render :index
   end
 
   def used_gear
@@ -54,13 +53,19 @@ class ProductsController < ApplicationController
   end
 
   def show
-    #@profile = User.find_by(username: params[:user_id])
-    #@product = @profile.products.friendly.find(params[:id])
-    @product = Product.for_tenant.friendly.find(params[:id])
+    scope = Product.for_tenant
+    @product = scope.storefront.or(scope.where(type: "Products::CourseProduct"))
+                    .includes(product_images: { image_attachment: :blob }).friendly.find(params[:id])
 
-    if @product.inactive? && current_user&.id != @product.user_id
-      head :not_found
-      return  
+    return head :not_found if @product.inactive? && current_user&.id != @product.user_id
+
+    set_product_metadata
+
+    if request.format.json? && params[:catalog] == "true"
+      return render "products/course/show" if @product.is_a?(Products::CourseProduct)
+
+      @related = Product.visibles.storefront.where(user_id: @product.user_id).where.not(id: @product.id).catalog_cards.limit(4)
+      return render "products/catalog"
     end
 
     @product_variants = @product.product_variants
@@ -75,50 +80,6 @@ class ProductsController < ApplicationController
     else
       "products/show"
     end
-
-
-    # Define dynamic descriptions and OG types
-    meta_description = case @product
-    when Products::MusicProduct
-      "Listen to #{@product.title} — new music on Rauversion."
-    when Products::GearProduct
-      "Explore #{@product.title}, creative tools and gear to level up your sound."
-    when Products::MerchProduct
-      "Grab #{@product.title}, exclusive merch from your favorite artists."
-    when Products::AccessoryProduct
-      "Get #{@product.title}, custom accessories made for music lovers."
-    when Products::ServiceProduct
-      "Book #{@product.title} — services and sessions by creators, for creators."
-    else
-      "#{@product.title} available now on Rauversion."
-    end
-
-    og_type = case @product
-      when Products::MusicProduct then 'music.album'
-      when Products::ServiceProduct then 'product'
-      when Products::GearProduct then 'product'
-      when Products::MerchProduct then 'product'
-      else 'website'
-    end
-
-    set_meta_tags(
-      title: @product.title,
-      description: meta_description,
-      og: {
-        title: @product.title,
-        description: @product.description.presence || meta_description,
-        image: (url_for(@product.product_images.first.image_url(:medium)) rescue nil),
-        type: og_type,
-        site_name: 'Rauversion'
-      },
-      twitter: {
-        card: "summary_large_image",
-        site: "@rauversion",
-        title: @product.title,
-        description: meta_description,
-        image: (@product.product_images.first.image_url(:medium) rescue nil)
-      }
-    )
 
     respond_to do |format|  
       format.html { render_blank }
@@ -209,6 +170,17 @@ class ProductsController < ApplicationController
   end
 
   private
+
+  def set_product_metadata
+    photo = @product.catalog_photos.first
+    set_page_metadata(
+      title: @product.title,
+      description: CGI.unescapeHTML(helpers.strip_tags(@product.description).to_s).squish.truncate(180),
+      image: photo&.image_url(:store) || "#{request.base_url}#{AlbumsHelper.default_image_sqr}",
+      url: user_product_url(@product.user.username, @product, format: nil),
+      type: @product.is_a?(Products::MusicProduct) ? "music.album" : "product"
+    )
+  end
 
   def set_product
     @product = current_user.products.for_tenant.friendly.find(params[:id])

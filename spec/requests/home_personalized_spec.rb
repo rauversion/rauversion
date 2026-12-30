@@ -176,6 +176,33 @@ RSpec.describe "Personalized home", type: :request do
       expect(JSON.parse(response.body)).to include("error" => "Authentication required")
     end
 
+    it "keeps discovery available without inventing a listening history for new listeners" do
+      sign_in create(:user, confirmed_at: Time.current)
+      get "/home/personalized.json"
+
+      ids = response.parsed_body.fetch("sections").pluck("id")
+      expect(ids).to include("community_latest_tracks")
+      expect(ids).not_to include("recently_played")
+      expect(ids).not_to include("most_played_tracks")
+    end
+
+    it "uses visible tracks in the featured queue and respects hidden event venues" do
+      private_track = create(:track, user: artist, private: true)
+      TrackPlaylist.create!(playlist: recommended_playlist, track: private_track, position: 0)
+      event.update!(hide_location_until_purchase: true)
+      sign_in user
+      get "/home/personalized.json"
+
+      sections = response.parsed_body.fetch("sections").index_by { |section| section.fetch("id") }
+      featured = sections.fetch("recommended_playlists").fetch("items").find { |item| item["entity_id"] == recommended_playlist.id }
+      expect(featured).to include(
+        "primary_track_id" => recent_track.id.to_s,
+        "track_ids" => [recent_track.id.to_s],
+        "author_url" => "/#{artist.username}"
+      )
+      expect(sections.dig("upcoming_events", "items", 0)).to include("secondary_meta" => nil)
+    end
+
     it "returns the personalized home payload for the current user" do
       sign_in user
 
@@ -212,12 +239,14 @@ RSpec.describe "Personalized home", type: :request do
       )
 
       recommended = json.fetch("sections").find { |section| section["id"] == "recommended_playlists" }
+      most_played = json.fetch("sections").find { |section| section["id"] == "most_played_tracks" }
       events = json.fetch("sections").find { |section| section["id"] == "upcoming_events" }
       articles = json.fetch("sections").find { |section| section["id"] == "magazine_articles" }
       latestReleases = json.fetch("sections").find { |section| section["id"] == "latest_releases" }
       latestTracks = json.fetch("sections").find { |section| section["id"] == "community_latest_tracks" }
 
       expect(recommended.fetch("items").map { |item| item.fetch("title") }).to include("Deep Drift")
+      expect(most_played.fetch("items").pluck("title")).to eq(["Midnight Echo"])
       expect(events.fetch("items").map { |item| item.fetch("title") }).to include("Sunrise Session")
       expect(articles.fetch("items").map { |item| item.fetch("title") }).to include("Inside the New Editorial Wave")
       expect(latestReleases.fetch("items").map { |item| item.fetch("title") }).to include("Aurora EP")

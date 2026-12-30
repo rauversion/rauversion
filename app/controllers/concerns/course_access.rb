@@ -19,6 +19,9 @@ module CourseAccess
 
   def require_course_content!
     return if @course.content_accessible_to?(current_user)
+    if request.format.html? && action_name == "show_lesson" && current_tenant.central?
+      return redirect_to course_path(@course)
+    end
 
     render json: { error: I18n.t("courses.access.enrollment_required"), course_id: @course.to_param }, status: :forbidden
   end

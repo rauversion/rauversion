@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation, useParams } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { BrowserRouter, Routes, Route, Outlet, Navigate, createRoutesFromElements, matchRoutes, useLocation, useParams } from 'react-router-dom'
 import SalesProductShow from './sales/ProductShow'
 import PagesTable from './pages/PagesTable'
 import PagesEditor from './pages/PagesEditor'
@@ -17,17 +18,29 @@ import Login from './auth/Login'
 import Register from './auth/Register'
 import ForgotPassword from './auth/ForgotPassword'
 import EditPassword from './auth/EditPassword'
+import { AuthFrame } from './auth/AuthPage'
 import AcceptInvitation from './users/AcceptInvitation'
 import TrackShow from './tracks/Show'
 import TrackMastering from './tracks/TrackMastering'
 import TracksIndex from './tracks/Index'
 import Home from './home/Index'
+import GalleryHome from './gallery/GalleryHome'
+import Magazine from "./gallery/Magazine"
+import Store from "./gallery/Store"
+import ProductDetail from "./gallery/ProductDetail"
+import ArticleReader from "./gallery/ArticleReader"
+import ArtistDirectory from "./gallery/ArtistDirectory"
+import CatalogSearch from "./gallery/CatalogSearch"
+import ArtistTracks from "./gallery/ArtistTracks"
+import RecordCollection from "./gallery/RecordCollection"
+import SavedTracks from './gallery/SavedTracks'
 import PlaylistsIndex from './playlists/Index'
 import PlaylistShow from './playlists/Show'
 import UserShow from './users/Show'
 import UserTracks from './users/Tracks'
 import EventShow from './events/Show'
 import EventsIndex from './events/Index'
+import EventDirectory from "./gallery/EventDirectory"
 import EventAdmission from './events/EventAdmission'
 import EventTicketShow from './event_tickets/EventTicketShow'
 import UserPlaylists from './users/Playlists'
@@ -74,7 +87,7 @@ import MySettings from "./users/MySettings"
 import SearchView from "./search/SearchView"
 
 import ProfileForm from "./users/settings/ProfileForm"
-import EmailSettings from "./users/settings/EmailSettings"
+import AccountCredentials from "./users/settings/AccountCredentials"
 import NotificationSettings from "./users/settings/NotificationSettings"
 import SocialLinksSettings from "./users/settings/SocialLinksSettings"
 import PodcastSettings from "./users/settings/PodcastSettings"
@@ -82,7 +95,6 @@ import IntegrationsSettings from "./users/settings/IntegrationsSettings"
 import StripeSettings from "./users/settings/StripeSettings"
 import TransbankSettings from "./users/settings/TransbankSettings"
 import InvitationsSettings from "./users/settings/InvitationsSettings"
-import SecuritySettings from "./users/settings/SecuritySettings"
 import RadioSettings from "./users/settings/RadioSettings"
 import RadioPage from "./users/RadioPage"
 
@@ -114,17 +126,22 @@ import { InterestAlertDemo } from "./shared/alerts"
 import CheckoutSuccess from "./checkout/CheckoutSuccess"
 import CheckoutFailure from "./checkout/CheckoutFailure"
 import EventCheckoutSuccess from "./checkout/EventCheckoutSuccess"
-import ConversationsIndex from "./messaging/ConversationsIndex"
-import NewConversation from "./messaging/NewConversation"
+import ConversationsIndex, { MessagesFrame } from "./messaging/ConversationsIndex"
 
 import CoursesAdminPage from "./courses/CoursesAdminPage"
 import CoursesIndex from "./courses/index"
 import CourseShow from "./courses/show"
+import CourseDirectory from "./gallery/CourseDirectory"
+import CourseDetail from "./gallery/CourseDetail"
 import CourseForm from "./courses/form"
 import LessonShow from "./courses/lessonShow"
+import LessonDetail from "./gallery/LessonDetail"
 
 import SpinningVideo from "./spinning-video"
 import AppMusicLibraryLayout from "./shared/AppMusicLibraryLayout"
+import { MusicLibraryDrawer } from "./shared/MusicLibrary"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { TrackVideoDrawer } from "./shared/TrackVideoSidebar"
 import TenantThemeProvider from "./tenants/TenantThemeProvider"
 import LikedTracks from "./library/LikedTracks"
 
@@ -250,9 +267,19 @@ function LegacyPagesEditorRedirect() {
   return <Navigate to={`/admin/pages/${id}/edit`} replace />
 }
 
+function ArtistRecords({ scope }) {
+  const { username } = useParams()
+  if (scope === "tracks" || scope === "mixes") return <ArtistTracks username={username} mode={scope} />
+  return <RecordCollection scope={scope} username={username} />
+}
+
+const catalogLayout = { catalog: true }
+
 function AppContent() {
   const { currentUser } = useAuthStore()
-  const { subscribe, unsubscribe, subscription } = useActionCable()
+  const isMobile = useIsMobile()
+  const { subscribe, unsubscribe } = useActionCable()
+  const client = useQueryClient()
   const { toast } = useToast()
   const { currentLocale } = useLocaleStore()
   const location = useLocation()
@@ -281,8 +308,13 @@ function AppContent() {
   const handleNotification = (data) => {
     const { type, message, title, ...rest } = data
 
-    console.log('Received notification:', data)
     switch (type) {
+      case "new_message":
+      case "new_conversation":
+      case "conversation_status_changed":
+        if (type === "new_message") useAuthStore.getState().incrementUnreadMessagesCount()
+        client.invalidateQueries({ queryKey: ["inbox", currentUser.id] })
+        break
       case 'success':
       case 'error':
       case 'warning':
@@ -303,7 +335,7 @@ function AppContent() {
   useEffect(() => {
     if (currentUser) {
       // Subscribe to user-specific notifications
-      const userChannel = subscribe(`NotificationsChannel`,
+      subscribe("NotificationsChannel",
         { user_id: currentUser.id },
         {
           received: handleNotification
@@ -311,7 +343,7 @@ function AppContent() {
       )
 
       // Subscribe to global events
-      const globalChannel = subscribe('GlobalChannel', {}, {
+      subscribe('GlobalChannel', {}, {
         received: handleNotification
       })
 
@@ -320,7 +352,7 @@ function AppContent() {
         unsubscribe('GlobalChannel')
       }
     }
-  }, [currentUser, subscription])
+  }, [currentUser?.id, subscribe, unsubscribe, client])
 
   console.info("LOCATION: ", location)
 
@@ -339,6 +371,10 @@ function AppContent() {
     !window.ENV?.TENANT_CENTRAL &&
     window.ENV?.TENANT_TEMPLATE === "broadcast"
   const isImmersiveStorefrontRoute = isRadioRoute || isBroadcastHomeRoute
+  const gallery = window.ENV?.TENANT_CENTRAL === true
+  const authPage = /^\/(?:forgot-password|users\/(?:sign_in|sign_up|password\/(?:new|edit)|confirmation(?:\/new)?))\/?$/.test(location.pathname)
+  const messagesPage = /^\/conversations(?:\/|$)/.test(location.pathname)
+  const PageFrame = authPage ? AuthFrame : messagesPage ? MessagesFrame : React.Fragment
 
   const shouldShowMusicLibraryLayout =
     !isAdminRoute &&
@@ -351,10 +387,7 @@ function AppContent() {
     !isPageShowRoute &&
     !isEmailTemplateEditRoute &&
     !isPodcastRoute &&
-    !location.pathname.includes("/users/sign_in") &&
-    !location.pathname.includes("/users/sign_up") &&
-    !location.pathname.includes("/forgot-password") &&
-    !location.pathname.includes("/users/password/edit") &&
+    !authPage &&
     !location.pathname.includes("editor") &&
     !location.pathname.includes("preview") &&
     !location.pathname.includes("conversations") &&
@@ -390,7 +423,10 @@ function AppContent() {
       <Route path="/users/sign_up" element={<Register />} />
       <Route path="/users/invitation/accept" element={<AcceptInvitation />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/users/password/new" element={<ForgotPassword />} />
       <Route path="/users/password/edit" element={<EditPassword />} />
+      <Route path="/users/confirmation/new" element={<ForgotPassword key="confirmation" confirmation />} />
+      <Route path="/users/confirmation" element={<ForgotPassword key="invalid-confirmation" confirmation />} />
       <Route path="/tenants/new" element={<RequireAuth><TenantOnboarding /></RequireAuth>} />
       <Route path="/tenants" element={<RequireAuth><TenantDashboard /></RequireAuth>} />
       <Route path="/tenants/:id/settings" element={<RequireAuth><TenantSettings /></RequireAuth>} />
@@ -398,32 +434,32 @@ function AppContent() {
       <Route path="/inactive" element={<TenantInactive />} />
 
 
-      <Route path="/" element={<Home />} />
+      <Route path="/" handle={catalogLayout} element={gallery ? <GalleryHome /> : <Home />} />
       <Route path="/albums/:slug" element={<AlbumPagesShow />} />
 
-      <Route path="/courses" element={<CoursesIndex />} />
+      <Route path="/courses" handle={catalogLayout} element={gallery ? <CourseDirectory /> : <CoursesIndex />} />
 
       <Route path="/courses/new" element={<RequireAuth> <CourseForm /> </RequireAuth>} />
       <Route path="/courses/:id/edit" element={<RequireAuth> <CourseForm /> </RequireAuth>} />
       <Route path="/courses/mine" element={<RequireAuth> <CoursesAdminPage /> </RequireAuth>} />
-      <Route path="/courses/:id" element={<CourseShow />} />
-      <Route path="/courses/:id/lessons/:lesson_id" element={<LessonShow />} />
+      <Route path="/courses/:id" handle={catalogLayout} element={gallery ? <CourseDetail /> : <CourseShow />} />
+      <Route path="/courses/:id/lessons/:lesson_id" handle={catalogLayout} element={gallery ? <LessonDetail /> : <LessonShow />} />
 
       <Route path="/sales" element={<RequireAuth><MySales /></RequireAuth>} />
       <Route path="/sales/:id/product_show" element={<RequireAuth><SalesProductShow /></RequireAuth>} />
       <Route path="/purchases" element={<RequireAuth><MyPurchases /></RequireAuth>} />
       <Route path="/purchases/:tab" element={<RequireAuth><MyPurchases /></RequireAuth>} />
-      <Route path="/articles" element={<ArticlesIndex />} />
-      <Route path="/articles/c/:categorySlug" element={<ArticlesIndex />} />
+      <Route path="/articles" handle={catalogLayout} element={gallery ? <Magazine /> : <ArticlesIndex />} />
+      <Route path="/articles/c/:categorySlug" handle={catalogLayout} element={gallery ? <Magazine /> : <ArticlesIndex />} />
 
       <Route path="/articles/mine" element={<RequireAuth><MyArticles /></RequireAuth>} />
       <Route path="/articles/:id/edit" element={<RequireAuth><EditArticle /></RequireAuth>} />
-      <Route path="/articles/:slug/preview" element={<ArticleShow preview={true} />} />
-      <Route path="/articles/:slug" element={<ArticleShow />} />
+      <Route path="/articles/:slug/preview" handle={catalogLayout} element={gallery ? <ArticleReader preview /> : <ArticleShow preview />} />
+      <Route path="/articles/:slug" handle={catalogLayout} element={gallery ? <ArticleReader /> : <ArticleShow />} />
 
-      <Route path="/events" element={<EventsIndex />} />
+      <Route path="/events" handle={catalogLayout} element={gallery ? <EventDirectory /> : <EventsIndex />} />
       <Route path="/events/mine" element={<RequireAuth><MyEvents /></RequireAuth>} />
-      <Route path="/events/:slug" element={<EventShow />} />
+      <Route path="/events/:slug" handle={catalogLayout} element={<EventShow gallery={gallery} />} />
       <Route path="/events/:slug/admission" element={<RequireAuth><EventAdmission /></RequireAuth>} />
       <Route path="/events/:slug/reports" element={<RequireAuth><main className="container mx-auto max-w-6xl py-6"><Reports /></main></RequireAuth>} />
       <Route path="/events/:slug/editor" element={<RequireAuth><EventSiteEditor /></RequireAuth>} />
@@ -448,15 +484,16 @@ function AppContent() {
       <Route path="/events/:slug/event_tickets/:id" element={<EventTicketShow />} />
 
       <Route path="/turn" element={<SpinningVideo />} />
-      <Route path="/tracks" element={<TracksIndex />} />
-      <Route path="/dj-sets" element={<TracksIndex mode="dj_sets" endpoint="/dj-sets.json" showSupplemental={false} />} />
-      <Route path="/tracks/new" element={<NewTrack />} />
+      <Route path="/tracks" handle={catalogLayout} element={<TracksIndex gallery={gallery} />} />
+      <Route path="/dj-sets" handle={catalogLayout} element={<TracksIndex gallery={gallery} mode="dj_sets" endpoint="/dj-sets.json" showSupplemental={false} />} />
+      <Route path="/tracks/new" handle={catalogLayout} element={<RequireAuth><NewTrack /></RequireAuth>} />
+      <Route path="/insights" handle={catalogLayout} element={<RequireAuth><UserInsights /></RequireAuth>} />
       <Route path="/tracks/:slug/masterings" element={<RequireMasteringAccess><TrackMastering /></RequireMasteringAccess>} />
       <Route path="/tracks/:slug/masterings/new" element={<RequireMasteringAccess><TrackMastering /></RequireMasteringAccess>} />
       <Route path="/tracks/:slug/masterings/:masterId" element={<RequireMasteringAccess><TrackMastering /></RequireMasteringAccess>} />
-      <Route path="/tracks/:slug" element={<TrackShow />} />
-      <Route path="/playlists" element={<PlaylistsIndex />} />
-      <Route path="/playlists/:slug" element={<PlaylistShow />} />
+      <Route path="/tracks/:slug" handle={catalogLayout} element={<TrackShow gallery={gallery} />} />
+      <Route path="/playlists" handle={catalogLayout} element={gallery ? <RecordCollection /> : <PlaylistsIndex />} />
+      <Route path="/playlists/:slug" handle={catalogLayout} element={<PlaylistShow gallery={gallery} />} />
       <Route path="/releases" element={<ReleasesList />} />
       <Route path="/releases/new" element={<ReleaseForm />} />
       <Route path="/releases/:id/edit" element={<ReleaseForm />} />
@@ -465,10 +502,12 @@ function AppContent() {
       <Route path="/releases/:id/preview" element={<ReleasePagesPreview />} />
       <Route path="/releases/:id/preview/:pageId" element={<ReleasePagesPreview />} />
       <Route path="/releases/:id" element={<ReleasePreview />} />
-      <Route path="/albums" element={<AlbumsIndex />} />
-      <Route path="/artists" element={<ArtistsIndex />} />
-      <Route path="/store" element={<StoreIndex />} />
-      <Route path="/store/:type" element={<CategoryView />} />
+      <Route path="/albums" handle={catalogLayout} element={<AlbumsIndex gallery={gallery} />} />
+      <Route path="/artists" handle={catalogLayout} element={gallery ? <ArtistDirectory /> : <ArtistsIndex />} />
+      <Route path="/store" handle={catalogLayout} element={gallery ? <Store /> : <StoreIndex />} />
+      <Route path="/store/:type" handle={catalogLayout} element={gallery ? <Store /> : <CategoryView />} />
+      {gallery && <Route path="/products" element={<Navigate to="/store?view=all" replace />} />}
+      {gallery && <Route path="/:username?/products/:slug" handle={catalogLayout} element={<ProductDetail />} />}
       <Route path="/demo/alerts" element={<InterestAlertDemo />} />
       <Route path="/:username/products/new" element={<RequireAuth><ProductNew /></RequireAuth>} />
       <Route path="/:username/products/gear/new" element={<RequireProductSellerSetup><GearForm /></RequireProductSellerSetup>} />
@@ -481,13 +520,13 @@ function AppContent() {
         <Route index element={<PodcastsIndex />} />
         <Route path=":id" element={<PodcastShow />} />
       </Route>
-      <Route path="/:username/about" element={<UserAbout />} />
+      {!gallery && <Route path="/:username/about" element={<UserAbout />} />}
       <Route path="/:username/links" element={<UserLinks />} />
       <Route path="/:username/radio" element={<RadioPage />} />
-      <Route path="/:username/settings" element={<MySettings />}>
+      <Route path="/:username/settings" handle={catalogLayout} element={<RequireAuth><MySettings /></RequireAuth>}>
         <Route index element={<ProfileForm />} />
         <Route path="profile" element={<ProfileForm />} />
-        <Route path="email" element={<EmailSettings />} />
+        <Route path="email" element={<AccountCredentials key="email" email />} />
         <Route path="notifications" element={<NotificationSettings />} />
         <Route path="social_links" element={<SocialLinksSettings />} />
         <Route path="podcast" element={<PodcastSettings />} />
@@ -496,18 +535,18 @@ function AppContent() {
         <Route path="stripe" element={<StripeSettings />} />
         <Route path="transbank" element={<TransbankSettings />} />
         <Route path="invitations" element={<InvitationsSettings />} />
-        <Route path="security" element={<SecuritySettings />} />
+        <Route path="security" element={<AccountCredentials key="security" />} />
       </Route>
 
       <Route path="/checkout/success" element={<CheckoutSuccess />} />
       <Route path="/checkout/failure" element={<CheckoutFailure />} />
 
       <Route path="/conversations" element={<RequireAuth><ConversationsIndex /></RequireAuth>} />
-      <Route path="/conversations/new" element={<RequireAuth><NewConversation /></RequireAuth>} />
+      <Route path="/conversations/new" element={<RequireAuth><ConversationsIndex composing /></RequireAuth>} />
       <Route path="/conversations/:conversationId" element={<RequireAuth><ConversationsIndex /></RequireAuth>} />
 
-      <Route path="/search" element={<SearchView />} />
-      <Route path="/library/likes" element={<RequireAuth><LikedTracks /></RequireAuth>} />
+      <Route path="/search" handle={catalogLayout} element={gallery ? <CatalogSearch /> : <SearchView />} />
+      <Route path="/library/likes" handle={catalogLayout} element={<RequireAuth>{gallery ? <SavedTracks /> : <LikedTracks />}</RequireAuth>} />
       <Route path="/service_bookings" element={<RequireAuth><ServiceBookings /></RequireAuth>} />
       <Route path="/service_bookings/:id" element={<RequireAuth><ServiceBookingDetail /></RequireAuth>} />
       <Route path="/service_booking_proposals" element={<RequireAuth><ServiceBookingProposals /></RequireAuth>} />
@@ -516,36 +555,46 @@ function AppContent() {
 
       <Route path="/:username/press-kit" element={<PressKitPage />} />
 
-      <Route path="/:username/*" element={<UserShow />}>
+      <Route path="/:username/*" handle={catalogLayout} element={<UserShow gallery={gallery} />}>
         <Route index element={<UserHome />} />
-        <Route path="tracks" element={<UserTracks />} />
-        <Route path="mixes" element={<UserTracks mode="mixes" />} />
-        <Route path="playlists" element={<UserPlaylists namespace="playlists" />} />
-        <Route path="articles" element={<UserArticles />} />
+        {gallery && <Route path="about" element={<UserAbout gallery />} />}
+        <Route path="tracks" element={gallery ? <ArtistRecords scope="tracks" /> : <UserTracks />} />
+        <Route path="mixes" element={gallery ? <ArtistRecords scope="mixes" /> : <UserTracks mode="mixes" />} />
+        <Route path="playlists" element={gallery ? <ArtistRecords scope="playlists" /> : <UserPlaylists namespace="playlists" />} />
+        <Route path="articles" element={gallery ? <Magazine profile /> : <UserArticles />} />
         <Route path="reposts" element={<UserReposts />} />
         <Route path="artists" element={<UserArtists />} />
-        <Route path="albums" element={<UserPlaylists namespace="albums" />} />
+        <Route path="albums" element={gallery ? <ArtistRecords scope="albums" /> : <UserPlaylists namespace="albums" />} />
         <Route path="insights" element={<RequireAuth><UserInsights /></RequireAuth>} />
-        <Route path="products" element={<UserProducts />} />
-        <Route path="products/:slug" element={<ProductShow />} />
+        <Route path="products" element={gallery ? <Store profile /> : <UserProducts />} />
+        {!gallery && <Route path="products/:slug" element={<ProductShow />} />}
       </Route>
     </Routes>
   )
 
+  // Match the actual routes: a username can look like another top-level page.
+  const catalogPage = gallery && matchRoutes(createRoutesFromElements(routes.props.children), location)
+    ?.some(({ route }) => route.handle?.catalog)
+  const showPlayerShell = shouldShowMusicLibraryLayout || catalogPage
+  const showNavigation = !isAdminRoute && !isAdmissionRoute && !isImmersiveStorefrontRoute
+
   return (
     <>
-      {!isAdminRoute && !isAdmissionRoute && !isImmersiveStorefrontRoute && <UserMenu />}
-      <div className={cn(!isAdminRoute && !isAdmissionRoute && !isImmersiveStorefrontRoute && "pb-24", shouldShowMusicLibraryLayout && "px-4 py-4 sm:px-6 lg:px-8")}>
-        {shouldShowMusicLibraryLayout ? (
-          <AppMusicLibraryLayout>{routes}</AppMusicLibraryLayout>
-        ) : (
-          routes
-        )}
-      </div>
+      <MusicLibraryDrawer>
+        <PageFrame>
+          {showNavigation && <UserMenu gallery={gallery} libraryRail={showPlayerShell && !isMobile} />}
+          <div className={cn(authPage || messagesPage ? "flex min-h-0 flex-1 flex-col" : showNavigation && "pb-24", shouldShowMusicLibraryLayout && !catalogPage && "px-4 py-4 sm:px-6 lg:px-8", catalogPage && "bg-background text-foreground")}>
+            {showPlayerShell ? (
+              <AppMusicLibraryLayout gallery={gallery} compact={catalogPage} mobile={isMobile}>{routes}</AppMusicLibraryLayout>
+            ) : routes}
+          </div>
+        </PageFrame>
+      </MusicLibraryDrawer>
 
       <CartSignInDialog />
+      {gallery && !showPlayerShell && showNavigation && <TrackVideoDrawer />}
       <Toaster />
-      {!isAdminRoute && !isAdmissionRoute && !isImmersiveStorefrontRoute && <AudioPlayer />}
+      {showNavigation && <AudioPlayer gallery={gallery} />}
 
       {
         !isAdminRoute &&

@@ -9,6 +9,7 @@ json.user do
   json.country @tenant_profile.country
   json.city @tenant_profile.city
   json.email @user.email
+  json.unconfirmed_email @user.unconfirmed_email
   json.stripe_account_id @user.stripe_account_id
   json.radio_stream_url @user.radio_stream_url
   json.avatar_url do
@@ -34,6 +35,7 @@ json.user do
   end
 
   json.oauth_credentials @user.oauth_credentials do |credential|
+    json.id credential.id
     json.provider credential.provider
     json.uid credential.uid
   end

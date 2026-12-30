@@ -4,13 +4,14 @@ class UsersController < ApplicationController
   before_action :check_user_role, except: [:index]
 
   def index
-    @title = "Tracks"
-    @artists = artist_directory_scope.order("id desc")
+    @title = "Artists"
+    catalog = Current.tenant.central? && params[:catalog] == "true"
+    @artists = ArtistDirectoryQuery.call(term: params[:term], category: params[:category], catalog: catalog)
     q = params[:q]
     if q.present?
       @artists = @artists.where("username ILIKE :q OR display_name ILIKE :q OR email ILIKE :q OR first_name ILIKE :q OR last_name ILIKE :q", q: "%#{q}%")
     end
-    @artists = @artists.page(params[:page]).per(6)
+    @artists = @artists.page(params[:page]).per(catalog ? 12 : 6)
 
     respond_to do |format|
       format.html
@@ -314,6 +315,11 @@ class UsersController < ApplicationController
   def articles
     @articles = @user.posts.published.order("id desc").page(params[:page]).per(params[:per] || 10)
 
+    if request.format.json? && params[:catalog] == "true"
+      @articles = @articles.with_attached_cover.includes(:category, user: { avatar_attachment: :blob })
+      return render "articles/index"
+    end
+
     respond_to do |format|
       format.html { render "articles" }
       format.json
@@ -334,40 +340,6 @@ class UsersController < ApplicationController
   end
 
   private
-
-  def artist_directory_scope
-    User.artists_for
-      .with_attached_avatar
-      .select(
-        "users.*",
-        "#{artist_tracks_count_sql} AS tracks_count",
-        "#{artist_followers_count_sql} AS followers_count"
-      )
-  end
-
-  def artist_tracks_count_sql
-    <<~SQL.squish
-      (
-        SELECT COUNT(*)
-        FROM tracks
-        WHERE tracks.user_id = users.id
-          AND tracks.tenant_id = #{Current.tenant.id.to_i}
-          AND tracks.private = FALSE
-      )
-    SQL
-  end
-
-  def artist_followers_count_sql
-    <<~SQL.squish
-      (
-        SELECT COUNT(*)
-        FROM follows
-        WHERE follows.followable_type = 'User'
-          AND follows.followable_id = users.id
-          AND follows.follower_type = 'User'
-      )
-    SQL
-  end
 
   def get_meta_tags
     set_meta_tags(

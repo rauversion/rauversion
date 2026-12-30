@@ -12,6 +12,8 @@ import { fetchPublicEventSite } from "@/lib/event-sites"
 import { EditorPageView } from "@/components/page-editor/page-view"
 import { useEventTracking } from "@/hooks/use-event-tracking"
 import { usePageMetadata } from "@/hooks/usePageMetadata"
+import EventDetail from "../gallery/EventDetail"
+import { GalleryLoading } from "../gallery/TrackGallery"
 
 
 function TicketButton({ onClick }) {
@@ -53,7 +55,7 @@ function TicketButton({ onClick }) {
   )
 }
 
-export default function EventShow() {
+export default function EventShow({ gallery = false }) {
   const { slug } = useParams()
   const [event, setEvent] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -67,9 +69,14 @@ export default function EventShow() {
   usePageMetadata(event?.seo || null)
 
   useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setEvent(null)
+    setDialogOpen(false)
     const fetchEvent = async () => {
       try {
         const data = await fetchPublicEventSite(slug)
+        if (cancelled || !data.id) return
         setEvent(data)
 
         // If there's a ticket_token in the URL, automatically open the purchase dialog
@@ -79,14 +86,16 @@ export default function EventShow() {
       } catch (error) {
         console.error('Error fetching event:', error)
       } finally {
-        setLoading(false)
+        if (!cancelled) setLoading(false)
       }
     }
 
     fetchEvent()
+    return () => { cancelled = true }
   }, [slug, ticketToken])
 
   if (loading) {
+    if (gallery) return <GalleryLoading />
     return <div className="min-h-screen flex items-center justify-center">{I18n.t('events.loading')}</div>
   }
   if (!event) {
@@ -105,6 +114,16 @@ export default function EventShow() {
 
   if (event.siteMode === "custom" && event.sitePages.length > 0) {
     return <EditorPageView page={event.sitePages[0]} eventSite={event} contentWidthClassName="max-w-6xl" />
+  }
+
+  if (gallery) {
+    return (
+      <>
+        <EventDetail event={event} hosts={visibleHosts} onTickets={() => setDialogOpen(true)} />
+        <PurchaseDialog gallery open={dialogOpen} onOpenChange={setDialogOpen}
+          eventId={slug} ticketToken={ticketToken} />
+      </>
+    )
   }
 
   return (

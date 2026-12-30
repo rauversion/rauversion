@@ -39,7 +39,13 @@ end
 
 json.tracks_count visible_track_playlists.size if defined?(show_tracks_count) && show_tracks_count
 
-if defined?(show_tracks) && show_tracks
+if defined?(show_queue) && show_queue
+  json.tracks visible_track_playlists do |entry|
+    json.id entry.track.id
+    json.playable entry.track.current_playback?
+    json.preview_enabled entry.track.preview_enabled?
+  end
+elsif defined?(show_tracks) && show_tracks
   json.tracks visible_track_playlists do |track_playlist|
     track = track_playlist.track
     json.partial! 'tracks/track', track: track

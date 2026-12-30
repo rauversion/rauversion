@@ -27,6 +27,7 @@ class Tenant < ApplicationRecord
     JSON.parse(File.read(path)).freeze
   end.freeze
   DEFAULT_THEME_SCHEMA = THEME_PRESETS.fetch("amplifier")
+  GALLERY_THEME_SCHEMA = JSON.parse(Rails.root.join("app/javascript/themes/gallery.json").read).freeze
 
   RESERVED_SLUGS = %w[
     admin api app assets backstage billing domains help mail newsletter
@@ -78,6 +79,12 @@ class Tenant < ApplicationRecord
 
   def self.central
     find_by!(central: true)
+  end
+
+  def storefront_theme
+    return GALLERY_THEME_SCHEMA if central? && theme_schema == DEFAULT_THEME_SCHEMA
+
+    theme_schema
   end
 
   def self.normalize_slug(value)

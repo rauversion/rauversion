@@ -1,0 +1,214 @@
+es:
+  gallery:
+    explore: Explorar
+    saved: Guardados
+    for_you: Para ti
+    releases: Lanzamientos
+    featured: Selección
+    editorial: Especiales
+    catalog: Catálogo
+    mixes: DJ sets
+    grid: Ver portadas
+    list: Ver lista
+    search: Buscar
+    theme: Cambiar tema
+    menu: Abrir menú
+    navigation:
+      all_events: Todos los eventos
+      mixes: Sesiones y mezclas de DJs de la comunidad.
+      account: "Cuenta de %{name}"
+      insights: Estadísticas
+      admin: Administración
+      event_mode: Modalidad
+      all_modes: Todas las modalidades
+      physical: Presenciales
+      digital: Digitales
+      hybrid: Híbridos
+    previous: Anterior
+    next: Siguiente
+    play: Reproducir
+    listen: Escuchar
+    pause: Pausar
+    seek: Posición de reproducción
+    volume: Volumen
+    mute: Silenciar
+    unmute: Activar sonido
+    play_all: Reproducir todo
+    shuffle: Aleatorio
+    all_tracks: "Ver catálogo"
+    more: Mostrar más
+    loading: Cargando música…
+    failed: No pudimos cargar la música.
+    retry: Reintentar
+    no_saved: Tus pistas favoritas aparecerán aquí.
+    empty: No hay pistas para mostrar.
+    record_type: Tipo de lanzamiento
+    track: Pista
+    artist: Artista
+    label: Sello
+    listeners:
+      one: "%{count} oyente mensual"
+      other: "%{count} oyentes mensuales"
+    stats:
+      tracks:
+        one: Pista
+        other: Pistas
+      mixes:
+        one: Mix
+        other: Mixes
+      followers:
+        one: Seguidor
+        other: Seguidores
+    follow_error: No pudimos actualizar el seguimiento.
+    view_release: Ver lanzamiento
+    create_release: Crear lanzamiento
+    track_actions: "Acciones de %{title}"
+    edit_spotlights: Editar destacados
+    delete_track: Eliminar pista
+    done: Listo
+    see_tracks: Ver todas las pistas
+    comment: Escribe un comentario…
+    publish_comment: Publicar comentario
+    sign_in_comment: Inicia sesión para comentar
+    no_comments: Aún no hay comentarios.
+    repost_error: No se pudo actualizar la republicación.
+    search_artists: Buscar artistas o ciudades
+    search_hint: Pistas, artistas, playlists y géneros
+    clear_search: Borrar búsqueda
+    clear_filters: Limpiar filtros
+    result_type: Tipo de resultado
+    featured_artists: Destacados
+    labels: Sellos
+    see_results: "Ver todos los resultados de %{type}"
+    see_all: Ver todo
+    no_results: Sin resultados
+    try_another: Prueba con otro nombre, género o etiqueta.
+    all_results: Buscar en todas las categorías
+    magazine:
+      all: Todos los artículos
+      sections: Secciones de la revista
+      tags: Etiquetas
+      search: Buscar artículos
+      minutes: "%{count} min de lectura"
+      read: Leer artículo
+      more: Sigue leyendo
+      preview: Vista previa
+      zoom: Ampliar imagen
+      missing_image: Imagen no disponible
+      upload_error: No se pudo subir la imagen. Vuelve a intentarlo.
+      embed: Contenido multimedia
+      unavailable: Este artículo no está disponible.
+    events:
+      upcoming: Próximos
+      past: Pasados
+      search: Buscar evento o ciudad
+      hidden: Ubicación disponible al comprar
+      live: En curso
+      status_upcoming: Próximo evento
+      status_live: En curso
+      status_past: Evento finalizado
+      date_tickets: Fecha y entradas
+      view_tickets: Ver entradas
+      no_tickets: No hay entradas disponibles en este momento.
+      continue: Continuar
+      organizer: Organiza
+      lineup: Participantes
+      about: Sobre el evento
+      empty: No encontramos eventos.
+      no_upcoming: No hay próximos eventos para mostrar.
+    courses:
+      intro: Aprende a tu ritmo con artistas y productores de Rauversion.
+      search: Buscar curso o instructor
+      results: Resultados
+      completed: Completados
+      lessons:
+        one: Una lección
+        other: "%{count} lecciones"
+      public: Acceso abierto
+      free: Gratis
+      invite: Por invitación
+      about: Sobre el curso
+      loading: Cargando cursos…
+      empty: No encontramos cursos.
+      empty_progress: Todavía no tienes cursos en progreso.
+      empty_completed: Todavía no has completado ningún curso.
+      empty_lessons: Este curso aún no tiene lecciones.
+      empty_resources: Este curso aún no tiene recursos descargables.
+      failed: No pudimos cargar los cursos.
+      unavailable: Este curso no está disponible.
+      lesson_error: No pudimos iniciar la lección. Vuelve a intentarlo.
+      download_error: No pudimos descargar el archivo. Vuelve a intentarlo.
+      sign_in: Iniciar sesión
+    lesson:
+      position: "Lección %{current} de %{total}"
+      outline: Temario
+      completed: Lección completada
+      course_completed: Completaste el curso
+      progress_error: No pudimos guardar tu avance. Vuelve a intentarlo.
+      video_error: No pudimos cargar el video.
+      load_error: No pudimos cargar la lección.
+      empty: Todavía no hay contenido para esta lección.
+    store:
+      search: Buscar en la tienda
+      category: Categoría
+      delivery: Modalidad
+      shipping_days:
+        one: Un día hábil
+        other: "%{count} días hábiles"
+      loading: Cargando productos…
+      failed: No pudimos cargar los productos.
+      empty: No se encontraron productos.
+      unavailable: Este producto ya no está disponible.
+      inactive: Inactivo
+      zoom: Ampliar foto
+      photo: "Ver foto %{number}"
+      more: "Más de %{seller}"
+      digital: Álbum digital
+      included: Incluido
+      price_notes: Notas sobre el precio
+      additional: "%{price} por unidad adicional"
+      stock:
+        one: Última unidad
+        other: "%{count} disponibles"
+      notice:
+        one: Un día de anticipación
+        other: "%{count} días de anticipación"
+      home: Portada
+      market: "Mercado\nRauversion"
+      intro: El punto de encuentro para músicos, coleccionistas y amantes de la música.
+      slides:
+        synths: Sintes y maquinitas
+        coaching: Coaching musical
+        records: Vinilos, casetes y CD
+        merch: Merch
+        classes: Clases de música
+        production: Producción musical
+      shelves:
+        services:
+          title: RAU ADVISOR
+          description: Recibe feedback y tutorías directas de profesionales de la música electrónica. Encuentra clases, coaching y servicios personalizados.
+          action: Ver servicios
+        music:
+          title: CD, casetes y vinilos
+          description: Ediciones limitadas para coleccionistas. Descubre los discos que publican los artistas y sellos de Rauversion.
+          action: Explorar música
+        gear:
+          title: Instrumentos nuevos y usados
+          description: Encuentra sintes, máquinas de ritmo y equipos de audio para tu banda o proyecto musical.
+          action: Ver equipos
+        performers:
+          title: DJs y shows en vivo
+          description: Escucha a los artistas y envíales una propuesta para tu próxima fecha.
+          action: Buscar artistas para tu evento
+        merch:
+          title: Merch de artistas y sellos
+          description: Poleras, afiches y objetos de las bandas y sellos que sigues.
+          action: Ver merch
+        accessories:
+          title: Accesorios de estudio y escenario
+          description: Cables, soportes y estuches para tocar, grabar y salir de gira.
+          action: Ver accesorios
+        all:
+          title: Más de la comunidad
+          description: Descubre otros productos publicados en el mercado de Rauversion.
+          action: Ver todo el catálogo

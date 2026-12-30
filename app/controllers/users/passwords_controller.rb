@@ -49,7 +49,12 @@ class Users::PasswordsController < Devise::PasswordsController
 
       respond_to do |format|
         format.html { respond_with resource }
-        format.json { render json: { errors: resource.errors.full_messages }, status: :unprocessable_entity }
+        format.json do
+          render json: {
+            errors: resource.errors.full_messages,
+            invalid_reset_link: resource.errors.include?(:reset_password_token)
+          }, status: :unprocessable_entity
+        end
       end
     end
   end

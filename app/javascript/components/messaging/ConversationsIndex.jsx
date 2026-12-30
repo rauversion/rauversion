@@ -1,77 +1,93 @@
-import React, { useEffect, useState } from 'react'
-import { Input } from '@/components/ui/input'
-import { Search } from 'lucide-react'
-import ConversationList from './ConversationList'
-import Conversation from './Conversation'
-import NewConversation from './NewConversation'
-import useAuthStore from '@/stores/authStore'
-import I18n from '@/stores/locales'
-import { useParams } from "react-router"
+import React, { useEffect } from "react"
+import { Link, useParams } from "react-router-dom"
+import { ArrowUpRight } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import useAudioStore from "@/stores/audioStore"
+import useAuthStore from "@/stores/authStore"
+import Artwork from "../gallery/Artwork"
+import * as styles from "../gallery/styles"
+import ConversationList from "./ConversationList"
+import Conversation from "./Conversation"
+import NewConversation from "./NewConversation"
+import { Back, detailColumn, Failed, Pending, t, title } from "./MessagingUI"
+import { useInbox } from "./useConversations"
 
-const ConversationsIndex = () => {
-  const [selectedConversationId, setSelectedConversationId] = useState(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const {conversationId} = useParams()
-  const { currentUser } = useAuthStore()
-
-  useEffect(()=>{
-    setSelectedConversationId(conversationId)
-  }, [conversationId])
-
+export function MessagesFrame({ children }) {
+  const player = useAudioStore(state => !!state.currentTrackId)
   return (
-    <div className="container mx-auto py-6">
-      <div className="flex flex-col space-y-8">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold tracking-tight">
-            {I18n.t('messages.title')}
-          </h1>
-          <NewConversation />
-        </div>
+    <div className={cn("flex h-dvh flex-col bg-background text-foreground",
+      (player || !window.ENV.TENANT_CENTRAL) && "pb-[calc(6rem+env(safe-area-inset-bottom))]")}>
+      {children}
+    </div>
+  )
+}
 
-        <div className="grid grid-cols-12 gap-6 h-[calc(100vh-19rem)]">
-          {/* Sidebar */}
-          <div className="col-span-4 flex flex-col border rounded-lg">
-            <div className="p-4 border-b">
-              <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder={I18n.t('messages.placeholders.search')}
-                  className="pl-9"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-            </div>
-            <ConversationList
-              selectedId={selectedConversationId}
-              onSelect={setSelectedConversationId}
-            />
-          </div>
-
-          {/* Main Content */}
-          <div className="col-span-8 border rounded-lg">
-            {selectedConversationId ? (
-              <Conversation
-                conversationId={selectedConversationId}
-                currentUserId={currentUser.id}
-              />
-            ) : (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-center">
-                  <h3 className="text-lg font-medium">
-                    {I18n.t('messages.no_messages')}
-                  </h3>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {I18n.t('messages.start_conversation')}
-                  </p>
-                </div>
-              </div>
-            )}
+function Welcome({ empty = false }) {
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="flex min-h-full flex-col items-center justify-center gap-4 py-8 text-center">
+        <div aria-hidden className="relative mb-4 aspect-[1.65] w-[min(62%,38svh,21rem)]">
+          <Artwork item={{ id: 5 }} className="absolute left-[6%] top-[2%] w-[51%] -rotate-12 rounded-none shadow-md" />
+          <div className="gallery-vinyl absolute right-[17%] top-[8%] w-[49%] rotate-[9deg]">
+            <Artwork item={{ id: 6 }} className="relative rounded-none shadow-lg" />
           </div>
         </div>
+        <h2 className={cn(title, "max-w-[16ch] text-balance")}>{t(empty ? "no_conversations" : "choose")}</h2>
+        <Button asChild className={cn(styles.pill, "mt-2")}>
+          <Link to="/conversations/new">{t("new_message")} <ArrowUpRight /></Link>
+        </Button>
       </div>
     </div>
   )
 }
 
-export default ConversationsIndex
+export default function ConversationsIndex({ composing = false }) {
+  const { conversationId } = useParams()
+  const userId = useAuthStore(state => state.currentUser?.id)
+  const inbox = useInbox(userId)
+  const threads = inbox.data || []
+  const selected = threads.find(item => String(item.id) === conversationId)
+  const detail = composing || !!conversationId
+  const retry = !inbox.data && inbox.isError ? () => inbox.refetch() : null
+  const frame = cn(styles.frame, "flex min-h-0 flex-1 gap-[3%] py-4 md:py-7 lg:py-9")
+  const pageTitle = composing ? t("new_message") : selected?.subject || t("title")
+  useEffect(() => {
+    const previous = document.title
+    document.title = [pageTitle, window.ENV.APP_NAME].filter(Boolean).join(" | ")
+    return () => { document.title = previous }
+  }, [pageTitle])
+
+  if (!detail && inbox.data?.length === 0) {
+    return (
+      <main className={cn(frame, "flex-col")}>
+        <h1 className={cn(styles.detailTitle, "text-[clamp(2.5rem,4vw,3.5rem)]")}>{t("title")}</h1>
+        <Welcome empty />
+      </main>
+    )
+  }
+
+  return (
+    <main className={frame}>
+      <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col md:w-[clamp(18.25rem,31%,26rem)] md:flex-none", detail && "hidden md:flex")}>
+        <ConversationList threads={threads} selectedId={selected?.id} userId={userId}
+          loading={inbox.isPending} retry={retry} />
+      </div>
+      {composing ? <NewConversation userId={userId} /> : selected ? (
+        <Conversation key={selected.id} thread={selected} userId={userId} />
+      ) : (
+        <section className={cn(detailColumn, !detail && "hidden md:flex")}>
+          {conversationId && <Back />}
+          {conversationId && inbox.isPending && <Pending />}
+          {conversationId && retry && <Failed retry={retry} />}
+          {inbox.data && (conversationId ? (
+            <div className="m-auto text-center" role="alert">
+              <h2 className={title}>{t("unavailable")}</h2>
+              <Button variant="link" asChild><Link to="/conversations">{t("back")}</Link></Button>
+            </div>
+          ) : <Welcome />)}
+        </section>
+      )}
+    </main>
+  )
+}

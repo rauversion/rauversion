@@ -45,6 +45,7 @@ interface Event {
 interface PurchaseFormProps {
   eventId: string
   ticketToken?: string
+  gallery?: boolean
 }
 
 type TicketFormValues = {
@@ -100,11 +101,12 @@ function defaultTicketCustomPrice(ticket: Ticket) {
   return Math.max(suggestedPrice, minimumPrice)
 }
 
-export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps) {
+export default function PurchaseForm({ eventId, ticketToken, gallery }: PurchaseFormProps) {
   const { toast } = useToast()
   const navigate = useNavigate()
   const { currentUser, isAuthenticated } = useAuthStore()
   const [tickets, setTickets] = React.useState<Ticket[]>([])
+  const [loadFailed, setLoadFailed] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
   const [event, setEvent] = React.useState<Event | null>(null)
   const [showDisclaimers, setShowDisclaimers] = React.useState(false)
@@ -122,6 +124,9 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
   })
 
   React.useEffect(() => {
+    let cancelled = false
+    setLoadFailed(false)
+    setEvent(null)
     const fetchTickets = async () => {
       try {
         const url = ticketToken 
@@ -129,7 +134,7 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
           : `/events/${eventId}/event_purchases/new.json`
         const response = await get(url)
         const data = await response.json
-        setEvent(data.event)
+        if (cancelled) return
         const parseOrderLimit = (value: unknown) => {
           const numericValue = Number(value)
           return Number.isFinite(numericValue) && numericValue > 0 ? numericValue : undefined
@@ -151,7 +156,10 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
         })
 
         setTickets(normalizedTickets)
+        setEvent(data.event)
       } catch (error) {
+        if (cancelled) return
+        setLoadFailed(true)
         toast({
           variant: "destructive",
           title: I18n.t("events.purchase_form.toast.error.title"),
@@ -161,6 +169,7 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
     }
 
     fetchTickets()
+    return () => { cancelled = true }
   }, [eventId, ticketToken])
 
   React.useEffect(() => {
@@ -286,13 +295,35 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
     }
   }
 
+  if (gallery && (!event || tickets.every(ticket => ticket.sold_out))) {
+    return (
+      <div className="p-6" role="status">
+        <h2 className="mb-3 text-2xl font-semibold tracking-tight">{event?.title || I18n.t("gallery.events.view_tickets")}</h2>
+        <p className="text-muted-foreground">
+          {loadFailed ? I18n.t("events.purchase_form.toast.error.load_tickets") :
+            I18n.t(event ? "gallery.events.no_tickets" : "events.loading")}
+        </p>
+        {event && tickets.length > 0 && (
+          <ul className="mt-4 divide-y border-y">
+            {tickets.map(ticket => (
+              <li key={ticket.id} className="flex items-center justify-between gap-4 py-3">
+                <span className="font-medium">{ticket.title}</span>
+                <Badge variant="outline">{I18n.t("events.purchase_form.sold_out_badge")}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="w-full max-w-2xl mx-auto"
     >
-      <Card className="bg-card/95 backdrop-blur-lg shadow-xl border-none">
+      <Card className={cn("border-none", gallery ? "rounded-none shadow-none" : "bg-card/95 backdrop-blur-lg shadow-xl")}>
         <CardHeader className="space-y-2">
           <motion.div
             initial={{ opacity: 0 }}
@@ -301,7 +332,7 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
             className="flex items-center gap-2"
           >
             <Ticket className="w-6 h-6 text-primary" />
-            <CardTitle>{I18n.t("events.purchase_form.title")}</CardTitle>
+            <CardTitle className={cn(gallery && "text-2xl")}>{I18n.t("events.purchase_form.title")}</CardTitle>
           </motion.div>
           <motion.div
             initial={{ opacity: 0 }}
@@ -314,12 +345,12 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
         <form onSubmit={handleSubmit(onSubmit)}>
           {/* Guest Email Section - Only show when not authenticated */}
           {!isAuthenticated() && step === "guest" && (
-            <div className="px-6 pt-4">
+            <div className={cn("px-6", !gallery && "pt-4")}>
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-3"
+                className={cn("space-y-3", gallery ? "border-t py-5" : "bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4")}
               >
                 <div className="space-y-3">
                   <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
@@ -385,9 +416,10 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
                   <Button
                     type="button"
                     size="sm"
+                    className={cn(gallery && "h-11 rounded-full px-6 shadow-none")}
                     onClick={handleGuestEmailContinue}
                   >
-                    Continuar
+                    {I18n.t("gallery.events.continue")}
                   </Button>
                 </div>
               </motion.div>
@@ -828,7 +860,7 @@ export default function PurchaseForm({ eventId, ticketToken }: PurchaseFormProps
           <CardFooter>
             <Button
               type="submit"
-              className="w-full relative overflow-hidden group"
+              className={cn("w-full relative overflow-hidden group", gallery && "h-11 rounded-full shadow-none")}
               disabled={loading}
             >
               <motion.div

@@ -65,9 +65,12 @@ class LikedTracksQuery
       slug: track.slug,
       title: track.title,
       duration: track.duration,
+      preview_enabled: track.preview_enabled?,
+      preview_duration_seconds: track.preview_duration_seconds,
       liked_at: liked_at,
       album_title: album_title_for(track),
       url: "/tracks/#{track.slug}",
+      has_cover: track.cover.attached?,
       cover_url: {
         small: track.cover_url(:small),
         medium: track.cover_url(:medium),

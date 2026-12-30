@@ -2,6 +2,7 @@ json.track do
   json.id @track.id
   json.title @track.title
   json.description @track.description
+  json.description_html sanitize(@track.description)
   json.private @track.private
   json.can_edit @track.editable_by?(current_user)
   json.can_change_artist @track.publishing_artist_editable_by?(current_user)
@@ -16,6 +17,7 @@ json.track do
   json.metadata @track.metadata
   json.likes_count @track.likes_count
   json.reposts_count @track.reposts_count
+  json.reposted_by_current_user @track.respond_to?(:repost_id) && @track.repost_id.present?
   json.state @track.state
   json.processing_step @track.processing_step || (@track.processed? ? "completed" : "queued")
   json.processing_progress @track.processing_progress || (@track.processed? ? 100 : 0)
@@ -48,6 +50,7 @@ json.track do
     end
   end
 
+  json.has_cover @track.cover.attached?
   json.cover_url do
     json.small @track.cover_url(:small)
     json.medium @track.cover_url(:medium)
@@ -81,6 +84,7 @@ json.track do
 
   if @track.track_peak
     json.peaks @track.track_peak.data
+    json.player_peaks @track.player_peaks
   end
 
   json.likes @track.likes_count || 0

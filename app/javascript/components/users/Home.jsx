@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useOutletContext, Link, useSearchParams } from 'react-router-dom'
 import { get } from '@rails/request.js'
+import RecordCollection from "../gallery/RecordCollection"
+import ArtistTracks from "../gallery/ArtistTracks"
+import { MagazineShelf } from "../gallery/ArticleCards"
+import I18n from "@/stores/locales"
 import ArticleSide from './ArticleSide'
 import Albums from './Albums'
 import TrackItem from './TrackItem'
@@ -9,7 +13,7 @@ import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
 
 export default function UserHome() {
   const { username } = useParams()
-  const { handlePlay, currentTrackId, isPlaying } = useOutletContext()
+  const { handlePlay, currentTrackId, isPlaying, gallery } = useOutletContext()
   const [articles, setArticles] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -17,14 +21,13 @@ export default function UserHome() {
     items: tracks,
     loading: loadingTracks,
     lastElementRef
-  } = useInfiniteScroll(`/${username}/tracks.json`)
+  } = useInfiniteScroll(`/${username}/tracks.json`, { enabled: !gallery })
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [articlesResponse] = await Promise.all([
-          get(`/${username}/articles.json?per=4&order=created_at`),
-        ])
+        const params = gallery ? "catalog=true&per=3" : "per=4&order=created_at"
+        const articlesResponse = await get(`/${username}/articles.json?${params}`)
 
         if (articlesResponse.ok) {
           const articlesData = await articlesResponse.json
@@ -38,7 +41,18 @@ export default function UserHome() {
     }
 
     fetchData()
-  }, [username])
+  }, [username, gallery])
+
+  if (gallery) {
+    return (
+      <>
+        <SpotlightEditor gallery />
+        <RecordCollection scope="discography" username={username} hideEmpty />
+        <ArtistTracks username={username} preview />
+        <MagazineShelf title={I18n.t("profile.articles")} articles={articles} href={`/${username}/articles`} />
+      </>
+    )
+  }
 
   if (loading) {
     return (

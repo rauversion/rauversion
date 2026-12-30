@@ -1,57 +1,33 @@
 import React from "react"
-import { List } from "lucide-react"
-
-import usePlayerQueueSheetStore from "@/stores/playerQueueSheetStore"
-import PlayerSidebar from "@/components/player_sidebar"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+import { ListMusic } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
+import I18n from "@/stores/locales"
+import usePlayerQueueSheetStore from "@/stores/playerQueueSheetStore"
+import * as styles from "./gallery/styles"
+import PlayerSidebar from "./player_sidebar"
 
-function t(key, options = {}) {
-  return I18n.t(`player_queue.${key}`, options)
-}
-
-export default function PlayerQueueSheet({
-  triggerClassName,
-  contentClassName,
-}) {
-  const isOpen = usePlayerQueueSheetStore((state) => state.isOpen)
-  const setOpen = usePlayerQueueSheetStore((state) => state.setOpen)
+export default function PlayerQueueSheet({ triggerClassName, contentClassName }) {
+  const { isOpen, setOpen } = usePlayerQueueSheetStore()
+  const label = I18n.t("player_queue.open")
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button
-          type="button"
-          aria-label={t("open")}
-          title={t("open")}
-          className={cn("rounded-full p-2 hover:bg-accent", triggerClassName)}
-        >
-          <List size={20} />
-        </button>
+        <Button type="button" variant="ghost" size="icon" aria-label={label} title={label}
+          className={cn(styles.icon, "data-[state=open]:text-primary dark:data-[state=open]:text-ring", triggerClassName)}>
+          <ListMusic />
+        </Button>
       </SheetTrigger>
-
-      <SheetContent
-        side="right"
-        className={cn(
-          "w-[400px] p-0 sm:w-[540px] bg-background text-foreground border-l border-border/70",
-          contentClassName
-        )}
-      >
-        <SheetHeader>
-          <SheetTitle>{t("title")}</SheetTitle>
-          <SheetDescription>{t("description")}</SheetDescription>
-        </SheetHeader>
-
-        <div className="h-[calc(100vh-120px)]">
-          <PlayerSidebar />
-        </div>
+      <SheetContent side="right" className={cn(
+        "h-dvh w-[min(100vw,530px)] border-0 bg-background p-0 text-foreground shadow-none sm:max-w-none",
+        "[&>button]:right-4 [&>button]:top-6 [&>button]:rounded-full [&>button]:p-2.5 sm:[&>button]:right-6 sm:[&>button]:top-9",
+        contentClassName
+      )}>
+        <SheetTitle className="sr-only">{I18n.t("player_queue.title")}</SheetTitle>
+        <SheetDescription className="sr-only">{I18n.t("player_queue.description")}</SheetDescription>
+        <PlayerSidebar />
       </SheetContent>
     </Sheet>
   )

@@ -13,5 +13,10 @@ class RepostsController < ApplicationController
         flash.now[:notice] = "Reposted ok!"
       end
     end
+
+    if request.format.json?
+      render json: { reposted: @repost&.persisted? || false },
+        status: @repost&.errors&.any? ? :unprocessable_content : :ok
+    end
   end
 end

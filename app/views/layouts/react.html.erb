@@ -10,8 +10,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
 
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <style id="tenant-theme-variables" data-tenant-theme="<%= Current.tenant.theme_schema&.dig("name") %>">
-      <%= raw tenant_theme_css(Current.tenant.theme_schema) %>
+    <% theme = Current.tenant.storefront_theme %>
+    <style id="tenant-theme-variables" data-tenant-theme="<%= theme&.dig("name") %>">
+      <%= raw tenant_theme_css(theme) %>
     </style>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
     <%= display_meta_tags site: "Rauversion" %>
@@ -41,12 +42,12 @@
         TENANT_ID: <%= Current.tenant.id.to_json %>,
         TENANT_TEMPLATE: <%= raw Current.tenant.template.to_json %>,
         TENANT_CENTRAL: <%= Current.tenant.central?.to_json %>,
-        TENANT_THEME: <%= raw json_escape(Current.tenant.theme_schema.to_json) %>
+        TENANT_THEME: <%= raw json_escape(theme.to_json) %>
       };
     </script>
   </head>
 
-  <body class="bg-default font-sans antialiased text-default dark">
+  <body class="bg-default antialiased text-default <%= Current.tenant.central? ? 'font-[family-name:var(--font-sans)]' : 'font-sans dark' %>">
     <% # if !@disable_user_menu %>
       <%#= render "shared/user_menu" %>
     <% #end %>

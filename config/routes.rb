@@ -86,6 +86,7 @@ Rails.application.routes.draw do
 
   get "/page-builder", to: "application#render_blank"
   get "/search", to: "application#render_blank"
+  get "/insights", to: "insights#show"
   get "/forgot-password", to: "application#render_blank"
   get "/library/likes", to: "application#render_blank"
   get "/tenants/new", to: "application#render_blank"
@@ -117,6 +118,7 @@ Rails.application.routes.draw do
 
   resources :conversations do
     member do
+      post :activate
       post :archived
       post :close
     end
@@ -336,6 +338,7 @@ Rails.application.routes.draw do
     omniauth_callbacks: "users/omniauth_callbacks",
     registrations: "users/registrations",
     sessions: "users/sessions",
+    confirmations: "users/confirmations",
     passwords: "users/passwords",
     invitations: 'users/invitations'
   }

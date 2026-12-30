@@ -236,7 +236,7 @@ class PersonalizedHomeQuery
     @latest_releases ||= Playlist.published
       .where(playlist_type: Playlist::Types.plain - ["playlist"])
       .with_attached_cover
-      .includes(:track_playlists, user: { avatar_attachment: :blob })
+      .includes(track_playlists: :track, user: { avatar_attachment: :blob })
       .limit(PLAYLIST_FALLBACK_LIMIT)
       .to_a
       .sort_by { |playlist| [-playlist_timestamp_rank(playlist), -playlist.id.to_i] }
@@ -273,7 +273,7 @@ class PersonalizedHomeQuery
   def most_played_tracks
     @most_played_tracks ||= begin
       rows = user.listening_events
-        .where.not(track_id: nil)
+        .where(track_id: Track.published.where(podcast: [false, nil]).select(:id))
         .group(:track_id)
         .select("track_id, COUNT(*) AS plays_count, MAX(created_at) AS last_played_at")
         .order(Arel.sql("plays_count DESC, last_played_at DESC"))
@@ -288,7 +288,7 @@ class PersonalizedHomeQuery
         )
         .index_by(&:id)
 
-      items = rows.filter_map do |row|
+      rows.filter_map do |row|
         track = tracks_by_id[row.track_id]
         next unless track
 
@@ -299,8 +299,6 @@ class PersonalizedHomeQuery
           timestamp: row.read_attribute("last_played_at")
         )
       end
-
-      items.presence || latest_music_tracks
     end
   end
 
@@ -418,7 +416,7 @@ class PersonalizedHomeQuery
     @recent_playlists_by_id ||= Playlist.published
       .where(id: recent_listening_events.map(&:playlist_id).compact.uniq)
       .with_attached_cover
-      .includes(:track_playlists, user: { avatar_attachment: :blob })
+      .includes(track_playlists: :track, user: { avatar_attachment: :blob })
       .index_by(&:id)
   end
 
@@ -473,7 +471,7 @@ class PersonalizedHomeQuery
         .where.not(user_id: user.id)
         .where.not(id: excluded_ids)
         .with_attached_cover
-        .includes(:track_playlists, user: { avatar_attachment: :blob })
+        .includes(track_playlists: :track, user: { avatar_attachment: :blob })
         .limit(PLAYLIST_CANDIDATE_LIMIT)
         .to_a
 
@@ -487,7 +485,7 @@ class PersonalizedHomeQuery
         .where(playlist_type: Playlist::Types.plain)
         .where.not(editor_choice_position: nil)
         .with_attached_cover
-        .includes(:track_playlists, user: { avatar_attachment: :blob })
+        .includes(track_playlists: :track, user: { avatar_attachment: :blob })
         .limit(PLAYLIST_FALLBACK_LIMIT)
         .to_a
 
@@ -595,7 +593,7 @@ class PersonalizedHomeQuery
       subtitle: artist_names_for(track).presence || owner_name_for(track.user),
       description: track.description,
       href: "/tracks/#{track.slug}",
-      image_url: track.cover_url(:medium),
+      image_url: track.cover.attached? ? track.cover_url(:large) : nil,
       image_style: "square",
       badge: track.podcast? ? t("badges.podcast") : t("badges.track"),
       meta: meta || track_meta(track),
@@ -609,9 +607,7 @@ class PersonalizedHomeQuery
   end
 
   def serialize_playlist(playlist, reason:, timestamp:)
-    ordered_track_ids = playlist.track_playlists
-      .sort_by { |track_playlist| [track_playlist.position || 0, track_playlist.id] }
-      .map { |track_playlist| track_playlist.track_id.to_s }
+    ordered_track_ids = playlist.visible_track_playlist_records_for(user).map { |item| item.track_id.to_s }
 
     {
       id: "playlist-#{playlist.id}",
@@ -619,9 +615,10 @@ class PersonalizedHomeQuery
       entity_type: playlist.album? ? "album" : "playlist",
       title: playlist.title,
       subtitle: owner_name_for(playlist.user),
+      author_url: playlist.user&.username.present? ? "/#{playlist.user.username}" : nil,
       description: playlist.description,
       href: "/playlists/#{playlist.slug}",
-      image_url: playlist.cover_url(:medium),
+      image_url: playlist.cover.attached? ? playlist.cover_url(:large) : nil,
       image_style: "square",
       badge: playlist_badge_for(playlist),
       meta: playlist_meta(playlist, ordered_track_ids.size),
@@ -647,7 +644,7 @@ class PersonalizedHomeQuery
       image_style: "square",
       badge: t("badges.event"),
       meta: event_date_label(event),
-      secondary_meta: [event.city, event.venue].reject(&:blank?).join(" · "),
+      secondary_meta: event.hide_location_until_purchase ? nil : [event.city, event.venue].reject(&:blank?).join(" · "),
       reason: reason,
       timestamp: event.event_start&.iso8601,
       categories: ["events"],

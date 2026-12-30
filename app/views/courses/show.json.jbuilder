@@ -1,13 +1,25 @@
+can_access = @course.content_accessible_to?(current_user)
+if @catalog
+  json.seo @seo_metadata
+  json.partial! "courses/program", course: @course, enrollment: @course_enrollment
+  json.resources @course.course_documents.where(lesson_id: nil).order(:id), :id, :title, :name if can_access
+end
+
 json.course do
   json.id @course.id
   json.title @course.title
-  json.description @course.description
+  if @catalog
+    json.description sanitize(@course.description, tags: %w[p br b i strong em h2 h3 ul ol li blockquote a], attributes: %w[href])
+    json.formatted_price formatted_product_price(@course.price, @course.currency) if @course.paid_enrollment?
+  else
+    json.description @course.description
+  end
   json.category @course.category
   json.level @course.level
   json.duration @course.duration
   json.price @course.price.to_s
   json.currency @course.currency
-  json.can_access_content @course.content_accessible_to?(current_user)
+  json.can_access_content can_access
   json.can_manage @course.owned_by?(current_user)
   json.stripe_ready @course.user.stripe_account_id.present?
   if @course.paid_enrollment?
@@ -48,11 +60,11 @@ json.course do
     json.partial! 'users/user', locals: { user: @course.user }
   end
 
-  json.thumbnail_url @course.thumbnail.variant(resize_to_limit: [800, 800]).processed.url if @course.thumbnail.attached?
+  json.thumbnail_url url_for(@course.thumbnail.variant(resize_to_limit: [1200, 1200])) if @course.thumbnail.attached?
 end
 
 
-if @course_enrollment.present?
+if @course_enrollment.present? && !@catalog
   json.enrollment do
     json.partial! 'course_enrollments/enrollment', locals: { course_enrollment: @course_enrollment }
   end

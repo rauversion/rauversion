@@ -3,6 +3,10 @@ class Category < ApplicationRecord
   friendly_id :name, use: :slugged
   has_many :posts
 
+  def section_key
+    name.to_s.parameterize.presence || slug
+  end
+
   def self.genres
     [
       "Alternative Rock",

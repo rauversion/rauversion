@@ -9,6 +9,6 @@ json.tenant do
   json.settings do
     json.tagline Current.tenant.tagline
     json.template Current.tenant.template
-    json.theme_schema Current.tenant.theme_schema
+    json.theme_schema Current.tenant.storefront_theme
   end
 end

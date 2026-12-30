@@ -59,6 +59,15 @@ class Product < ApplicationRecord
   scope :visibles, -> { for_tenant.where(status: 'active') }
   scope :active, -> { for_tenant.where(status: 'active') }
   scope :by_category, ->(category) { where(category: category) }
+  # Courses have their own catalog. Filter before STI instantiates retired types.
+  scope :storefront, -> {
+    where(type: [nil, "Products::GearProduct", "Products::MusicProduct", "Products::MerchProduct",
+                 "Products::AccessoryProduct", "Products::ServiceProduct"])
+  }
+  scope :catalog_cards, -> {
+    includes(user: { avatar_attachment: :blob }, product_images: { image_attachment: :blob })
+      .order(created_at: :desc, id: :desc)
+  }
 
   accepts_nested_attributes_for :product_variants, allow_destroy: true
   accepts_nested_attributes_for :product_options, allow_destroy: true
@@ -115,6 +124,10 @@ class Product < ApplicationRecord
 
   def main_image
     product_images.first
+  end
+
+  def catalog_photos
+    product_images.select { |photo| photo.image.attached? && photo.image.variable? }
   end
 
   def available?

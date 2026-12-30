@@ -564,6 +564,20 @@ RSpec.describe "Tracks", type: :request do
       )
     end
 
+    it "shares the player's waveform and provides safe formatted notes alongside the editable description" do
+      create(:track_peak, track: track, data: [-0.9876, 0.1] + Array.new(286, 0.5))
+      track.update!(description: '<strong onclick="unsafe()">Liner notes</strong>')
+      get track_path(track, format: :json)
+      payload = response.parsed_body.fetch("track")
+
+      expect(payload).to include(
+        "has_cover" => true,
+        "player_peaks" => track.player_peaks,
+        "description" => track.description,
+        "description_html" => "<strong>Liner notes</strong>"
+      )
+    end
+
     it "includes the associated label separately from the publishing artist" do
       label = create(:user, role: :artist, label: true, display_name: "Test Label")
       track.update!(label: label)

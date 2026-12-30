@@ -79,7 +79,7 @@ en:
     store: Store
     profile: Profile
     my_label: My Label
-    home: Start/Beginning
+    home: Home
     music: Music
     events: Events
     magazine: Magazine
@@ -94,7 +94,7 @@ en:
     my_purchases: My purchases
     my_sales: My sales
     my_products: My products
-    my_courses: Mis courses
+    my_courses: My courses
     settings: Settings
     log_out: Sign out
     acting_on_behalf: Acting on behalf of
@@ -1246,6 +1246,24 @@ en:
     email_hint:
       Add a host to highlight it on the event page or to get help with event
       management.
+  insights:
+    activity: Activity
+    period: Period
+    30d: 30 days
+    6m: 6 months
+    12m: 12 months
+    plays: Plays
+    listeners: Signed-in listeners
+    tracks: Tracks played
+    countries: Countries
+    top_tracks: Top tracks
+    top_listeners: Top listeners
+    top_countries: Top countries
+    empty: No plays in this period
+    empty_tracks: No tracks identified.
+    empty_listeners: No signed-in listeners in this period.
+    empty_countries: No location data available.
+
   tracks:
     spotlight: Highlighted
     spotlights: Destacados %{msg}
@@ -1482,6 +1500,12 @@ en:
         play_track: "Play %{title}"
         pause_track: "Pause %{title}"
     new:
+      steps:
+        label: Upload steps
+        category: Category
+        upload: Files
+        info: Details
+        share: Share
       label_artist:
         title: Publishing artist
         description: Choose an active artist from your label for all tracks and the playlist in this upload.
@@ -1514,11 +1538,12 @@ en:
         removal: DJ sets and mixes on Rauversion are published without downloads and without monetization by default. Publication does not guarantee authorization for third-party music. Rauversion may remove, block or limit any content if it receives rights-holder claims or detects possible infringement.
         acknowledgement: I understand that this DJ set or mix will be published without monetization, without downloads and subject to rights review.
       upload:
+        drop: Drop your files here
         title: Drag and drop your tracks here
         subtitle: It provides FLAC, WAV, ALAC, or AIFF for the best audio quality
-        button: Upload media files
+        button: Choose audio or video
         or_drop: or drag and drop
-        size_limit: Media files up to %{size}MB
+        size_limit: Up to %{size} MB per file
         change_category: Change category
         title_by_category:
           music: Upload your tracks
@@ -1529,21 +1554,27 @@ en:
           dj_set: Mixes and radio shows will be published without monetization and without direct downloads.
           podcast: Upload audio or video for the episode, then complete its title, tags and description.
       form:
+        heading: Release details
+        cover: Upload cover
+        change_cover: Change cover
         title: Title
-        tags: Labels
-        tags_placeholder: Select labels
+        tags: Tags
+        tags_placeholder: Select tags
         description: Description
-        private_track: Private Track
-        save: Save All Tracks
+        private_track: Private track
+        save: Save and continue
       share:
+        another: Upload more files
         upload_complete: Upload completed
         go_to_track: Go to the track
         go_to_playlist: Go to the playlist
         share: Share
-        copy_link: Copy Link
+        copy_link: Copy link
         copy_playlist_link: Copy playlist link
-        share_twitter: Share on Twitter
+        share_twitter: Share on X
       messages:
+        copy_error: Couldn’t copy the link.
+        file_error: Couldn’t upload this file.
         success_title: Success
         error_title: Error
         invalid_files: Invalid files
@@ -1562,6 +1593,8 @@ en:
         invalid_label_artist: must be an active artist from your label on this site
         artist_interest_submitted: Your interest in becoming an artist has been submitted. We'll review your request shortly.
       controls:
+        remove: "Remove %{name}"
+        retry: Retry
         create_playlist: Create a playlist with these tracks
         privacy: Privacy
         playlist_settings: Playlist settings
@@ -1577,8 +1610,8 @@ en:
         playlist_privacy: Playlist privacy
         public: Public
         private: Private
-        clear_all: Clean Everything
-        start_upload: Start Upload
+        clear_all: Clear all
+        start_upload: Start upload
         uploading: Uploading...
         waiting: Waiting...
         complete: Completed
@@ -1608,20 +1641,21 @@ en:
         label: Home
         load_error_title: Your personalized home could not be loaded
         load_error_message: Your personalized home could not be loaded.
+        empty: There’s nothing here for this selection yet.
       header:
         badge: Personalized home
         activity_badge: Based on your activity
-        description: Editor-curated playlists, your most-played tracks, related podcasts, and listening events worth keeping close.
+        description: Playlists, podcasts and events based on what you listen to.
       quick_access:
         title: Pick up where you left off
-        subtitle: Fast access to favorites, recent plays, and immediate recommendations.
+        subtitle: Your favorites, recent plays and suggestions in one place.
       sections:
         recently_played:
           title: Recently played
           subtitle: Jump back into tracks, playlists, and podcasts you were already listening to.
         magazine_articles:
           title: From the magazine
-          subtitle: A quick editorial row with recent reads from Rauversion.
+          subtitle: The latest stories from the scene in Rauversion.
         latest_releases:
           title: Latest releases
           subtitle: Fresh albums, EPs, singles, and compilations from the community.
@@ -1630,19 +1664,19 @@ en:
           subtitle: The most recent tracks published across Rauversion.
         recommended_playlists:
           title: Recommended for you
-          subtitle: Playlists and releases suggested from your recent listening events.
+          subtitle: Playlists and releases based on what you’ve been listening to.
         editor_choices:
           title: Editor's picks
           subtitle: Hand-selected playlists from the team to discover something new.
         most_played_tracks:
           title: Your most-played tracks
-          subtitle: A direct read of the tracks you repeat the most.
+          subtitle: The tracks you come back to, ranked by play count.
         podcasts_for_you:
           title: Podcasts for you
           subtitle: Episodes and creators aligned with what you have been hearing lately.
         upcoming_events:
-          title: Listening events and upcoming shows
-          subtitle: Public events near your recent listening and the artists you follow.
+          title: Upcoming events
+          subtitle: Listening sessions and shows from artists you follow and the community.
       library:
         likes:
           title: Your likes
@@ -1853,7 +1887,53 @@ en:
       saved: Description saved.
       error: The description could not be saved. Please try again.
       not_allowed: You do not have permission to edit this description.
+  image_uploader:
+    title: Adjust image
+    subtitle: Crop your image before uploading it.
+    max_size: "Choose an image up to %{size} MB."
+    invalid: Choose a valid image file.
+    crop_error: We couldn't crop this image. Try uploading it again.
+    error: We couldn't upload this image.
+    success: Image uploaded
   user_settings:
+    nav:
+      title: Settings
+      account: Account
+      creator: Creator tools
+      profile: Profile
+      email: Email
+      security: Password
+      notifications: Notifications
+      social_links: Links page
+      podcast: Podcast
+      radio: Live radio
+      integrations: Integrations
+      stripe: Stripe payments
+      transbank: Transbank
+      invitations: Invitations
+    save: Save changes
+    saving: Saving…
+    discard: Discard changes
+    loading: Loading settings
+    load_error: We couldn't load your settings.
+    stripe:
+      title: Stripe payments
+      subtitle: Connect your Stripe account to receive payments and manage your transactions.
+      connect: Connect with Stripe
+      dashboard: Open Stripe
+      status: Account status
+      country: Select a country
+      choose: Choose the country where you'll receive payments.
+      cancel: Cancel
+      continue: Continue
+      error: We couldn't connect to Stripe. Please try again.
+      charges_enabled: Charges
+      payouts_enabled: Payouts
+      details_submitted: Account details
+      enabled: Enabled
+      disabled: Disabled
+      submitted: Submitted
+      pending: Pending
     title_account: Account
     sub_account: Basic account information.
     title_email: Change Email
@@ -1892,11 +1972,19 @@ en:
         view: View my radio
       messages:
         success_title: Signal connected
-        success: Your public radio page is ready.
+        success: Radio settings saved.
         error: The Icecast URL could not be saved. Use a complete HTTP or HTTPS URL.
       disable_help: To take the radio page off air, clear the URL and save again.
     profile:
-      title: Profile Information
+      title: Edit profile
+      view: View profile
+      edit_header: Edit cover
+      add_header: Add cover
+      edit_avatar: Edit profile photo
+      edit_podcast: Edit podcast cover
+      upload: Upload image
+      crop: Crop image
+      username_required: Enter a username.
       subtitle: Update your personal information and profile details
       messages:
         success: Profile successfully updated
@@ -1930,19 +2018,22 @@ en:
             label: Header of the Profile
             help: "Recommended: 1500x500px"
     email:
-      title: Email Configuration
-      subtitle: Update your email address. You will need to verify any new email address.
+      title: Email address
+      subtitle: Enter your current password and check your new inbox to confirm the change.
+      pending: "Please confirm %{email}. Your current address will stay active until you do."
+      unchanged: Enter a different email address.
       form:
         email:
           label: Email Address
       buttons:
         update: Update Email
       messages:
-        success: Email updated successfully
+        success: Check your new inbox to confirm the change.
         error: The email could not be updated
     security:
-      title: Security Configuration
-      subtitle: Update your password to keep your account secure.
+      title: Password
+      subtitle: Enter your current password and choose a new one.
+      required: Enter your current password.
       buttons:
         update: Update Password
       form:
@@ -1954,15 +2045,15 @@ en:
         success: Password updated successfully
         error: The password could not be updated
     notifications:
-      title: Configuration of Email and App Notifications
-      subtitle: Manage your email and in-app notification preferences
+      title: Notifications
+      subtitle: Choose how to receive each notification. Changes are saved automatically.
       messages:
         success: Notification preferences successfully updated.
         error: The notification preferences could not be updated
       form:
         labels:
-          email: Email Notifications
-          app: Notifications in the App
+          email: Email
+          app: App
         sections:
           new_follower:
             title: New Follower
@@ -1974,7 +2065,7 @@ en:
             title: New Publications
             description: When someone you follow posts new content
           likes_plays:
-            title: I like and Reproductions
+            title: Likes and plays
             description: When someone likes or plays your content
           comments:
             title: Comments
@@ -1987,7 +2078,10 @@ en:
             description: When you receive new messages
     integrations:
       title: Integrations
-      subtitle: Connect your account with other services to unlock additional features
+      subtitle: Manage the services connected to your account.
+      confirm: "This will disconnect %{name} from your account. You can reconnect it later."
+      removed: Service disconnected.
+      remove_error: We couldn't disconnect this service.
       providers:
         google:
           name: Google OAuth2
@@ -2015,10 +2109,13 @@ en:
         success: Successful connection
         error: Could not connect
     invitations:
-      title: Send Invitations
+      title: Invitations
+      copy: Copy email address
       subtitle: Invite other users to join the platform
       messages:
-        success: Invitations sent successfully
+        success: Invitation sent
+        copy_success: Email address copied
+        copy_error: We couldn't copy this email address.
         error: The invitations could not be sent
       form:
         email:
@@ -2030,13 +2127,16 @@ en:
       buttons:
         send: Send Invitation
       sent:
-        title: Invitations Sent
+        title: Sent invitations
+        empty: You haven't sent any invitations yet.
         subtitle: Track the status of your sent invitations
         status:
-          pending: Enviada el %{date}
-          accepted: Aceptada el %{date}
+          pending: Sent on %{date}
+          accepted: Accepted on %{date}
           not_sent: Not sent yet
     social_links:
+      title: Links page
+      view: View page
       messages:
         success: Social links successfully updated
         error: The social links could not be updated
@@ -2118,8 +2218,9 @@ en:
         verify: Verify Credentials
         save: Save Settings
     podcast:
-      title: Podcast Configuration
-      subtitle: Configure your podcast profile and settings.
+      title: Podcast
+      subtitle: Edit your introduction and add links to your episodes.
+      pending: Save your changes to publish the new cover.
       messages:
         success: Podcast settings successfully updated
         error: The podcast configuration could not be updated
@@ -2130,7 +2231,7 @@ en:
           label: Podcast Avatar
           help: "Recommended: Square image, minimum 400x400px"
         active:
-          label: Profile of Active Podcaster
+          label: Enable podcast profile
         title:
           label: Title
         about:
@@ -2359,7 +2460,49 @@ en:
     buy_digital_album: Buy digital album
     buy_digital_track: Buy digital track
   sessions:
-    forgot_pass: Did you forget your password?
+    access:
+      steps:
+        email: Email
+        username: Username
+        password: Password
+      back_to_login: Back to sign in
+      email_example: name@example.com
+      show_password: Show password
+      hide_password: Hide password
+      show_confirmation: Show password confirmation
+      hide_confirmation: Hide password confirmation
+      show_current_password: Show current password
+      hide_current_password: Hide current password
+      username_hint: Use at least 3 characters. Letters, numbers, hyphens and underscores are allowed.
+      minimum: "At least %{length} characters"
+      form_error: We couldn't load the form.
+      retry: Try again
+      check_email: Check your email
+      link_sent: We sent a link to
+      reset_next: Open it to choose a new password.
+      confirm_next: Open it to activate your account.
+      open_mail: Open Gmail
+      not_received: Didn't get the email?
+      resend: Resend link
+      resend_title: Confirm your account
+      resend_hint: Enter the email you registered with to receive a new activation link.
+      invalid_confirmation: This activation link is no longer valid. Enter your email to request another one.
+      forgot_title: Reset your password
+      forgot_hint: Enter the email address for your account and we'll send you a link to reset your password.
+      send: Send link
+      sending: Sending…
+      send_error: We couldn't send the link. Check your email address and try again.
+      invalid_title: Invalid link
+      invalid_hint: This link has expired or has already been used. Request another one to reset your password.
+      new_link: Request a new link
+      new_password: New password
+      new_password_hint: Choose a new password and enter it twice to confirm.
+      update: Save password
+      updating: Saving…
+      updated: Password updated
+      updated_hint: You can now sign in with your new password.
+      update_error: We couldn't change your password. Please try again.
+    forgot_pass: Forgot your password?
     sign_in: Log in
     title: Welcome back!
     subtitle: Log in to your account
@@ -2382,13 +2525,13 @@ en:
           label: Create a password
           required: The password is required
           min_length: The password must have at least 6 characters
-          confirm_label: Confirm Password
+          confirm_label: Confirm password
           confirm_required: Please confirm your password
           mismatch: The passwords do not match
       navigation:
         back: Back
         next: Next
-        complete: Complete Registration
+        complete: Create account
       progress:
         creating: Creating account...
       social:
@@ -2399,8 +2542,8 @@ en:
       login_link: Sign in
       toast:
         success:
-          title: "Welcome aboard! \U0001F389"
-          message: Your account has been successfully created
+          title: Account created
+          message: Your account is ready to use.
         error:
           title: Error
           generic: Something went wrong
@@ -2415,12 +2558,12 @@ en:
     google: Sign in with Google
     discord: Log in with Discord
     signing_in: Logging in...
-    no_account: Don't you have an account?
+    no_account: Don't have an account?
     register_link: Register
     toast:
       success:
-        title: "Welcome back! \U0001F44B"
-        message: You have successfully logged in
+        title: Welcome back
+        message: You're signed in.
       error:
         title: Error
         invalid_credentials: Email or password invalid
@@ -3412,36 +3555,76 @@ en:
 
 
   messages:
-    title: Messages 
-    loading: Loading...
-    status:
-      archived: Archived
-      active: Active
-    search: Search
-    new_message: New Message
-    no_messages:  No messages found
-    no_conversations: No conversations found
-    no_conversations_desc:  Start a new conversation with someone
-    no_messages_desc: Start a new conversation with someone
-    new_conversation: New Conversation
-    new_message:  New Message
-    start_conversation: Start a conversation
-    create_conversation: Create Conversation
-    no_participants_found: No participants found
-    reply: Reply
+    title: Messages
+    loading: Loading messages…
+    error: Messaging error
+    load_error: Couldn’t load the data.
+    retry: Try again
+    back: Back to messages
+    today: Today
+    yesterday: Yesterday
+    you: You
+    choose: Choose a conversation
+    new_message: New message
+    no_conversations: No conversations yet
+    no_messages: Send the first message
+    unavailable: Conversation unavailable
+    search: Search conversations
+    clear: Clear search
+    filter: Filter conversations
+    filter_all: All
+    filter_unread: Unread
+    filter_archived: Archived
+    filter_closed: Closed
+    no_results: No matching conversations.
+    clear_filters: Clear filters
+    unread_count:
+      one: One unread message
+      other: "%{count} unread messages"
+    older: Show earlier messages
+    latest: Jump to latest message
+    reply: Write a reply…
     send: Send
-    cancel: Cancel
+    send_error: Couldn’t send your message. Please try again.
+    details: Conversation details
+    participants: Participants
+    role:
+      owner: Owner
+      member: Member
+    links: Shared links
+    no_links: No links in the messages loaded so far.
+    proposal: View proposal
+    booking: View booking
+    manage: Manage conversation
+    manage_help: Archiving or closing keeps the conversation visible to everyone and pauses replies until you reopen it.
+    status:
+      active: Active
+      archived: Archived
+      closed: Closed
+    action:
+      active: Reopen
+      archived: Archive conversation
+      closed: Close conversation
+    readonly:
+      archived: This archived conversation is read-only.
+      closed: This closed conversation is read-only.
+    status_error: Couldn’t update the status.
+    to: To
+    subject: Subject
+    message: Message
+    searching: Searching…
+    search_hint: Enter at least two characters.
+    no_participants_found: No one found with that name.
     placeholders:
-      search: Search
-      subject: Subject
-      participants: Participants
-      message: Message
-
+      participants: Search by name or username
+      subject: What’s this about?
+      message: Write your message…
+    required_recipients: Choose at least one recipient.
+    required_subject: Add a subject.
+    required_message: Write a message.
     notifications:
-      message_sent: Message sent 
-      message_error:  Error sending message
-      status_updated: Status updated
-      created: Created
+      error:
+        create: Couldn’t start the conversation. Please try again.
 
   interest_alert:
     roles:

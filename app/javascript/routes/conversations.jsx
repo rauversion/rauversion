@@ -1,5 +1,4 @@
 import ConversationsIndex from '../components/messaging/ConversationsIndex'
-import NewConversation from '../components/messaging/NewConversation'
 
 const conversationRoutes = [
   {
@@ -11,7 +10,7 @@ const conversationRoutes = [
       },
       {
         path: "new",
-        element: <NewConversation />
+        element: <ConversationsIndex composing />
       },
       {
         path: ":conversationId",

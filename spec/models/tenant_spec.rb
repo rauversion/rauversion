@@ -30,6 +30,16 @@ RSpec.describe Tenant, type: :model do
   end
 
   describe "storefront themes" do
+    it "uses Gallery only for a central storefront with the default theme" do
+      central = build(:tenant, central: true)
+      expect(central.storefront_theme).to eq(Tenant::GALLERY_THEME_SCHEMA)
+      expect(build(:tenant, theme_schema: central.storefront_theme)).to be_valid
+      expect(build(:tenant, central: false).storefront_theme).to eq(Tenant::DEFAULT_THEME_SCHEMA)
+
+      central.theme_schema = Tenant.theme_preset("editorial")
+      expect(central.storefront_theme).to eq(central.theme_schema)
+    end
+
     it "provides the theme matching the default Amplifier template" do
       tenant = build(:tenant)
 

@@ -55,6 +55,17 @@ RSpec.describe "Playlist directory", type: :request do
     expect(data.fetch("collection").first.fetch("tracks").pluck("id")).to eq([last.track_id, first.track_id])
   end
 
+  it "groups albums and EPs in the albums view and returns metadata for empty filters" do
+    album = release_with_tracks
+    ep = release_with_tracks(title: "Ambient EP", playlist_type: "ep")
+    release_with_tracks(title: "Selection", playlist_type: "playlist")
+
+    expect(directory(type: "albums").fetch("collection").pluck("id")).to contain_exactly(album.id, ep.id)
+    empty = directory(type: "demo")
+    expect(empty.fetch("collection")).to be_empty
+    expect(empty.fetch("metadata")).to include("total_count" => 0, "next_page" => nil)
+  end
+
   it "preserves owner and label access to private tracks without publishing private albums" do
     owned = release_with_tracks(track_privacy: [true])
     labeled = release_with_tracks(user: create(:user), label: artist, track_privacy: [true])

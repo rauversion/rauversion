@@ -9,8 +9,7 @@ const getInitialTheme = () => {
     return state.isDarkMode
   }
   
-  // Default to dark mode
-  return true
+  return !window.ENV?.TENANT_CENTRAL
 }
 
 export const useThemeStore = create(

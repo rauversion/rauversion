@@ -9,13 +9,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import I18n from "@/stores/locales"
+import { Button } from "@/components/ui/button"
+import MusicPurchaseForm from "../shared/MusicPurchaseForm"
 import TrackEdit from '../tracks/TrackEdit'
 import AddToPlaylist from '../playlists/AddToPlaylist'
 import { Link } from "react-router-dom"
 import { ShareDialog } from "@/components/ui/share-dialog"
 
-export default function TrackItemMenu({ track, onTrackUpdated }) {
+export default function TrackItemMenu({ track, onTrackUpdated, gallery = false }) {
   const { isAuthenticated, currentUser } = useAuthStore()
+  const [purchase, setPurchase] = useState(false)
   const [likes, setLikes] = useState(track.likes_count || 0)
   const [isLiked, setIsLiked] = useState(!!track.like_id)
   const { toast } = useToast()
@@ -64,15 +68,16 @@ export default function TrackItemMenu({ track, onTrackUpdated }) {
   }
 
   const handleShare = () => {
+    const url = window.location.origin + "/tracks/" + track.slug
     if (navigator.share) {
       navigator.share({
         title: track.title,
         text: `Check out ${track.title} by ${track.user.username}`,
-        url: window.location.href
+        url
       })
     } else {
       // Fallback to copying to clipboard
-      navigator.clipboard.writeText(window.location.href)
+      navigator.clipboard.writeText(url)
       toast({
         title: "Link copied",
         description: "Link copied to clipboard!"
@@ -92,7 +97,7 @@ export default function TrackItemMenu({ track, onTrackUpdated }) {
             title: "Success",
             description: "Track deleted successfully"
           })
-          // You might want to trigger a refresh or navigation here
+          if (gallery) onTrackUpdated()
         } else {
           const error = await response.json
           toast({
@@ -113,6 +118,32 @@ export default function TrackItemMenu({ track, onTrackUpdated }) {
 
   const isOwner = currentUser && currentUser.id === track.user.id
   const canEdit = currentUser && track.can_edit
+
+  if (gallery) {
+    return (
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="rounded-full" aria-label={I18n.t("gallery.track_actions", { title: track.title })}>
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={handleShare}><Share2 />{I18n.t("tracks.show.share")}</DropdownMenuItem>
+            {!track.dj_set && (track.name_your_price || Number(track.price) > 0) && (
+              <DropdownMenuItem onSelect={() => setPurchase(true)}>{I18n.t("shared.music_purchase.track.button")}</DropdownMenuItem>
+            )}
+            {currentUser && <DropdownMenuItem onSelect={() => setAddToPlaylistOpen(true)}><ListMusic />{I18n.t("playlists.add_to_playlists")}</DropdownMenuItem>}
+            {canEdit && <DropdownMenuItem onSelect={() => setEditDialogOpen(true)}><Pencil />{I18n.t("tracks.show.edit_track")}</DropdownMenuItem>}
+            {isOwner && <DropdownMenuItem className="text-destructive" onSelect={handleDelete}><Trash2 />{I18n.t("gallery.delete_track")}</DropdownMenuItem>}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {editDialogOpen && canEdit && <TrackEdit track={track} canDelete={isOwner} open onOpenChange={setEditDialogOpen} onOk={onTrackUpdated} />}
+        {addToPlaylistOpen && <AddToPlaylist track={track} open onOpenChange={setAddToPlaylistOpen} />}
+        {purchase && <MusicPurchaseForm resource={track} type="Track" open onOpenChange={setPurchase} />}
+      </>
+    )
+  }
 
   return (
     <>

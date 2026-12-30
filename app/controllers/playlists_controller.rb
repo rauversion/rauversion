@@ -26,7 +26,10 @@ class PlaylistsController < ApplicationController
         .where.not(playlist_type: [nil, "podcast"])
         .order(id: :desc)
 
-        @playlists = @playlists.where(playlist_type: params[:type]) if params[:type].present? && params[:type] != "all"
+        if params[:type].present? && params[:type] != "all"
+          types = params[:type] == "albums" ? %w[album ep] : params[:type]
+          @playlists = @playlists.where(playlist_type: types)
+        end
         
         if params[:term].present?
           @q = @playlists.ransack(title_cont: params[:term])

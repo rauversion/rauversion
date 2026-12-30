@@ -87,6 +87,16 @@ export interface EventSiteRecord {
   descriptionHtml?: string
   seo?: PageMetadata
   timezone?: string
+  event_zone?: string
+  event_start?: string
+  event_ends?: string
+  location_hidden?: boolean
+  online?: boolean
+  shareable?: boolean
+  has_cover?: boolean
+  participant_label?: string
+  participant_description?: string
+  scheduling_label?: string
   event_dates_formatted?: string
   venue?: string
   location?: string
@@ -301,6 +311,16 @@ export function normalizeEventSiteRecord(payload: unknown): EventSiteRecord {
     descriptionHtml: typeof value.description_html === "string" ? value.description_html : undefined,
     seo: isRecord(value.seo) ? value.seo as unknown as PageMetadata : undefined,
     timezone: typeof value.timezone === "string" ? value.timezone : undefined,
+    event_zone: normalizeOptionalString(value.event_zone),
+    event_start: normalizeOptionalString(value.event_start),
+    event_ends: normalizeOptionalString(value.event_ends),
+    location_hidden: value.location_hidden === true,
+    online: value.online === true,
+    shareable: value.shareable === true,
+    has_cover: typeof value.has_cover === "boolean" ? value.has_cover : undefined,
+    participant_label: normalizeOptionalString(value.participant_label),
+    participant_description: normalizeOptionalString(value.participant_description),
+    scheduling_label: normalizeOptionalString(value.scheduling_label),
     event_dates_formatted:
       typeof value.event_dates_formatted === "string" ? value.event_dates_formatted : undefined,
     venue: typeof value.venue === "string" ? value.venue : undefined,

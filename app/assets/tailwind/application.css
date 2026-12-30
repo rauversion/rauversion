@@ -267,6 +267,7 @@
 @import "../stylesheets/cropper.css";
 @import "../stylesheets/radio.css";
 @import "../stylesheets/broadcast.css";
+@import "../stylesheets/gallery.css";
 
 @layer utilities {}
 

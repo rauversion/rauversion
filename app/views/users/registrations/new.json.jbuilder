@@ -1,4 +1,6 @@
 
+json.minimum_password_length User.password_length.min
+
 json.invisible_captcha do
   json.timestamp Time.current.to_i
   json.field_name InvisibleCaptcha.get_honeypot

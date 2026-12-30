@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react"
+import { Link } from "react-router-dom"
+import I18n from "@/stores/locales"
 import { get, post } from "@rails/request.js"
 import { useToast } from "@/hooks/use-toast"
 import useAuthStore from "@/stores/authStore"
@@ -14,7 +16,7 @@ export function Comments({ resourceType, resourceId }) {
   const [page, setPage] = useState(1)
   const [meta, setMeta] = useState(null)
   const { toast } = useToast()
-  const { isAuthenticated, currentUser } = useAuthStore()
+  const currentUser = useAuthStore(state => state.currentUser)
 
   const fetchComments = async () => {
     setLoading(true)
@@ -86,19 +88,24 @@ export function Comments({ resourceType, resourceId }) {
 
   return (
     <div className="space-y-6">
-      {isAuthenticated && (
+      {currentUser ? (
         <form onSubmit={handleSubmit} className="space-y-4">
           <Textarea
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
-            placeholder="Write a comment..."
+            placeholder={I18n.t("gallery.comment")} aria-label={I18n.t("gallery.comment")}
             className="min-h-[100px] bg-background/80"
           />
-          <Button type="submit" disabled={!newComment.trim()}>
-            Post Comment
+          <Button type="submit" className="rounded-full shadow-none" disabled={!newComment.trim()}>
+            {I18n.t("gallery.publish_comment")}
           </Button>
         </form>
+      ) : (
+        <Button asChild variant="outline" className="rounded-full shadow-none">
+          <Link to="/users/sign_in">{I18n.t("gallery.sign_in_comment")}</Link>
+        </Button>
       )}
+      {!loading && !comments.length && <p className="text-sm text-muted-foreground">{I18n.t("gallery.no_comments")}</p>}
 
       <div className="space-y-6">
         {comments.map((comment) => (
@@ -114,7 +121,7 @@ export function Comments({ resourceType, resourceId }) {
                   {format(new Date(comment.created_at), "MMM d, yyyy")}
                 </span>
               </div>
-              <p className="text-muted">{comment.body}</p>
+              <p className="break-words text-foreground">{comment.body}</p>
             </div>
           </div>
         ))}
@@ -128,7 +135,7 @@ export function Comments({ resourceType, resourceId }) {
             disabled={loading}
             className="w-full"
           >
-            {loading ? "Loading..." : "Load More Comments"}
+            {I18n.t(loading ? "gallery.loading" : "gallery.more")}
           </Button>
         </div>
       )}

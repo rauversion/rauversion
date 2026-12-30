@@ -160,6 +160,16 @@ class Track < ApplicationRecord
     self.track_peak&.data || []
   end
 
+  # The docked player only needs a small envelope, even for hour-long sets.
+  def player_peaks
+    samples = peaks
+    return [] unless samples.is_a?(Array) && samples.any?
+
+    samples.each_slice((samples.size / 144.0).ceil).map do |slice|
+      slice.filter_map { |sample| Float(sample, exception: false)&.abs }.max.to_f.clamp(0, 1).round(3)
+    end
+  end
+
   def peaks=(peaks)
     if self.track_peak.blank?
       self.build_track_peak(data: peaks) 
