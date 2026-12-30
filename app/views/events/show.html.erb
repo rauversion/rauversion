@@ -22,7 +22,9 @@
             <path d="M3 0L6 3L3 6L0 3Z" stroke-width="2" stroke-linejoin="round"></path>
           </svg>
 
-          <p><%= @event.province %>, <%= @event.city %></p>
+          <% unless @event.hide_location_until_purchase %>
+            <p><%= @event.province %>, <%= @event.city %></p>
+          <% end %>
         </div>
       </div>
 
@@ -104,23 +106,25 @@
               </dd>
             </div>
 
-            <div>
-              <dt class="font-mono text-sm text-brand-600">
-                <%= t("events.venue") %>
-              </dt>
-              <dd class="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight text-brand-100">
-                <%= @event.venue %>
-              </dd>
-            </div>
+            <% unless @event.hide_location_until_purchase %>
+              <div>
+                <dt class="font-mono text-sm text-brand-600">
+                  <%= t("events.venue") %>
+                </dt>
+                <dd class="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight text-brand-100">
+                  <%= @event.venue %>
+                </dd>
+              </div>
 
-            <div>
-              <dt class="font-mono text-sm text-brand-600">
-                <%= t("events.location") %>
-              </dt>
-              <dd class="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight text-brand-100">
-                <%= @event.city %>
-              </dd>
-            </div>
+              <div>
+                <dt class="font-mono text-sm text-brand-600">
+                  <%= t("events.location") %>
+                </dt>
+                <dd class="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight text-brand-100">
+                  <%= @event.city %>
+                </dd>
+              </div>
+            <% end %>
           </dl>
         </div>
       </div>

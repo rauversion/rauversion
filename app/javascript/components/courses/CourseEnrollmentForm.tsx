@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { post } from "@rails/request.js"
 import { CheckCircle } from "lucide-react"
+import I18n from "@/stores/locales"
 
 type CheckoutQuote = { currency: string, subtotal: string | number, service_fee: string | number, total: string | number }
 type Props = {

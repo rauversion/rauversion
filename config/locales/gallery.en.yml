@@ -1,0 +1,214 @@
+en:
+  gallery:
+    explore: Explore
+    saved: Saved
+    for_you: For you
+    releases: New releases
+    featured: Featured
+    editorial: Features
+    catalog: Catalog
+    mixes: DJ sets
+    grid: Grid view
+    list: List view
+    search: Search
+    theme: Toggle theme
+    menu: Open menu
+    navigation:
+      all_events: All events
+      mixes: Sets and mixes from community DJs.
+      account: "Account for %{name}"
+      insights: Insights
+      admin: Administration
+      event_mode: Format
+      all_modes: All formats
+      physical: In person
+      digital: Online
+      hybrid: Hybrid
+    previous: Previous
+    next: Next
+    play: Play
+    listen: Listen
+    pause: Pause
+    seek: Playback position
+    volume: Volume
+    mute: Mute
+    unmute: Unmute
+    play_all: Play all
+    shuffle: Shuffle
+    all_tracks: "Browse catalog"
+    more: Load more
+    loading: Loading music…
+    failed: Could not load music.
+    retry: Retry
+    no_saved: Your favorite tracks will appear here.
+    empty: No tracks to show.
+    record_type: Release type
+    track: Track
+    artist: Artist
+    label: Label
+    listeners:
+      one: "%{count} monthly listener"
+      other: "%{count} monthly listeners"
+    stats:
+      tracks:
+        one: Track
+        other: Tracks
+      mixes:
+        one: Mix
+        other: Mixes
+      followers:
+        one: Follower
+        other: Followers
+    follow_error: Could not update follow status.
+    view_release: View release
+    create_release: Create release
+    track_actions: "Actions for %{title}"
+    edit_spotlights: Edit spotlights
+    delete_track: Delete track
+    done: Done
+    see_tracks: View all tracks
+    comment: Write a comment…
+    publish_comment: Post comment
+    sign_in_comment: Sign in to comment
+    no_comments: No comments yet.
+    repost_error: Could not update repost.
+    search_artists: Search artists or cities
+    search_hint: Tracks, artists, playlists and genres
+    clear_search: Clear search
+    clear_filters: Clear filters
+    result_type: Result type
+    featured_artists: Featured
+    labels: Labels
+    see_results: "See all results for %{type}"
+    see_all: See all
+    no_results: No results
+    try_another: Try another name, genre or tag.
+    all_results: Search all categories
+    magazine:
+      all: All articles
+      sections: Magazine sections
+      tags: Tags
+      search: Search articles
+      minutes: "%{count} min read"
+      read: Read article
+      more: Keep reading
+      preview: Preview
+      zoom: Enlarge image
+      missing_image: Image unavailable
+      upload_error: Could not upload the image. Please try again.
+      embed: Embedded media
+      unavailable: This article is unavailable.
+    events:
+      upcoming: Upcoming
+      past: Past
+      search: Search events or cities
+      hidden: Location revealed after purchase
+      live: In progress
+      status_upcoming: Upcoming event
+      status_live: In progress
+      status_past: Event ended
+      date_tickets: Date and tickets
+      view_tickets: View tickets
+      no_tickets: No tickets available right now.
+      continue: Continue
+      organizer: Hosted by
+      lineup: Lineup
+      about: About the event
+      empty: No events found.
+      no_upcoming: No upcoming events to show.
+    courses:
+      intro: Learn at your own pace with artists and producers on Rauversion.
+      search: Search courses or instructors
+      results: Results
+      completed: Completed
+      lessons:
+        one: One lesson
+        other: "%{count} lessons"
+      public: Open access
+      free: Free
+      invite: By invitation
+      about: About the course
+      loading: Loading courses…
+      empty: No courses found.
+      empty_progress: You don’t have any courses in progress yet.
+      empty_completed: You haven’t completed any courses yet.
+      empty_lessons: This course has no lessons yet.
+      empty_resources: This course has no downloadable resources yet.
+      failed: We couldn’t load the courses.
+      unavailable: This course is unavailable.
+      lesson_error: We couldn’t start the lesson. Please try again.
+      download_error: We couldn’t download the file. Please try again.
+      sign_in: Sign in
+    lesson:
+      position: "Lesson %{current} of %{total}"
+      outline: Syllabus
+      completed: Lesson completed
+      course_completed: You’ve completed the course
+      progress_error: We couldn’t save your progress. Please try again.
+      video_error: We couldn’t load the video.
+      load_error: We couldn’t load the lesson.
+      empty: This lesson has no content yet.
+    store:
+      search: Search the store
+      category: Category
+      delivery: Format
+      shipping_days:
+        one: One business day
+        other: "%{count} business days"
+      loading: Loading products…
+      failed: We couldn't load the products.
+      empty: No products found.
+      unavailable: This product is no longer available.
+      inactive: Inactive
+      zoom: Enlarge photo
+      photo: "View photo %{number}"
+      more: "More from %{seller}"
+      digital: Digital album
+      included: Included
+      price_notes: Pricing notes
+      additional: "%{price} per additional item"
+      stock:
+        one: Last one
+        other: "%{count} available"
+      notice:
+        one: One day's notice
+        other: "%{count} days’ notice"
+      home: Home
+      market: "Rauversion\nMarket"
+      intro: A meeting place for musicians, collectors and music lovers.
+      slides:
+        synths: Synths and machines
+        coaching: Music coaching
+        records: Vinyl, tapes and CDs
+        merch: Merch
+        classes: Music lessons
+        production: Music production
+      shelves:
+        services:
+          title: RAU ADVISOR
+          description: Get direct feedback and mentoring from electronic music professionals. Find lessons, coaching and personalized services.
+          action: Browse services
+        music:
+          title: CDs, tapes and vinyl
+          description: Limited editions for collectors. Discover records from the artists and labels on Rauversion.
+          action: Explore music
+        gear:
+          title: New and used instruments
+          description: Find synths, drum machines and audio gear for your band or music project.
+          action: Browse gear
+        performers:
+          title: DJs and live acts
+          description: Listen to artists and send them a booking proposal for your next show.
+          action: Find performers
+        merch:
+          title: Artist and label merch
+          description: Shirts, posters and collectibles from the bands and labels you follow.
+          action: Browse merch
+        accessories:
+          title: Studio and stage accessories
+          description: Cables, stands and cases for performing, recording and touring.
+          action: Browse accessories
+        all:
+          title: More from the community
+          description: Discover more products on the Rauversion market.
+          action: View the full catalog

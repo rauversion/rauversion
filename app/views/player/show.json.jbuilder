@@ -2,12 +2,15 @@ json.track do
   json.id @track.id
   json.slug @track.slug
   json.title @track.title
+  json.duration @track.duration
+  json.peaks @track.player_peaks
   json.preview_enabled @track.preview_enabled?
   json.preview_duration_seconds @track.preview_duration_seconds
   json.url track_path(@track)
   json.audio_url MediaStreamUrl.for(@track.playback_media) if @track.mp3_audio.attached?
   json.audio_proxy_url MediaStreamUrl.for(@track.playback_media, proxy: true) if @track.mp3_audio.attached?
   json.description @track.description
+  json.has_cover @track.cover.attached?
   json.artwork_url @track.cover_url(:small)
   json.has_video @track.video.attached?
   video_media = @track.video_playback_media

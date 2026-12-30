@@ -12,6 +12,61 @@ RSpec.describe "Course access", type: :request do
     "/courses/#{course.id}/lessons/#{lesson.id}.json"
   end
 
+  describe "lesson gallery" do
+    let(:path) { "/courses/#{course.slug}/lessons/#{lesson.id}" }
+
+    it "returns visitors to the course for enrollment and keeps lesson data private" do
+      get path
+      expect(response).to redirect_to(course_path(course))
+      get "#{path}.json", params: { catalog: true }
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).not_to include(lesson.description, lesson.youtube_url)
+    end
+
+    it "shares the ordered course outline but only sends the requested lesson's material" do
+      sign_in student
+      enrollment = course.course_enrollments.create!(user: student)
+      enrollment.finish_lesson(lesson.id)
+      first = create(:lesson, course_module: course_module, position: 1, description: "Other notes")
+      second_module = create(:course_module, course: course)
+      last = create(:lesson, course_module: second_module)
+      create(:course_document, course: course, lesson: last)
+      create(:course_document, course: course)
+
+      get "#{path}.json", params: { catalog: true }
+      expect(response).to have_http_status(:ok)
+      data = response.parsed_body
+      expect(data.dig("course", "slug")).to eq(course.slug)
+      expect(data.dig("lesson", "youtube_url")).to eq(lesson.youtube_url)
+      expect(data.fetch("modules").map { |mod| mod["lessons"].pluck("id") }).to eq([[first.id, lesson.id], [last.id]])
+      expect(data.fetch("resources").sole).to include("id" => document.id)
+      expect(data.fetch("enrollment")).to include("id" => enrollment.id, "finished_lessons" => [lesson.id])
+      expect(response.body).not_to include("Other notes")
+    end
+
+    it "renders sanitized readings without a player or enrollment on a public course" do
+      course.update!(enrollment_type: "public")
+      lesson.update!(type: "reading", youtube_url: nil, description: '<p onclick="run()">Hello <b>world</b></p>')
+      get "#{path}.json", params: { catalog: true }
+      data = response.parsed_body
+      expect(data.fetch("lesson")).to include("type" => "reading", "description" => "<p>Hello <b>world</b></p>")
+      expect(data["lesson"].keys).not_to include("youtube_url", "video_url")
+      expect(data).not_to have_key("enrollment")
+    end
+
+    it "keeps uploaded video behind the course stream, even when switching sources" do
+      sign_in owner
+      lesson.video.attach(io: StringIO.new("lesson"), filename: "class.mp4", content_type: "video/mp4", identify: false)
+      get "#{path}.json", params: { catalog: true }
+      expect(response.parsed_body.fetch("lesson")).not_to have_key("video_url")
+      lesson.update!(youtube_url: nil)
+      get "#{path}.json", params: { catalog: true }
+      expect(response.parsed_body.dig("lesson", "video_url")).to eq(
+        stream_course_course_module_lesson_path(course, course_module, lesson, format: :json)
+      )
+    end
+  end
+
   it "shows the course and syllabus without leaking restricted lesson content" do
     get "/courses/#{course.id}.json"
     expect(response).to have_http_status(:ok)

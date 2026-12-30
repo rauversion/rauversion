@@ -21,12 +21,14 @@ class Message < ApplicationRecord
   after_create_commit :schedule_notification_job
 
   def mark_as_read_by(participant)
-    message_reads.create_or_find_by(participant: participant) do |mr|
+    message_reads.find_or_create_by(participant: participant) do |mr|
       mr.read_at = Time.current
     end
   end
 
   def read_by?(participant)
+    return message_reads.any? { |read| read.participant_id == participant.id } if message_reads.loaded?
+
     message_reads.exists?(participant: participant)
   end
 

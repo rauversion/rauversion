@@ -4,5 +4,5 @@ json.collection @tracks do |track|
 end
 
 json.metadata do
-  json.partial! 'shared/pagination_metadata', collection: @collection
+  json.partial! 'shared/pagination_metadata', locals: { collection: @collection }
 end

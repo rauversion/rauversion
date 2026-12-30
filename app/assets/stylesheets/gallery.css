@@ -1,0 +1,50 @@
+/* Grooves and reflections behind the featured record sleeve. */
+.gallery-vinyl::before {
+  content: "";
+  position: absolute;
+  inset: 1.5% -31% 1.5% 34%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #141414 0 22%, transparent 23%),
+    repeating-radial-gradient(circle, #0002 0 .8px, #fff1 1px 1.5px),
+    repeating-conic-gradient(from 4deg, #090909, #525255 36deg, #141416 56deg, #070708 90deg, #38383c 151deg, #090909 180deg);
+  box-shadow: 0 1px 0 #000, 2px 7px 14px #0003, inset 0 0 0 2px #19191b;
+  transition: translate 250ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gallery-vinyl:hover::before { translate: 4% 0; }
+}
+
+.gallery-reading-progress { display: none; }
+
+@supports (animation-timeline: view()) {
+  .gallery-story { view-timeline-name: --story; }
+
+  .gallery-reading-progress {
+    display: block;
+    animation: gallery-reading linear both;
+    animation-timeline: --story;
+    animation-range: contain 0% contain 100%;
+  }
+
+  @keyframes gallery-reading {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .gallery-story .gallery-photo img {
+      animation: gallery-photo-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    @keyframes gallery-photo-zoom {
+      from { transform: scale(1.35); }
+      to { transform: scale(1); }
+    }
+  }
+}

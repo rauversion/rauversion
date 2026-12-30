@@ -1,5 +1,6 @@
 json.message do
   json.id @message.id
+  json.conversation_id @message.conversation_id
   json.body @message.body
   json.message_type @message.message_type
   json.created_at @message.created_at

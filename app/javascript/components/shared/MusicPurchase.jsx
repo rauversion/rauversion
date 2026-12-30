@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { motion } from "framer-motion"
 import { ShoppingCart } from "lucide-react"
@@ -39,6 +40,15 @@ export default function MusicPurchase({ resource, type, variant = 'default' }) {
       I18n.t('shared.music_purchase.track.button') : 
       I18n.t('shared.music_purchase.playlist.button')
     const priceDisplay = getPriceDisplay()
+
+    if (variant === "gallery") {
+      return (
+        <Button variant="outline" className="h-auto min-h-10 max-w-full flex-wrap rounded-full shadow-none" onClick={handlePurchaseClick}>
+          <ShoppingCart /> {buttonText}
+          {priceDisplay && <span className="text-muted-foreground">{priceDisplay}</span>}
+        </Button>
+      )
+    }
 
     return (
       <motion.div
@@ -90,7 +100,7 @@ export default function MusicPurchase({ resource, type, variant = 'default' }) {
   }
 
   return (
-    <div className={classes.m}>
+    <div className={variant === "gallery" ? "max-w-full empty:hidden" : classes.m}>
       {(resource?.name_your_price || (resource.price && resource.price !== "$0.00")) && (
         <div className={cn(classes.text, "space-x-2")}>
           {renderPurchaseButton()}

@@ -7,5 +7,5 @@ json.collection @collection do |playlist|
 end
 
 json.metadata do
-  json.partial! 'shared/pagination_metadata', collection: @collection
+  json.partial! 'shared/pagination_metadata', locals: { collection: @collection }
 end

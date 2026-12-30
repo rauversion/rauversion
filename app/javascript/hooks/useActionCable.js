@@ -24,7 +24,6 @@ export const useActionCable = () => {
 
   const subscribe = useCallback((channel, params = {}, callbacks = {}) => {
     
-    console.log("SUBSCRIBEEE")
     if (!cable) return
     
     const subscription = cable.subscriptions.create(
@@ -51,7 +50,6 @@ export const useActionCable = () => {
         },
 
         received(data) {
-          console.log(`Received data from ${channel}:`, data)
           callbacks.received?.(data)
         }
       }

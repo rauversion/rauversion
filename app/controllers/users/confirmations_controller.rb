@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Users::ConfirmationsController < Devise::ConfirmationsController
+  respond_to :html, :json
+
   # GET /resource/confirmation/new
   # def new
   #   super

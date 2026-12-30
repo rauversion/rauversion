@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import I18n from "@/stores/locales"
 import useAudioStore from '../stores/audioStore';
 import { get } from '@rails/request.js';
 import { cn } from "@/lib/utils"
@@ -15,6 +16,8 @@ import {
   Music2
 } from "lucide-react"
 import PlayerQueueSheet from "./player_queue_sheet"
+import GalleryPlayer from "./gallery/GalleryPlayer"
+import { Button } from "@/components/ui/button"
 import useTrackLikeAction from "@/hooks/useTrackLikeAction"
 import TrackPreviewBadge from "./tracks/TrackPreviewBadge"
 import { resumePlayerAudio } from "@/lib/player-audio"
@@ -40,15 +43,19 @@ const ProgressBar = ({ progress, duration, currentTime, onSeek, formatTime }) =>
 
 const VolumeControl = ({ volume, isMuted, onVolumeChange, onToggleMute }) => (
   <div className="flex items-center space-x-2">
-    <button
+    <Button
+      variant="ghost"
+      size="icon"
       onClick={onToggleMute}
-      className="p-2 text-foreground hover:bg-foreground/10 rounded-full transition-colors"
+      aria-label={I18n.t(isMuted ? "gallery.unmute" : "gallery.mute")}
+      className="rounded-full [&_svg]:size-5"
     >
       {!isMuted ? <Volume2 size={20} /> : <VolumeX size={20} />}
-    </button>
+    </Button>
     <div className="w-24 group relative">
       <input
         type="range"
+        aria-label={I18n.t("gallery.volume")}
         className="w-full h-1 bg-foreground/20 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:opacity-0 group-hover:[&::-webkit-slider-thumb]:opacity-100 transition-opacity"
         min="0"
         max="1"
@@ -173,7 +180,7 @@ const PlaybackControls = ({ onPrevious, onPlayPause, onNext, isPlaying }) => (
   </div>
 );
 
-export default function AudioPlayer({ id }) {
+export default function AudioPlayer({ id, gallery = false }) {
   const audioRef = useRef(null);
   const registerAudio = React.useCallback((audio) => {
     const previousAudio = audioRef.current;
@@ -231,6 +238,7 @@ export default function AudioPlayer({ id }) {
   }
 
   useEffect(() => {
+    let cancelled = false;
     const fetchAndPlayTrack = async () => {
       if (!activeTrackId) {
         setPlayerData(null);
@@ -251,18 +259,22 @@ export default function AudioPlayer({ id }) {
           responseKind: "json"
         });
 
-        if (response.ok) {
-          const data = await response.json;
-          setPlayerData(data);
-          setCurrentTrackMeta(data.track || null);
-        }
+        if (!response.ok) throw new Error("Track unavailable");
+        const data = await response.json;
+        if (cancelled) return;
+        setPlayerData(data);
+        setCurrentTrackMeta(data.track || null);
       } catch (error) {
+        if (cancelled) return;
         console.error('Error loading track:', error);
+        setPlayerData(null);
+        setCurrentTrackMeta(null);
         useAudioStore.setState({ isPlaying: false });
       }
     };
 
     fetchAndPlayTrack();
+    return () => { cancelled = true };
   }, [activeTrackId, setCurrentTrackMeta]);
 
   const handleToggleLike = async () => {
@@ -293,13 +305,14 @@ export default function AudioPlayer({ id }) {
         `${playerData.track.id}` !== `${activeTrackId}`
       ) return;
 
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         playAudio();
       }, 100);
+      return () => clearTimeout(timer);
     } else {
       audioRef.current?.pause();
     }
-  }, [activeTrackId, isPlaying, playerData?.track?.audio_url, playerData?.track?.id]);
+  }, [activeTrackId, isPlaying, playbackUrl, playerData?.track?.id]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -394,7 +407,7 @@ export default function AudioPlayer({ id }) {
   const handlePlayPause = () => {
     if (!audioRef.current || !activeTrackId) return;
 
-    if (audioRef.current.paused) {
+    if (!isPlaying) {
       useAudioStore.getState().play(activeTrackId);
     } else {
       useAudioStore.getState().pause();
@@ -422,8 +435,7 @@ export default function AudioPlayer({ id }) {
     audioRef.current.currentTime = percent * audioRef.current.duration;
   };
 
-  const updateSeek = (event) => {
-    const { position } = event.detail;
+  const seekTo = (position) => {
     if (position !== undefined && !isNaN(position) && audioRef.current) {
       audioRef.current.currentTime = position;
       setCurrentTime(position);
@@ -434,6 +446,7 @@ export default function AudioPlayer({ id }) {
   useEffect(() => {
     if (!activeTrackId) return;
 
+    const updateSeek = (event) => seekTo(event.detail.position);
     const eventName = `audio-process-mouseup-${activeTrackId}`;
     document.addEventListener(eventName, updateSeek);
 
@@ -622,82 +635,98 @@ export default function AudioPlayer({ id }) {
       initial={{ y: 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       data-flat-surface="background"
-      className={cn(
+      className={gallery ? cn(
+        "fixed inset-x-0 bottom-0 z-40 border-t bg-background text-foreground",
+        !playerData?.track && "hidden"
+      ) : cn(
         "fixed bottom-0 w-full z-50 text-foreground",
         "border-t border-border/60 bg-background/90 backdrop-blur-2xl backdrop-saturate-150",
         "shadow-[0_-8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.45)]",
       )}
     >
-      {/* Mobile View */}
-      <div className="flex sm:hidden items-center p-3 space-x-3">
-        <TrackInfo
-          playerData={playerData}
-          onToggleLike={handleToggleLike}
-          isLiking={isLiking}
-        />
-        <PlaybackControls
-          onPrevious={handlePrevSong}
-          onPlayPause={handlePlayPause}
-          onNext={handleNextSong}
-          isPlaying={isPlaying}
-        />
-      </div>
-
-      {/* Desktop View */}
-      <div className="hidden sm:block p-4">
-        <div className="max-w-7xl mx-auto space-y-3">
-          <div className="flex items-center justify-between">
+      {gallery ? playerData?.track && (
+        <GalleryPlayer track={playerData?.track} playing={isPlaying} position={currentTime}
+          duration={duration} previous={handlePrevSong} next={handleNextSong}
+          toggle={handlePlayPause} formatTime={formatTime}
+          onSeek={seekTo}>
+          <VolumeControl volume={volume} isMuted={isMuted}
+            onVolumeChange={handleVolumeChange} onToggleMute={handleToggleMute} />
+        </GalleryPlayer>
+      ) : (
+        <>
+          {/* Mobile View */}
+          <div className="flex sm:hidden items-center p-3 space-x-3">
             <TrackInfo
               playerData={playerData}
               onToggleLike={handleToggleLike}
               isLiking={isLiking}
             />
-
-            <div className="flex-1 max-w-2xl mx-8">
-              <PlaybackControls
-                onPrevious={handlePrevSong}
-                onPlayPause={handlePlayPause}
-                onNext={handleNextSong}
-                isPlaying={isPlaying}
-              />
-            </div>
-
-            <div className="flex items-center space-x-4">
-              <VolumeControl
-                volume={volume}
-                isMuted={isMuted}
-                onVolumeChange={handleVolumeChange}
-                onToggleMute={handleToggleMute}
-              />
-
-              <PlayerQueueSheet triggerClassName="p-2 text-foreground hover:bg-foreground/10 transition-colors" />
-            </div>
+            <PlaybackControls
+              onPrevious={handlePrevSong}
+              onPlayPause={handlePlayPause}
+              onNext={handleNextSong}
+              isPlaying={isPlaying}
+            />
           </div>
 
-          <ProgressBar
-            progress={progress}
-            duration={duration}
-            currentTime={currentTime}
-            onSeek={handleSeek}
-            formatTime={formatTime}
-          />
-        </div>
+          {/* Desktop View */}
+          <div className="hidden sm:block p-4">
+            <div className="max-w-7xl mx-auto space-y-3">
+              <div className="flex items-center justify-between">
+                <TrackInfo
+                  playerData={playerData}
+                  onToggleLike={handleToggleLike}
+                  isLiking={isLiking}
+                />
 
-        <audio
-          ref={registerAudio}
-          crossOrigin="anonymous"
-          src={playbackUrl}
-          onError={() => {
-            // Storage without CORS can still play and be analysed via Rails.
-            // Retry once per URL, leaving the normal CDN path as the default.
-            if (audioUrl && failedAudioUrl !== audioUrl && playerData?.track?.audio_proxy_url) {
-              setFailedAudioUrl(audioUrl);
-            }
-          }}
-          data-track-id={id}
-          id="audioElement"
-        />
-      </div>
+                <div className="flex-1 max-w-2xl mx-8">
+                  <PlaybackControls
+                    onPrevious={handlePrevSong}
+                    onPlayPause={handlePlayPause}
+                    onNext={handleNextSong}
+                    isPlaying={isPlaying}
+                  />
+                </div>
+
+                <div className="flex items-center space-x-4">
+                  <VolumeControl
+                    volume={volume}
+                    isMuted={isMuted}
+                    onVolumeChange={handleVolumeChange}
+                    onToggleMute={handleToggleMute}
+                  />
+
+                  <PlayerQueueSheet triggerClassName="p-2 text-foreground hover:bg-foreground/10 transition-colors" />
+                </div>
+              </div>
+
+              <ProgressBar
+                progress={progress}
+                duration={duration}
+                currentTime={currentTime}
+                onSeek={handleSeek}
+                formatTime={formatTime}
+              />
+            </div>
+
+          </div>
+        </>
+      )}
+      <audio
+        ref={registerAudio}
+        preload={gallery ? "none" : "auto"}
+        crossOrigin="anonymous"
+        src={playbackUrl}
+        onError={() => {
+          // Storage without CORS can still play and be analysed via Rails.
+          // Retry once per URL, leaving the normal CDN path as the default.
+          if (audioUrl && failedAudioUrl !== audioUrl && playerData?.track?.audio_proxy_url) {
+            setFailedAudioUrl(audioUrl);
+          }
+        }}
+        data-track-id={activeTrackId}
+        id="audioElement"
+      />
     </motion.div>
   );
 }

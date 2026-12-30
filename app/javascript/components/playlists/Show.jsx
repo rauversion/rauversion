@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { get, post } from "@rails/request.js";
 import useAudioStore from "../../stores/audioStore";
 import useAuthStore from "../../stores/authStore";
@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { getUserDisplayName } from "@/utils/userDisplayName";
 import PlaylistListItem from "../users/PlaylistItem";
 import PlaylistEdit from "./PlaylistEdit";
+import { PlaylistDetail } from "../gallery/RecordDetail"
+import { GalleryLoading, GalleryError, playable } from "../gallery/TrackGallery"
 import PlaylistSkeleton from "./PlaylistSkeleton";
 import { Button } from "@/components/ui/button";
 import { ShareDialog } from "@/components/ui/share-dialog";
@@ -17,53 +19,57 @@ import { Comments } from "@/components/comments/Comments";
 import MusicPurchase from "@/components/shared/MusicPurchase";
 import { ShowMoreText } from "@/components/ui/show_more";
 import { useToast } from "@/hooks/use-toast";
-export default function PlaylistShow() {
+export default function PlaylistShow({ gallery = false }) {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const [playlist, setPlaylist] = useState(null);
   const [loading, setLoading] = useState(true);
   const [editOpen, setEditOpen] = useState(false);
   const [likes, setLikes] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
   const [likingTrackIds, setLikingTrackIds] = useState([]);
-  const {
-    currentTrackId,
-    currentTrackMeta,
-    isPlaying,
-    play,
-    pause,
-    setPlaylist: setAudioPlaylist,
-  } = useAudioStore();
+  const currentTrackId = useAudioStore(state => state.currentTrackId);
+  const currentTrackMeta = useAudioStore(state => state.currentTrackMeta);
+  const isPlaying = useAudioStore(state => state.isPlaying);
+  const { play, pause, setPlaylist: setAudioPlaylist } = useAudioStore.getState();
   const { currentUser } = useAuthStore();
   const { toast } = useToast();
 
-  const fetchPlaylist = async () => {
+  const fetchPlaylist = async (signal) => {
     try {
-      const response = await get(`/playlists/${slug}.json`);
+      const response = await get(`/playlists/${slug}.json`, { signal });
       if (response.ok) {
         const data = await response.json;
+        if (signal?.aborted) return;
         setPlaylist(data.playlist);
         setLikes(data.playlist.likes_count || 0);
         setIsLiked(Boolean(data.playlist.like_id));
       }
     } catch (error) {
+      if (signal?.aborted) return;
       console.error("Error fetching playlist:", error);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchPlaylist();
-  }, [slug]);
+    const controller = new AbortController();
+    setPlaylist(null);
+    setLoading(true);
+    fetchPlaylist(controller.signal);
+    return () => controller.abort();
+  }, [slug, currentUser?.id]);
 
-  const playlistTrackIds = playlist?.tracks?.map((track) => `${track.id}`) || [];
-  const activePlaylistTrack = playlist?.tracks?.find(
+  const queue = gallery ? playlist?.tracks?.filter(playable) : playlist?.tracks;
+  const playlistTrackIds = queue?.map((track) => String(track.id)) || [];
+  const activePlaylistTrack = queue?.find(
     (track) => `${track.id}` === `${currentTrackId}`
   );
   const isPlaylistActive = Boolean(activePlaylistTrack);
 
   const handlePlay = () => {
-    if (!playlist?.tracks?.length) return;
+    if (!queue?.length) return;
 
     setAudioPlaylist(playlistTrackIds);
 
@@ -72,7 +78,7 @@ export default function PlaylistShow() {
       return;
     }
 
-    play(activePlaylistTrack ? activePlaylistTrack.id : playlist.tracks[0].id);
+    play(activePlaylistTrack ? activePlaylistTrack.id : queue[0].id);
   };
 
   const handleTrackPlay = (trackId) => {
@@ -158,6 +164,7 @@ export default function PlaylistShow() {
 
   const handleLike = async () => {
     if (!currentUser) {
+      if (gallery) return navigate("/users/sign_in");
       toast({
         title: "Authentication required",
         description: "Please sign in to like playlists",
@@ -196,8 +203,27 @@ export default function PlaylistShow() {
     }
   };
 
-  if (loading || !playlist) {
-    return <PlaylistSkeleton />;
+  if (loading) return gallery ? <GalleryLoading /> : <PlaylistSkeleton />;
+  if (!playlist) return <GalleryError retry={() => fetchPlaylist()} />;
+
+  const editor = playlist && currentUser?.id === playlist.user.id && (
+    <PlaylistEdit
+      playlist={playlist}
+      open={editOpen}
+      onOpenChange={setEditOpen}
+      onOk={() => fetchPlaylist()}
+    />
+  );
+
+  if (gallery) {
+    return (
+      <>
+        <PlaylistDetail playlist={playlist} playing={isPlaying && isPlaylistActive} onPlay={handlePlay}
+          disabled={!queue?.length} onLike={handleLike} liked={isLiked} likes={likes}
+          onEdit={currentUser?.id === playlist.user.id ? () => setEditOpen(true) : null} />
+        {editor}
+      </>
+    );
   }
 
   return (
@@ -512,14 +538,7 @@ export default function PlaylistShow() {
         </motion.div>
       </motion.div>
 
-      {playlist && currentUser?.id === playlist.user.id && (
-        <PlaylistEdit
-          playlist={playlist}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-          onOk={fetchPlaylist}
-        />
-      )}
+      {editor}
 
       {/* Bottom Padding for Mobile */}
       <div className="h-20 @md/playlist-page:h-0" />

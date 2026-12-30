@@ -74,38 +74,6 @@ es:
     go_back: Go back
   menu:
     store: Tienda
-    profile: Profile
-    my_label: Mi sello
-    home: Inicio
-    music: Música
-    events: Eventos
-    magazine: Revista
-    upload: "Subir"
-    my_products_merch: Mi tienda
-    register: "Registrar"
-    log_in: "Iniciar sesión"
-    notifications: "Notificaciones"
-    my_music: Mi música
-    my_articles: Mis artículos
-    my_events: Mis eventos
-    my_purchases: Mis compras
-    my_sales: Mis ventas
-    my_products: Mis Productos
-    my_courses: Mis cursos
-    settings: Configuraciones
-    log_out: Cerrar sesión
-    profile: Mi Página
-    acting_on_behalf: Actuando en nombre de
-    back_to_label: "volver a: %{username}"
-    language: Idioma
-    dark_mode: Modo oscuro
-    light_mode: Modo claro
-    service_bookings: "Reservas"
-    service_booking_proposals: "Propuestas de shows"
-    messages: Mensajes
-    newsletter: Newsletter
-
-
     my_label: Mi sello
     home: Inicio
     music: Música
@@ -119,24 +87,33 @@ es:
     my_music: Mi música
     my_articles: Mis artículos
     my_events: Mis eventos
-    my_sales: Mis ventas
     my_purchases: Mis compras
+    my_sales: Mis ventas
     my_products: Mis productos
-    settings: Configuraciones
-    language: idioma
+    my_courses: Mis cursos
+    settings: Configuración
     log_out: Cerrar sesión
-  
-  
+    profile: Mi página
+    acting_on_behalf: Actuando en nombre de
+    back_to_label: "volver a: %{username}"
+    language: Idioma
+    dark_mode: Modo oscuro
+    light_mode: Modo claro
+    service_bookings: "Reservas"
+    service_booking_proposals: "Propuestas de shows"
+    messages: Mensajes
+    newsletter: Newsletter
+
   menu_main:
     events:
       physical:
-        title: "Eventos Presenciales"
+        title: "Eventos presenciales"
         description: "Asiste a conciertos, festivales y encuentros presenciales."
       digital:
-        title: "Eventos Digitales"
+        title: "Eventos digitales"
         description: "Únete a transmisiones en vivo, seminarios web y experiencias musicales en línea."
       hybrid:
-        title: "Eventos Híbridos"
+        title: "Eventos híbridos"
         description: "Participa en eventos que combinan experiencias físicas y digitales."
     magazine:
       news:
@@ -150,16 +127,16 @@ es:
         description: "Reseñas críticas de nuevos lanzamientos, álbumes y presentaciones."
       releases:
         title: "Lanzamientos"
-        description: "conversamos acerca de los contenidos más recientes."
+        description: "Conversamos sobre los lanzamientos más recientes."
     music:
       all:
-        title: "Toda la Música"
-        description: "Ep, LP y Pistas disponibles."
+        title: "Toda la música"
+        description: "Explora los tracks, EPs y álbumes disponibles."
       artists:
         title: "Artistas"
         description: "Explora artistas y sellos."
       playlists:
-        title: "Listas de Reproducción"
+        title: "Listas de reproducción"
         description: "Listas seleccionadas desde la comunidad Rauversion."
       releases:
         title: "Lanzamientos"
@@ -169,7 +146,7 @@ es:
       descr: Recibe feedback o tutorías directas de expertos en música electrónica en un par de clics.
       music:
         title: "Música"
-        description: "Baja tracks, compra discos en formato fisico y lanzamientos exclusivos."
+        description: "Descarga tracks, compra discos y descubre lanzamientos exclusivos."
       services:
         title: "Advisors"
         description: "Agenda clases, asesorías y otros servicios de aprendizaje creativo."
@@ -180,7 +157,7 @@ es:
         title: "Merch"
         description: "Pilla ropa, objetos y merch edición limitada."
       gear:
-        title: "Equipos Musicales"
+        title: "Equipos musicales"
         description: "Encuentra equipos, instrumentos y usados únicos."
       accessories:
         title: "Accesorios"
@@ -1307,6 +1284,24 @@ es:
   delete:
     confirm: "¿Estás seguro que deseas eliminar esto?"
 
+  insights:
+    activity: Actividad
+    period: Período
+    30d: 30 días
+    6m: 6 meses
+    12m: 12 meses
+    plays: Reproducciones
+    listeners: Oyentes con cuenta
+    tracks: Tracks reproducidos
+    countries: Países
+    top_tracks: Tracks más escuchados
+    top_listeners: Principales oyentes
+    top_countries: Países con más escuchas
+    empty: No hay reproducciones en este período
+    empty_tracks: No hay tracks identificados.
+    empty_listeners: No hay oyentes con cuenta en este período.
+    empty_countries: No hay datos de ubicación.
+
   tracks:
     spotlight: "Destacados"
     spotlights: "Destacados %{msg}"
@@ -1545,6 +1540,12 @@ es:
         delete_success: Pista eliminada exitosamente
         delete_error: Error al eliminar la pista
     new:
+      steps:
+        label: Pasos de la publicación
+        category: Categoría
+        upload: Archivos
+        info: Detalles
+        share: Compartir
       label_artist:
         title: Artista de la publicación
         description: Elige un artista activo de tu sello para todas las pistas y la playlist de esta subida.
@@ -1577,11 +1578,12 @@ es:
         removal: Los DJ sets y mixes en Rauversion se publican sin descarga y sin monetización por defecto. La publicación no garantiza autorización sobre música de terceros. Rauversion podrá remover, bloquear o limitar cualquier contenido si recibe reclamos de titulares de derechos o detecta posibles infracciones.
         acknowledgement: Entiendo que este DJ set o mix se publicará sin monetización, sin descargas y sujeto a revisión de derechos.
       upload:
+        drop: Arrastra tus archivos aquí
         title: Arrastra y suelta tus pistas aquí
         subtitle: Proporciona FLAC, WAV, ALAC o AIFF para la mejor calidad de audio
-        button: Subir archivos de audio o video
+        button: Elegir audio o video
         or_drop: o arrastra y suelta
-        size_limit: Archivos de hasta %{size}MB
+        size_limit: Hasta %{size} MB por archivo
         change_category: Cambiar categoría
         title_by_category:
           music: Sube tus tracks
@@ -1592,21 +1594,27 @@ es:
           dj_set: Los mixes y radio shows se publicarán sin monetización y sin descarga directa.
           podcast: Sube audio o video para el episodio y luego completa título, tags y descripción.
       form:
+        heading: Detalles de la publicación
+        cover: Subir portada
+        change_cover: Cambiar portada
         title: Título
         tags: Etiquetas
         tags_placeholder: Seleccionar etiquetas
         description: Descripción
-        private_track: Pista Privada
-        save: Guardar Todas las Pistas
+        private_track: Track privado
+        save: Guardar y continuar
       share:
+        another: Subir más archivos
         upload_complete: Subida completada
         go_to_track: Ir a la pista
         go_to_playlist: Ir a la playlist
         share: Compartir
-        copy_link: Copiar Enlace
+        copy_link: Copiar enlace
         copy_playlist_link: Copiar enlace de la playlist
-        share_twitter: Compartir en Twitter
+        share_twitter: Compartir en X
       messages:
+        copy_error: No se pudo copiar el enlace.
+        file_error: No se pudo subir este archivo.
         success_title: Éxito
         error_title: Error
         invalid_files: Archivos inválidos
@@ -1625,6 +1633,8 @@ es:
         invalid_label_artist: debe ser un artista activo de tu sello en este sitio
         artist_interest_submitted: Tu interés en convertirte en artista fue enviado. Revisaremos tu solicitud pronto.
       controls:
+        remove: "Quitar %{name}"
+        retry: Reintentar
         create_playlist: Crear una lista de reproducción con estas pistas
         privacy: Privacidad
         playlist_settings: Configuración de la playlist
@@ -1640,8 +1650,8 @@ es:
         playlist_privacy: Privacidad de la playlist
         public: Público
         private: Privado
-        clear_all: Limpiar Todo
-        start_upload: Iniciar Subida
+        clear_all: Quitar todos
+        start_upload: Iniciar subida
         uploading: Subiendo...
         waiting: Esperando...
         complete: Completado
@@ -1668,22 +1678,23 @@ es:
         retry: Reintentar
       state:
         label: Inicio
-        load_error_title: No se pudo cargar tu home personalizada
-        load_error_message: No se pudo cargar tu home personalizada.
+        load_error_title: No se pudo cargar tu inicio
+        load_error_message: No se pudo cargar tu inicio personalizado.
+        empty: Todavía no hay contenido para esta selección.
       header:
         badge: Inicio personalizado
         activity_badge: Basado en tu actividad
-        description: Playlists seleccionadas por editor, tus tracks más escuchados, podcasts relacionados y listening events que vale la pena tener a mano.
+        description: Playlists, podcasts y eventos según lo que escuchas.
       quick_access:
         title: Vuelve a donde estabas
-        subtitle: Accesos rápidos a favoritos, reproducciones recientes y recomendaciones inmediatas.
+        subtitle: Tus favoritos, escuchas recientes y sugerencias a mano.
       sections:
         recently_played:
           title: Escuchado recientemente
           subtitle: Retoma tracks, playlists y podcasts que ya venías escuchando.
         magazine_articles:
           title: Desde la revista
-          subtitle: Una banda editorial rápida con lecturas recientes de Rauversion.
+          subtitle: Las últimas historias de la escena en Rauversion.
         latest_releases:
           title: Últimos lanzamientos
           subtitle: Álbumes, EPs, sencillos y compilaciones recién publicados por la comunidad.
@@ -1692,19 +1703,19 @@ es:
           subtitle: Lo más nuevo que se ha publicado en Rauversion.
         recommended_playlists:
           title: Recomendado para ti
-          subtitle: Playlists y lanzamientos sugeridos a partir de tus listening events recientes.
+          subtitle: Playlists y lanzamientos elegidos según tus últimas escuchas.
         editor_choices:
           title: Selección editorial
           subtitle: Playlists elegidas por el equipo para descubrir algo nuevo.
         most_played_tracks:
           title: Tus tracks más escuchados
-          subtitle: Una lectura directa de las canciones que más repites.
+          subtitle: Las pistas que vuelves a escuchar, ordenadas por reproducciones.
         podcasts_for_you:
           title: Podcasts para ti
           subtitle: Episodios y creadores alineados con lo que vienes escuchando.
         upcoming_events:
-          title: Listening events y próximos shows
-          subtitle: Eventos públicos cercanos a tu escucha reciente y a los artistas que sigues.
+          title: Próximos eventos
+          subtitle: Sesiones de escucha y shows de artistas que sigues y de la comunidad.
       library:
         likes:
           title: Tus me gusta
@@ -1919,7 +1930,53 @@ es:
       error: No se pudo guardar la descripción. Inténtalo de nuevo.
       not_allowed: No tienes permiso para editar esta descripción.
 
+  image_uploader:
+    title: Ajustar imagen
+    subtitle: Recorta la imagen antes de subirla.
+    max_size: "Usa una imagen de hasta %{size} MB."
+    invalid: Selecciona un archivo de imagen válido.
+    crop_error: No pudimos recortar la imagen. Intenta subirla de nuevo.
+    error: No pudimos subir la imagen.
+    success: Imagen subida
   user_settings:
+    nav:
+      title: Configuración
+      account: Cuenta
+      creator: Herramientas de creador
+      profile: Perfil
+      email: Correo electrónico
+      security: Contraseña
+      notifications: Notificaciones
+      social_links: Página de enlaces
+      podcast: Podcast
+      radio: Radio en vivo
+      integrations: Integraciones
+      stripe: Pagos con Stripe
+      transbank: Transbank
+      invitations: Invitaciones
+    save: Guardar cambios
+    saving: Guardando…
+    discard: Descartar cambios
+    loading: Cargando configuración
+    load_error: No pudimos cargar la configuración.
+    stripe:
+      title: Pagos con Stripe
+      subtitle: Conecta tu cuenta de Stripe para recibir pagos y gestionar tus transacciones.
+      connect: Conectar con Stripe
+      dashboard: Abrir Stripe
+      status: Estado de la cuenta
+      country: Selecciona un país
+      choose: Elige el país donde recibirás los pagos.
+      cancel: Cancelar
+      continue: Continuar
+      error: No pudimos conectar con Stripe. Inténtalo de nuevo.
+      charges_enabled: Cobros
+      payouts_enabled: Transferencias
+      details_submitted: Datos de la cuenta
+      enabled: Activos
+      disabled: Inactivos
+      submitted: Enviados
+      pending: Pendientes
     title_account: Cuenta
     sub_account: Información básica de la cuenta.
     title_email: Cambiar Email
@@ -1942,40 +1999,48 @@ es:
     sub_invitations: Invitar otros artistas a tu cuenta.
     podcast_info: Podcast Info
     radio:
-      title: Radio en Vivo
+      title: Radio en vivo
       card_title: Conecta tu señal de Icecast
-      subtitle: Pega la URL pública del mount live. Rauversion creará tu página de radio y actualizará automáticamente la metadata de Icecast.
+      subtitle: Conecta tu señal de Icecast para compartir una página de radio en vivo.
       form:
         stream_url:
-          label: URL live de Icecast
-          help: Usa el mount directo de audio, por ejemplo http://radio.example.com:8000/live.mp3.
+          label: URL pública de Icecast
+          help: Usa el enlace directo a la transmisión de audio.
       metadata:
-        title: Metadata now-playing automática
-        description: Rauversion deriva el endpoint de estado desde el host del stream y refresca artista, título y cantidad de oyentes.
+        title: Sonando ahora
+        description: Actualizamos el artista, el título y la cantidad de oyentes con los datos de Icecast.
       buttons:
-        save: Guardar señal live
+        save: Guardar señal
         saving: Guardando señal…
         view: Ver mi radio
       messages:
         success_title: Señal conectada
-        success: Tu página pública de radio está lista.
+        success: Configuración de radio guardada.
         error: No pudimos guardar la URL de Icecast. Usa una URL HTTP o HTTPS completa.
       disable_help: Para apagar la página de radio, borra la URL y vuelve a guardar.
     profile:
-      title: Información del Perfil
+      title: Editar perfil
+      view: Ver perfil
+      edit_header: Editar portada
+      add_header: Añadir portada
+      edit_avatar: Editar foto de perfil
+      edit_podcast: Editar portada del podcast
+      upload: Subir imagen
+      crop: Recortar imagen
+      username_required: Ingresa un nombre de usuario.
       subtitle: Actualiza tu información personal y detalles del perfil
       messages: 
         success: Perfil actualizado exitosamente
         error: No se pudo actualizar el perfil
       form:
         display_name:
-          label: Nombre para Mostrar
+          label: Nombre público
           placeholder: El nombre que se mostrará en tu perfil y en la plataforma
-          help: Este no tiene que ser tu nombre real, puede ser un nombre artístico o alias
+          help: Puedes usar tu nombre artístico o un alias.
         username:
-          label: Nombre de Usuario
+          label: Nombre de usuario
           prefix: Rauversion
-          hide: Ocultar nombre de usuario en la página de perfil
+          hide: Ocultar mi nombre de usuario en el perfil
         name:
           first: Nombre
           last: Apellido
@@ -1995,65 +2060,71 @@ es:
             label: Cabecera del Perfil
             help: "Recomendado: 1500x500px"
     email:
-      title: Configuración de Email
-      subtitle: Actualiza tu dirección de email. Necesitarás verificar cualquier nueva dirección de email.
+      title: Correo electrónico
+      subtitle: Para cambiar tu correo, ingresa tu contraseña actual y confirma la nueva dirección desde tu bandeja de entrada.
+      pending: "Falta confirmar la dirección %{email}. Tu correo actual seguirá activo hasta que la confirmes."
+      unchanged: Ingresa una dirección distinta de la actual.
       form:
         email:
           label: Dirección de Email
       buttons:
-        update: Actualizar Email
+        update: Cambiar correo
       messages: 
-        success: Email actualizado exitosamente
+        success: Revisa tu nuevo correo para confirmar el cambio.
         error: No se pudo actualizar el email
   
     security:
-      title: Configuración de Seguridad
-      subtitle: Actualiza tu contraseña para mantener tu cuenta segura.
+      title: Contraseña
+      subtitle: Ingresa tu contraseña actual y elige una nueva.
+      required: Ingresa tu contraseña actual.
       buttons:
-        update: Actualizar Contraseña
+        update: Cambiar contraseña
       form:
         password:
-          label: Contraseña Actual
+          label: Contraseña actual
         confirm_password:
           label: Confirmar Contraseña
       messages: 
         success: Contraseña actualizada exitosamente
         error: No se pudo actualizar la contraseña
     notifications:
-      title: Configuración de Notificaciones por Email y App
-      subtitle: Gestiona tus preferencias de notificaciones por email y en la aplicación
+      title: Notificaciones
+      subtitle: Elige dónde recibir cada aviso. Los cambios se guardan al instante.
       messages: 
         success:  Preferencias de notificación actualizadas exitosamente
         error:  No se pudieron actualizar las preferencias de notificación
       form:
         labels:
-          email: Notificaciones por Email
-          app: Notificaciones en la App
+          email: Correo
+          app: App
         sections:
           new_follower:
-            title: Nuevo Seguidor
+            title: Nuevos seguidores
             description: Cuando alguien te sigue
           reposts:
             title: Reposteos
             description: Cuando alguien repostea tu contenido
           new_posts:
-            title: Nuevas Publicaciones
+            title: Nuevas publicaciones
             description: Cuando alguien que sigues publica nuevo contenido
           likes_plays:
-            title: Me gusta y Reproducciones
+            title: Me gusta y reproducciones
             description: Cuando alguien da me gusta o reproduce tu contenido
           comments:
             title: Comentarios
             description: Cuando alguien comenta en tu contenido
           suggested:
-            title: Contenido Sugerido
+            title: Contenido sugerido
             description: Recomendaciones basadas en tus intereses
           messages:
             title: Mensajes
             description: Cuando recibes nuevos mensajes
     integrations:
       title: Integraciones
-      subtitle: Conecta tu cuenta con otros servicios para desbloquear funciones adicionales
+      subtitle: Gestiona los servicios conectados a tu cuenta.
+      confirm: "Se quitará la conexión de %{name} con tu cuenta. Puedes volver a conectarla más adelante."
+      removed: Conexión eliminada.
+      remove_error: No pudimos desconectar el servicio.
       providers:
         google:
           name: Google OAuth2
@@ -2078,10 +2149,13 @@ es:
         success: Conexión exitosa
         error:  No se pudo conectar
     invitations:
-      title: Enviar Invitaciones
+      title: Invitaciones
+      copy: Copiar correo
       subtitle: Invita a otros usuarios a unirse a la plataforma
       messages: 
-        success: Invitaciones enviadas exitosamente
+        success: Invitación enviada
+        copy_success: Correo copiado
+        copy_error: No pudimos copiar el correo.
         error: No se pudieron enviar las invitaciones
       form:
         email:
@@ -2091,15 +2165,18 @@ es:
           label: Mensaje
           placeholder: Añade un mensaje personal (opcional)
       buttons:
-        send: Enviar Invitación
+        send: Enviar invitación
       sent:
-        title: Invitaciones Enviadas
+        title: Invitaciones enviadas
+        empty: Todavía no has enviado invitaciones.
         subtitle: Rastrea el estado de tus invitaciones enviadas
         status:
           pending: Enviada el %{date}
           accepted: Aceptada el %{date}
           not_sent: No enviada aún
     social_links:
+      title: Página de enlaces
+      view: Ver página
       messages: 
         success: Enlaces sociales actualizados exitosamente 
         error: No se pudieron actualizar los enlaces sociales
@@ -2177,17 +2254,15 @@ es:
         verify: Verificar Credenciales
         save: Guardar Configuración
     podcast:
-      title: Configuración de Podcast
-      subtitle: Configura tu perfil y ajustes de podcast.
-      messages: 
-        success: Configuración de podcast actualizada exitosamente
-        error: No se pudo actualizar la configuración de podcast
+      title: Podcast
+      subtitle: Edita tu presentación y los enlaces para escuchar tus episodios.
+      pending: Guarda los cambios para publicar la nueva portada.
       form:
         avatar:
           label: Avatar del Podcast
           help: "Recomendado: Imagen cuadrada, mínimo 400x400px"
         active:
-          label: Perfil de Podcaster Activo
+          label: Activar perfil de podcast
         title:
           label: Título
         about:
@@ -2195,7 +2270,7 @@ es:
         description:
           label: Descripción
         distribution:
-          title: Enlaces de Distribución
+          title: Enlaces de distribución
           spotify:
             label: URL de Spotify
           apple:
@@ -2209,7 +2284,7 @@ es:
           pocket:
             label: URL de Pocket Casts
       buttons:
-        view_site: Ver Sitio
+        view_site: Ver podcast
         save: Guardar cambios
       messages:
         success: Configuración de podcast actualizada exitosamente
@@ -2419,6 +2494,48 @@ es:
     buy_digital_track: "Comprar pista digital"
 
   sessions:
+    access:
+      steps:
+        email: Correo
+        username: Usuario
+        password: Contraseña
+      back_to_login: Volver al inicio de sesión
+      email_example: nombre@ejemplo.com
+      show_password: Mostrar contraseña
+      hide_password: Ocultar contraseña
+      show_confirmation: Mostrar confirmación de contraseña
+      hide_confirmation: Ocultar confirmación de contraseña
+      show_current_password: Mostrar contraseña actual
+      hide_current_password: Ocultar contraseña actual
+      username_hint: Usa al menos 3 caracteres. Puedes incluir letras, números, guiones y guiones bajos.
+      minimum: "Mínimo %{length} caracteres"
+      form_error: No pudimos cargar el formulario.
+      retry: Volver a intentar
+      check_email: Revisa tu correo
+      link_sent: Enviamos un enlace a
+      reset_next: Ábrelo para elegir una nueva contraseña.
+      confirm_next: Ábrelo para activar tu cuenta.
+      open_mail: Abrir Gmail
+      not_received: "¿No te llegó el correo?"
+      resend: Reenviar enlace
+      resend_title: Confirma tu cuenta
+      resend_hint: Ingresa el correo que usaste al registrarte para recibir otro enlace de activación.
+      invalid_confirmation: Este enlace de activación ya no es válido. Ingresa tu correo para pedir otro.
+      forgot_title: Recupera tu contraseña
+      forgot_hint: Ingresa el correo de tu cuenta y te enviaremos un enlace para cambiar la contraseña.
+      send: Enviar enlace
+      sending: Enviando…
+      send_error: No pudimos enviar el enlace. Revisa el correo que ingresaste y vuelve a intentarlo.
+      invalid_title: Enlace no válido
+      invalid_hint: Este enlace ya se usó o caducó. Pide otro para cambiar tu contraseña.
+      new_link: Pedir otro enlace
+      new_password: Nueva contraseña
+      new_password_hint: Elige una nueva contraseña y escríbela dos veces para confirmarla.
+      update: Guardar contraseña
+      updating: Guardando…
+      updated: Contraseña actualizada
+      updated_hint: Ya puedes iniciar sesión con tu nueva contraseña.
+      update_error: No pudimos actualizar tu contraseña. Vuelve a intentarlo.
     forgot_pass: "¿Olvidaste tu contraseña?"
     sign_in: Iniciar sesión
     title: "¡Bienvenido de nuevo!"
@@ -2440,13 +2557,13 @@ es:
           label: "Crea una contraseña"
           required: "La contraseña es requerida"
           min_length: "La contraseña debe tener al menos 6 caracteres"
-          confirm_label: "Confirmar Contraseña"
+          confirm_label: "Confirmar contraseña"
           confirm_required: "Por favor confirma tu contraseña"
           mismatch: "Las contraseñas no coinciden"
       navigation:
         back: "Atrás"
         next: "Siguiente"
-        complete: "Completar Registro"
+        complete: "Crear cuenta"
       progress:
         creating: "Creando cuenta..."
       social:
@@ -2457,8 +2574,8 @@ es:
       login_link: "Iniciar sesión"
       toast:
         success:
-          title: "¡Bienvenido a bordo! 🎉"
-          message: "Tu cuenta ha sido creada exitosamente"
+          title: "Cuenta creada"
+          message: "Ya puedes usar tu cuenta."
         error:
           title: "Error"
           generic: "Algo salió mal"
@@ -2477,8 +2594,8 @@ es:
     register_link: "Regístrate"
     toast:
       success:
-        title: "¡Bienvenido de nuevo! 👋"
-        message: "Has iniciado sesión exitosamente"
+        title: "Bienvenido de nuevo"
+        message: "Iniciaste sesión."
       error:
         title: "Error"
         invalid_credentials: "Correo electrónico o contraseña inválidos"
@@ -3466,40 +3583,75 @@ es:
 
   messages:
     title: Mensajes
-    loading: Cargando mensajes...
-    status:
-      archived: Archivado
-      active: Activo
-    search: Buscar Mensajes
-    new_message: Nuevo Mensaje
-    no_messages: No hay mensajes
-    no_conversations: No hay conversaciones
-    no_conversations_desc: Empieza una conversación con otros
-    no_messages_desc: Envía un mensaje a otros usuarios
-    new_conversation: Nueva Conversación
-
-    new_message: Nuevo Mensaje
-    start_conversation: Nuevo Mensaje
-    placeholders: Nuevo Mensaje
-    placeholders: Nuevo Mensaje
-    placeholders: Nuevo Mensaje
-    cancel: Nuevo Mensaje
-    create_conversation: Nuevo Mensaje
-    no_participants_found: No hay participantes
-    reply: Nuevo Mensaje
+    loading: Cargando mensajes…
+    error: Error en los mensajes
+    load_error: No pudimos cargar los datos.
+    retry: Reintentar
+    back: Volver a mensajes
+    today: Hoy
+    yesterday: Ayer
+    you: Tú
+    choose: Elige una conversación
+    new_message: Nuevo mensaje
+    no_conversations: Aún no hay conversaciones
+    no_messages: Envía el primer mensaje
+    unavailable: Conversación no disponible
+    search: Buscar conversaciones
+    clear: Borrar búsqueda
+    filter: Filtrar conversaciones
+    filter_all: Todas
+    filter_unread: Sin leer
+    filter_archived: Archivadas
+    filter_closed: Cerradas
+    no_results: No hay conversaciones que coincidan.
+    clear_filters: Limpiar filtros
+    unread_count:
+      one: Un mensaje sin leer
+      other: "%{count} mensajes sin leer"
+    older: Ver mensajes anteriores
+    latest: Ir al último mensaje
+    reply: Escribe una respuesta…
     send: Enviar
-    cancel: Cancelar
+    send_error: No pudimos enviar tu mensaje. Vuelve a intentarlo.
+    details: Detalles de la conversación
+    participants: Participantes
+    role:
+      owner: Administrador
+      member: Participante
+    links: Enlaces compartidos
+    no_links: No hay enlaces en los mensajes cargados.
+    proposal: Ver propuesta
+    booking: Ver reserva
+    manage: Administrar conversación
+    manage_help: Al archivar o cerrar la conversación, todos podrán leerla y las respuestas quedarán pausadas hasta que la reabras.
+    status:
+      active: Activa
+      archived: Archivada
+      closed: Cerrada
+    action:
+      active: Reabrir
+      archived: Archivar conversación
+      closed: Cerrar conversación
+    readonly:
+      archived: Conversación archivada. Solo lectura.
+      closed: Conversación cerrada. Solo lectura.
+    status_error: No pudimos cambiar el estado.
+    to: Para
+    subject: Asunto
+    message: Mensaje
+    searching: Buscando…
+    search_hint: Escribe al menos dos caracteres.
+    no_participants_found: No encontramos a nadie con ese nombre.
     placeholders:
-      search: Buscar
-      subject: Asunto
-      participants: Participantes
-      message: Mensajes
+      participants: Buscar por nombre o usuario
+      subject: ¿De qué quieres hablar?
+      message: Escribe tu mensaje…
+    required_recipients: Elige al menos una persona.
+    required_subject: Agrega un asunto.
+    required_message: Escribe un mensaje.
     notifications:
-      message_sent: Mensaje enviado
-      message_error: Error al enviar mensaje
-      status_updated: Estado actualizado
-      created: Creado
-
+      error:
+        create: No pudimos iniciar la conversación. Vuelve a intentarlo.
 
   interest_alert:
     roles:

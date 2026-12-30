@@ -49,6 +49,7 @@ json.name_your_price track.name_your_price
 
 
 
+json.has_cover track.cover.attached?
 json.cover_url do
   if track.cover.attached?
     json.medium track.cover_url(:medium)

@@ -97,9 +97,21 @@ class CourseEnrollment < ApplicationRecord
     Lesson.where(id: all_lesson_ids - finished_ids)
   end
 
+  def self.progress_by_course(viewer, courses)
+    return {} unless viewer
+
+    enrollments = where(user: viewer, course_id: courses).select(:course_id, :progress).index_by(&:course_id)
+    ids = Hash.new { |hash, key| hash[key] = [] }
+    Lesson.joins(:course_module).where(course_modules: { course_id: enrollments.keys })
+      .pluck("course_modules.course_id", "lessons.id").each { |course_id, id| ids[course_id] << id }
+
+    enrollments.transform_values do |enrollment|
+      (100 * enrollment.overall_progress(ids[enrollment.course_id])).floor
+    end
+  end
+
   # Returns overall progress as a float (0.0 - 1.0)
-  def overall_progress
-    all_lesson_ids = course.course_modules.includes(:lessons).flat_map { |m| m.lessons.pluck(:id) }
+  def overall_progress(all_lesson_ids = course.lessons.ids)
     return 0.0 if all_lesson_ids.empty?
     finished_ids = (self.progress && self.progress["finished_lessons"]) || []
     (finished_ids & all_lesson_ids).size.to_f / all_lesson_ids.size

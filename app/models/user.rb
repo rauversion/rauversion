@@ -487,6 +487,10 @@ class User < ApplicationRecord
   end
 
   def unread_messages_count
+    unread_messages.count
+  end
+
+  def unread_messages
     # Get all unread messages from conversations this user is part of
     # Excludes messages sent by this user and messages already marked as read
     Message
@@ -501,7 +505,6 @@ class User < ApplicationRecord
           .select(:message_id)
       )
       .distinct
-      .count
   end
 
   private

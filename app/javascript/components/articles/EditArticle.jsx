@@ -279,14 +279,14 @@ export const EditorComponent = React.memo(function EditorComponent({ value, onCh
     };
   }
 
-  const uploadFile = (file, cb) => {
+  const uploadFile = (file, cb, onError) => {
     if (!file) return
     const url = '/api/v1/direct_uploads'
     const upload = new DirectUpload(file, url)
 
     upload.create((error, blob) => {
       if (error) {
-        // Handle the error
+        onError?.(error)
       } else {
         cb(blob)
       }
@@ -337,12 +337,8 @@ export const EditorComponent = React.memo(function EditorComponent({ value, onCh
     PlaylistBlockConfig(),
     ScrollGalleryBlockConfig({
       options: {
-        upload_handler: (file, ctx) => {
-          uploadFile(file, (blob) => {
-            ctx.updateAttributes({
-              url: blob.service_url
-            })
-          })
+        upload_handler: (file, { onComplete, onError }) => {
+          uploadFile(file, blob => onComplete(blob.service_url), onError)
         }
       }
     }),

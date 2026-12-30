@@ -7,7 +7,22 @@ class EventsController < ApplicationController
   before_action :disable_footer, only: [:editor, :preview]
 
   def index
-    @q = Event.for_tenant.ransack(params[:q])
+    set_page_metadata(
+      title: I18n.t("menu.events"),
+      description: I18n.t("events.upcoming_sub"),
+      image: "#{request.base_url}#{AlbumsHelper.default_image_sqr}",
+      url: events_url(format: nil),
+      type: "website"
+    )
+    return render_blank if request.format.html? && layout_by_resource == "react"
+
+    if request.format.json? && params[:catalog] == "true"
+      @events = catalog_events.page(params[:page]).per(12)
+      return render "events/event_collection"
+    end
+
+    filters = params[:q] if params[:q].is_a?(ActionController::Parameters)
+    @q = Event.for_tenant.ransack(filters)
     @q.sorts = 'starts_at asc' if @q.sorts.empty?
     
     # Only show public and published events in index
@@ -80,6 +95,7 @@ class EventsController < ApplicationController
     end
 
     set_event_page_metadata
+    return render_blank if request.format.html? && layout_by_resource == "react"
     
     respond_to do |format|
       format.html
@@ -186,6 +202,44 @@ class EventsController < ApplicationController
   end
 
   private
+
+  def catalog_events
+    events = Event.public_events.where.not(event_start: nil)
+      .with_attached_cover.includes(user: { avatar_attachment: :blob })
+    # A venue event with a configured broadcast is also accessible online.
+    case params[:mode]
+    when "physical"
+      events = events.where(online: [false, nil]).where("COALESCE(streaming_service ->> 'name', '') = ''")
+    when "hybrid"
+      events = events.where(online: [false, nil]).where("streaming_service ->> 'name' <> ''")
+    when "digital"
+      events = events.where(online: true)
+    end
+
+    if params[:term].present?
+      term = "%#{Event.sanitize_sql_like(params[:term].to_s.strip)}%"
+      # Search only locations that are visible before a purchase.
+      events = events.where(<<~SQL.squish, term: term)
+        title ILIKE :term OR (
+          COALESCE(event_settings ->> 'hide_location_until_purchase', 'false') IN ('false', '0', '')
+          AND (venue ILIKE :term OR city ILIKE :term)
+        )
+      SQL
+    end
+
+    # Keep multi-day events on the agenda until their final session ends.
+    now = Time.current
+    finish = "GREATEST(event_start, event_ends)"
+    case params[:period]
+    when "upcoming"
+      events.where("#{finish} >= ?", now).order(event_start: :asc, id: :asc)
+    when "past"
+      events.where("#{finish} < ?", now).order(event_start: :desc, id: :desc)
+    else
+      events.order(Arel.sql("CASE WHEN #{finish} >= ? THEN event_start END ASC NULLS LAST", now))
+        .order(event_start: :desc, id: :desc)
+    end
+  end
 
   def set_event_page_metadata
     description = CGI.unescapeHTML(helpers.strip_tags(@event.description_text)).squish.presence || @event.title

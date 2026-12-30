@@ -1,311 +1,65 @@
-import React from "react";
-import { Link, useParams } from "react-router-dom";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
-import { useForm, Controller } from "react-hook-form";
-import { get, patch } from "@rails/request.js";
-import { useToast } from "@/hooks/use-toast";
-import { ImageUploader } from "@/components/ui/image-uploader";
-import I18n from "stores/locales";
-import { ExternalLink } from "lucide-react";
+import React, { useState } from "react"
+import { useOutletContext } from "react-router-dom"
+import { FormProvider, useForm } from "react-hook-form"
+import { Field, fieldGrid, heading, hint, PublicLink, SaveButton, SettingsHeader, t, Toggle, useSaveSettings } from "./SettingsUI"
+import ProfileImage from "./ProfileImage"
+
+const distribution = {
+  spotify_url: "Spotify", apple_podcasts_url: "Apple Podcasts", google_podcasts_url: "Google Podcasts",
+  stitcher_url: "Stitcher", overcast_url: "Overcast", pocket_casts_url: "Pocket Casts",
+}
 
 export default function PodcastSettings() {
-  const { username } = useParams();
-  const { toast } = useToast();
-  const [user, setUser] = React.useState(null);
-  const [avatarBlobId, setAvatarBlobId] = React.useState(null);
-
-  const defaultValues = {
-    podcaster_info_attributes: {
-      id: null,
-      title: "",
-      about: "",
-      description: "",
-      active: false,
-      spotify_url: "",
-      apple_podcasts_url: "",
-      google_podcasts_url: "",
-      stitcher_url: "",
-      overcast_url: "",
-      pocket_casts_url: "",
+  const { user, refetch } = useOutletContext()
+  const info = user.podcaster_info || {}
+  const [image, setImage] = useState(null)
+  const [uploading, setUploading] = useState(false)
+  const save = useSaveSettings("podcast")
+  const form = useForm({
+    defaultValues: {
+      title: info.title || "",
+      about: info.about || "",
+      description: info.description || "",
+      active: !!info.active,
+      ...Object.fromEntries(Object.keys(distribution).map(key => [key, info.podcast_links?.[key] || ""])),
     },
-  };
+  })
 
-  const { register, control, handleSubmit, reset, getValues } = useForm({
-    defaultValues,
-  });
-
-  const fetchUser = async () => {
-    try {
-      const response = await get(`/${username}/settings.json`);
-      if (response.ok) {
-        const data = await response.json;
-        setUser(data.user);
-
-        const podcasterInfo = data.user.podcaster_info || {};
-        const podcastLinks = podcasterInfo.podcast_links || {};
-
-        console.log("Fetched podcaster info:", {
-          podcasterInfo,
-          avatarUrl: podcasterInfo.avatar_url,
-        });
-
-        reset({
-          podcaster_info_attributes: {
-            id: podcasterInfo.id || "",
-            title: podcasterInfo.title || "",
-            about: podcasterInfo.about || "",
-            description: podcasterInfo.description || "",
-            active: Boolean(podcasterInfo.active),
-            spotify_url: podcastLinks.spotify_url || "",
-            apple_podcasts_url: podcastLinks.apple_podcasts_url || "",
-            google_podcasts_url: podcastLinks.google_podcasts_url || "",
-            stitcher_url: podcastLinks.stitcher_url || "",
-            overcast_url: podcastLinks.overcast_url || "",
-            pocket_casts_url: podcastLinks.pocket_casts_url || "",
-          },
-        });
-      }
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      toast({
-        title: "Error",
-        description: I18n.t("user_settings.podcast.messages.load_error"),
-        variant: "destructive",
-      });
+  async function submit(fields) {
+    const attributes = { ...fields, id: info.id }
+    if (image) attributes.avatar = image.id
+    const saved = await save({ podcaster_info_attributes: attributes }, { form })
+    if (saved) {
+      await refetch()
+      setImage(null)
     }
-  };
-
-  React.useEffect(() => {
-    fetchUser();
-  }, [username]);
-
-  const onSubmit = async (data) => {
-    try {
-      const formData = {
-        user: {
-          podcaster_info_attributes: {
-            ...data.podcaster_info_attributes,
-          },
-        },
-      };
-
-      const response = await patch(`/${username}/settings/podcast`, {
-        body: JSON.stringify(formData),
-        responseKind: "json",
-      });
-
-      if (response.ok) {
-        toast({
-          title: "Success",
-          description: I18n.t("user_settings.podcast.messages.success"),
-        });
-        setAvatarBlobId(null);
-        fetchUser();
-      } else {
-        const error = await response.json;
-        toast({
-          title: "Error",
-          description:
-            error.message || I18n.t("user_settings.podcast.messages.error"),
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: I18n.t("user_settings.podcast.messages.general_error"),
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleAvatarUpload = async (signedBlobId) => {
-    setAvatarBlobId(signedBlobId);
-    const currentValues = getValues();
-
-    await onSubmit({
-      podcaster_info_attributes: {
-        ...currentValues.podcaster_info_attributes,
-        avatar: signedBlobId,
-      },
-    });
-  };
-
-  if (!user) return null;
-
-  const podcasterInfo = user.podcaster_info || {};
+  }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-      <Card>
-        <CardHeader className="flex sm:flex-row flex-col justify-between items-center space-x-4">
-          <div>
-            <CardTitle>{I18n.t("user_settings.podcast.title")}</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              {I18n.t("user_settings.podcast.subtitle")}
-            </p>
+    <FormProvider {...form}>
+      <SettingsHeader section="podcast" action={<PublicLink to={"/" + user.username + "/podcasts"}>{t("podcast.buttons.view_site")}</PublicLink>} />
+      <form onSubmit={form.handleSubmit(submit)} className="space-y-8">
+        <div className="flex items-center gap-5 @lg:gap-8">
+          <ProfileImage id={6} kind="podcast" disabled={form.formState.isSubmitting} onUploadingChange={setUploading} urls={image ? { large: image.url } : info.avatar_url}
+            onSave={(id, _, url) => setImage({ id, url })} />
+          <div className="min-w-0 flex-1">
+            <Toggle name="active" label={t("podcast.form.active.label")} />
+            {image && <p className={hint} role="status">{t("podcast.pending")}</p>}
           </div>
-          <Link
-            className="flex items-center space-x-2 p-4 border-sm rounded-sm bg-muted hover:bg-subtle"
-            to={`/${username}/podcasts`}
-          >
-            {I18n.t("user_settings.podcast.buttons.view_site")}
-            <ExternalLink className="w-4 h-4 ml-1" />
-          </Link>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label>{I18n.t("user_settings.podcast.form.avatar.label")}</Label>
-            <ImageUploader
-              variant="avatar"
-              aspectRatio={1}
-              maxSize={10}
-              preview={true}
-              imageUrl={podcasterInfo?.avatar_url?.medium}
-              onUploadComplete={handleAvatarUpload}
-              className="w-1/4 mx-auto"
-            />
-            <p className="text-xs text-muted-foreground text-center">
-              {I18n.t("user_settings.podcast.form.avatar.help")}
-            </p>
+        </div>
+        {["title", "about", "description"].map(name => (
+          <Field key={name} name={name} label={t("podcast.form." + name + ".label")} multiline={name !== "title"} required />
+        ))}
+        <div className="space-y-6">
+          <h2 className={heading}>{t("podcast.form.distribution.title")}</h2>
+          <div className={fieldGrid}>
+            {Object.entries(distribution).map(([name, label]) => (
+              <Field key={name} name={name} type="url" label={label} placeholder="https://" />
+            ))}
           </div>
-
-          <div className="flex items-center space-x-2">
-            <Controller
-              name="podcaster_info_attributes.active"
-              control={control}
-              render={({ field }) => (
-                <Switch
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              )}
-            />
-            <Label>{I18n.t("user_settings.podcast.form.active.label")}</Label>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="title">
-              {I18n.t("user_settings.podcast.form.title.label")}
-            </Label>
-            <Input
-              id="title"
-              {...register("podcaster_info_attributes.title")}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="about">
-              {I18n.t("user_settings.podcast.form.about.label")}
-            </Label>
-            <Textarea
-              id="about"
-              {...register("podcaster_info_attributes.about")}
-              className="min-h-[100px]"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="description">
-              {I18n.t("user_settings.podcast.form.description.label")}
-            </Label>
-            <Textarea
-              id="description"
-              {...register("podcaster_info_attributes.description")}
-              className="min-h-[100px]"
-            />
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="text-lg font-medium">
-              {I18n.t("user_settings.podcast.form.distribution.title")}
-            </h3>
-
-            <div className="space-y-2">
-              <Label htmlFor="spotify_url">
-                {I18n.t(
-                  "user_settings.podcast.form.distribution.spotify.label"
-                )}
-              </Label>
-              <Input
-                id="spotify_url"
-                type="url"
-                {...register("podcaster_info_attributes.spotify_url")}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="apple_podcasts_url">
-                {I18n.t("user_settings.podcast.form.distribution.apple.label")}
-              </Label>
-              <Input
-                id="apple_podcasts_url"
-                type="url"
-                {...register("podcaster_info_attributes.apple_podcasts_url")}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="google_podcasts_url">
-                {I18n.t("user_settings.podcast.form.distribution.google.label")}
-              </Label>
-              <Input
-                id="google_podcasts_url"
-                type="url"
-                {...register("podcaster_info_attributes.google_podcasts_url")}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="stitcher_url">
-                {I18n.t(
-                  "user_settings.podcast.form.distribution.stitcher.label"
-                )}
-              </Label>
-              <Input
-                id="stitcher_url"
-                type="url"
-                {...register("podcaster_info_attributes.stitcher_url")}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="overcast_url">
-                {I18n.t(
-                  "user_settings.podcast.form.distribution.overcast.label"
-                )}
-              </Label>
-              <Input
-                id="overcast_url"
-                type="url"
-                {...register("podcaster_info_attributes.overcast_url")}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="pocket_casts_url">
-                {I18n.t("user_settings.podcast.form.distribution.pocket.label")}
-              </Label>
-              <Input
-                id="pocket_casts_url"
-                type="url"
-                {...register("podcaster_info_attributes.pocket_casts_url")}
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <Button type="submit">
-              {I18n.t("user_settings.podcast.buttons.save")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </form>
-  );
+        </div>
+        <SaveButton busy={uploading || form.formState.isSubmitting} />
+      </form>
+    </FormProvider>
+  )
 }

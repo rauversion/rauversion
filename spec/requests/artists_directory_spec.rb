@@ -63,6 +63,30 @@ RSpec.describe "Artists directory", type: :request do
       expect(artist_payload.dig("avatar_url", "medium")).to be_present
     end
 
+    it "combines directory filters with public profile search, including empty pages" do
+      other_artist.update!(label: true)
+      get "/artists.json", params: { category: "featured", term: "santiago" }
+      expect(response.parsed_body.fetch("collection").pluck("id")).to eq([artist.id])
+
+      get "/artists.json", params: { category: "labels" }
+      expect(response.parsed_body.fetch("collection").pluck("id")).to eq([other_artist.id])
+
+      get "/artists.json", params: { term: artist.email }
+      expect(response.parsed_body.fetch("collection")).to be_empty
+      expect(response.parsed_body.fetch("metadata")).to include("total_count" => 0, "next_page" => nil)
+    end
+
+    it "includes publishing labels in the catalog without adding nonpublishing administrators" do
+      label = create(:user, role: :admin, label: true)
+      unpublished = create(:user, role: :admin, label: true)
+      create_list(:track, 2, user: label)
+      create(:track, user: unpublished, private: true)
+      get "/artists.json", params: { catalog: true }
+      expect(response.parsed_body.fetch("collection").pluck("id")).to eq([label.id, artist.id, other_artist.id])
+      get "/artists.json", params: { catalog: true, category: "labels" }
+      expect(response.parsed_body.fetch("collection").pluck("id")).to eq([label.id])
+    end
+
     def attach_image(record, attachment_name)
       record.public_send(attachment_name).attach(
         io: File.open(Rails.root.join("spec/fixtures/files/sample.jpg")),

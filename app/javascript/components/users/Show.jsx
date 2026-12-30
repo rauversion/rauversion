@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link, Outlet, useLocation } from "react-router-dom";
 import { get, post } from "@rails/request.js";
+import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Play, Pause, Share2, ThumbsUp, Menu, UserX2 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import ArtistProfile from "../gallery/ArtistProfile"
+import { GalleryLoading } from "../gallery/TrackGallery"
+import { useToast } from "@/hooks/use-toast"
 import ProfileSkeleton from "./ProfileSkeleton";
 import { motion } from "framer-motion";
 
@@ -20,14 +24,18 @@ import { InterestAlert } from "../shared/alerts";
 import { getUserDisplayName } from "@/utils/userDisplayName";
 import DescriptionEditor from "./DescriptionEditor";
 
-export default function UserShow() {
+export default function UserShow({ gallery = false }) {
+  const { toast } = useToast();
+  const client = useQueryClient();
   const { username } = useParams();
   const location = useLocation();
   // const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true);
   const [menuItems, setMenuItems] = useState([]);
   const [userErrorMessage, setUserErrorMessage] = useState(null);
-  const { currentTrackId, isPlaying, play, pause } = useAudioStore();
+  const currentTrackId = useAudioStore(state => state.currentTrackId);
+  const isPlaying = useAudioStore(state => state.isPlaying);
+  const { play, pause } = useAudioStore.getState();
   const { currentUser } = useAuthStore();
   const {
     reset: resetArtists,
@@ -38,6 +46,7 @@ export default function UserShow() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setUserErrorMessage(null);
     const fetchUser = async () => {
       try {
         const response = await get(`/${username}.json`);
@@ -55,6 +64,7 @@ export default function UserShow() {
           }
         }
       } catch (error) {
+        if (!cancelled) setUserErrorMessage(I18n.t("users.show.error_fetching"));
         console.error(I18n.t("users.show.error_fetching"), error);
       } finally {
         if (!cancelled) setLoading(false);
@@ -77,7 +87,7 @@ export default function UserShow() {
   };
 
   if (loading) {
-    return <ProfileSkeleton />;
+    return gallery ? <GalleryLoading /> : <ProfileSkeleton />;
   }
 
   if (
@@ -129,7 +139,7 @@ export default function UserShow() {
     currentUser.username == username
   ) {
     return (
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         <InterestAlert type="artist" onSubmit={() => { }} />
       </div>
     );
@@ -141,6 +151,36 @@ export default function UserShow() {
 
   const displayName = getUserDisplayName(user);
   const isProductsIndex = location.pathname === `/${username}/products`;
+
+  function patchArtist(patch) {
+    const current = useArtistStore.getState().artist;
+    if (current?.id === user.id) setUser({ ...current, ...patch });
+  }
+
+  async function follow() {
+    try {
+      const response = await post(`/${username}/follows.json`, { responseKind: "json" });
+      if (!response.ok) throw new Error();
+      const { is_following, following_count } = await response.json;
+      patchArtist({ is_following, stats: { ...user.stats, following_count } });
+      client.invalidateQueries({ queryKey: ["music-library", currentUser.id] });
+      client.invalidateQueries({ queryKey: ["panel-artist", window.ENV.TENANT_ID, username, currentUser.id] });
+    } catch {
+      toast({ description: I18n.t("gallery.follow_error"), variant: "destructive" });
+    }
+  }
+
+  const editor = currentUser && user.can_edit_description && (
+    <DescriptionEditor key={user.id} user={user} gallery={gallery} onSaved={bio => patchArtist({ bio })} />
+  );
+
+  if (gallery) {
+    return (
+      <ArtistProfile key={user.id} user={user} menuItems={menuItems} editor={editor} onFollow={follow}
+        owner={currentUser?.id === user.id} signedIn={!!currentUser}
+        context={{ user, handlePlay, currentTrackId, isPlaying, gallery }} />
+    );
+  }
 
   return (
     <div className="bg-default text-default min-h-screen">
@@ -166,16 +206,7 @@ export default function UserShow() {
                 <h1 className="sm:text-4xl text-2xl font-bold text-white">
                   {displayName}
                 </h1>
-                {currentUser && user.can_edit_description && (
-                  <DescriptionEditor
-                    key={user.id}
-                    user={user}
-                    onSaved={(bio) => {
-                      const currentArtist = useArtistStore.getState().artist;
-                      if (currentArtist?.id === user.id) setUser({ ...currentArtist, bio });
-                    }}
-                  />
-                )}
+                {editor}
               </div>
 
               {!user.hide_username_from_profile && (
@@ -231,25 +262,7 @@ export default function UserShow() {
                 {currentUser && currentUser.id !== user.id && (
                   <Button
                     variant={user.is_following ? "outline" : "secondary"}
-                    onClick={async () => {
-                      try {
-                        const response = await post(
-                          `/${username}/follows.json`
-                        );
-                        if (response.ok) {
-                          const data = await response.json;
-                          console.log(user);
-                          const newUser = {
-                            ...user,
-                            stats: { ...user.stats, ...data },
-                            is_following: data.is_following,
-                          };
-                          setUser(newUser);
-                        }
-                      } catch (error) {
-                        console.error("Error following user:", error);
-                      }
-                    }}
+                    onClick={follow}
                   >
                     {user.is_following
                       ? I18n.t("profile.following")

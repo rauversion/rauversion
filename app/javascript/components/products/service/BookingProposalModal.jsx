@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/hooks/use-toast"
 import useAuthStore from "@/stores/authStore"
 import I18n from "@/stores/locales"
+import { cn } from "@/lib/utils"
 
 const feeTypes = [
   {
@@ -142,7 +143,7 @@ const requiresPerformanceSchedule = (product) => {
   return product.service_kind === "performance" || performanceCategories.includes(product.category)
 }
 
-export default function BookingProposalModal({ product }) {
+export default function BookingProposalModal({ product, triggerClassName }) {
   const navigate = useNavigate()
   const { toast } = useToast()
   const { currentUser } = useAuthStore()
@@ -220,7 +221,7 @@ export default function BookingProposalModal({ product }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full" size="lg">
+        <Button className={cn("w-full", triggerClassName)} size="lg">
           <Send className="mr-2 h-4 w-4" />
           {I18n.t("service_booking_proposals.form.trigger")}
         </Button>

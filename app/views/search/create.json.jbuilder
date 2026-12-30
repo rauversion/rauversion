@@ -1,11 +1,26 @@
-json.users users do |user|
-  json.partial! 'users/user', user: user, show_full_name: true
+if @results[:users]
+  json.users do
+    json.partial! "users/directory", artists: @results[:users]
+  end
 end
 
-json.playlists playlists do |playlist|
-  json.partial! 'playlists/playlist', playlist: playlist, show_cover: true
+if @results[:playlists]
+  json.playlists @results[:playlists] do |playlist|
+    json.partial! "playlists/playlist", playlist: playlist, show_details: true,
+      show_large: true, show_tracks_count: true, show_queue: true
+  end
 end
 
-json.tracks tracks do |track|
-  json.partial! 'tracks/track', track: track
+if @results[:tracks]
+  json.tracks @results[:tracks] do |track|
+    json.partial! "tracks/track", track: track
+  end
+end
+
+json.metadata do
+  @results.each do |type, collection|
+    json.set! type do
+      json.partial! "shared/pagination_metadata", locals: { collection: collection }
+    end
+  end
 end

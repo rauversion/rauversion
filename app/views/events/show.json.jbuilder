@@ -1,41 +1,9 @@
 json.seo @seo_metadata
-json.id @event.id
-json.slug @event.slug
-json.title @event.title
+json.partial! "events/public_fields", event: @event
 json.description @event.description
 json.description_html @event.description_html
-json.state @event.state
-json.timezone @event.timezone
-json.event_start @event.event_start
-json.event_ends @event.event_ends
 json.event_dates_formatted event_dates_formatted(@event.event_start, @event.event_ends, @event.timezone)
-json.private @event.private
-json.online @event.online
-
-# Only show location details if hide_location_until_purchase is not enabled
-unless @event.hide_location_until_purchase
-  json.location @event.location
-  json.street @event.street
-  json.street_number @event.street_number
-  json.lat @event.lat
-  json.lng @event.lng
-  json.country @event.country
-  json.city @event.city
-  json.province @event.province
-  json.postal @event.postal
-end
-
-json.venue @event.venue
-json.age_requirement @event.age_requirement
-json.event_capacity @event.event_capacity
-json.event_capacity_limit @event.event_capacity_limit
-json.eticket @event.eticket
-json.will_call @event.will_call
-json.cover_url do
-  json.medium @event.cover_url(:medium)
-  json.small @event.cover_url(:small)
-  json.large @event.cover_url(:large)
-end
+json.shareable @event.public?
 
 # Event specific labels
 json.participant_label @event.participant_label
@@ -122,7 +90,3 @@ if @event.event_settings.present?
   )
 end
 json.tickets @event.event_tickets if @event.event_tickets.present?
-
-json.author do
-  json.partial! 'users/user', user: @event.user, show_full_name: true
-end

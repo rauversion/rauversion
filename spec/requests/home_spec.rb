@@ -23,6 +23,7 @@ RSpec.describe "Homes", type: :request do
 
       expect(response.body).to include("TENANT_THEME")
       expect(response.body).to include("registry:theme")
+      expect(response.body).to include("rauversion-gallery")
     end
 
     it "stores the locale in a cookie if a parameter is passed" do
@@ -41,6 +42,47 @@ RSpec.describe "Homes", type: :request do
       expect(tenant).to include("name" => "Rauversion", "central" => true)
       expect(tenant.dig("settings", "template")).to eq("amplifier")
       expect(tenant.dig("settings", "theme_schema", "type")).to eq("registry:theme")
+      expect(tenant.dig("settings", "theme_schema", "name")).to eq("rauversion-gallery")
+    end
+  end
+
+  describe "GET /home/gallery.json" do
+    it "includes pagination even when there are no releases" do
+      get "/home/gallery.json"
+      expect(response.parsed_body.fetch("tracks")).to eq([])
+      expect(response.parsed_body.fetch("metadata")).to include("total_count" => 0, "next_page" => nil)
+    end
+
+    it "pages the latest four public songs without mixing in other storefronts or formats" do
+      artist = create(:user, role: :artist)
+      tracks = create_list(:track, 5, user: artist)
+      create(:track, user: artist, private: true)
+      create(:track, user: artist, podcast: true)
+      create(:track, user: artist, dj_set: true)
+      create(:track, user: artist, tenant: create(:tenant))
+
+      get "/home/gallery.json"
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.fetch("tracks").pluck("id")).to eq(tracks.reverse.take(4).map(&:id))
+      expect(response.parsed_body.fetch("tracks").first).to include("has_cover" => false)
+      expect(response.parsed_body.fetch("metadata")).to include("next_page" => 2, "total_count" => 5)
+
+      get "/home/gallery.json", params: { page: 2 }
+      expect(response.parsed_body.fetch("tracks").pluck("id")).to eq([tracks.first.id])
+    end
+  end
+
+  describe "GET /home/spotlight.json" do
+    it "prioritizes curated records and fills open slots with public albums and EPs" do
+      featured = create(:playlist, playlist_type: "album", editor_choice_position: 1)
+      recent = create(:playlist, playlist_type: "ep")
+      create(:playlist, playlist_type: "album", private: true)
+      create(:playlist, playlist_type: "album", tenant: create(:tenant))
+      create(:playlist, playlist_type: "playlist")
+
+      get "/home/spotlight.json"
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.fetch("collection").pluck("id")).to eq([featured.id, recent.id])
     end
   end
 

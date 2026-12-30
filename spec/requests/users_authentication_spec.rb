@@ -181,6 +181,45 @@ RSpec.describe "User authentication", type: :request do
     expect(User.find(response_user["id"]).tenant_profile_for.username).to eq("new-account")
   end
 
+  it "loads the registration form and lets an unconfirmed user request another email" do
+    get new_user_registration_path(format: :json)
+    expect(response.parsed_body.dig("invisible_captcha", "field_name")).to be_present
+    expect(response.parsed_body["minimum_password_length"]).to eq(User.password_length.min)
+
+    email = "pending-confirmation@example.com"
+    post user_registration_path(format: :json), params: {
+      user: { username: "pending-confirmation", email: email, password: password, password_confirmation: password }
+    }, as: :json
+    expect(response.parsed_body).to include("error" => "unconfirmed")
+
+    post user_confirmation_path(format: :json), params: { user: { email: email } }, as: :json
+    expect(response).to be_successful
+    expect(User.find_by!(email: email)).not_to be_confirmed
+  end
+
+  it "requests a reset email, accepts a matching password and rejects an already used link" do
+    post user_password_path(format: :json), params: { user: { email: user.email } }, as: :json
+    expect(response).to be_successful
+    expect(user.reload.reset_password_sent_at).to be_present
+
+    token = user.send_reset_password_instructions
+    get edit_user_password_path(format: :json), params: { reset_password_token: token }
+    expect(response.parsed_body.dig("reset_password", "minimum_password_length")).to eq(User.password_length.min)
+
+    fields = { reset_password_token: token, password: "changed-password", password_confirmation: "different" }
+    put user_password_path(format: :json), params: { user: fields }, as: :json
+    expect(response.parsed_body).to include("invalid_reset_link" => false)
+
+    fields[:password_confirmation] = fields[:password]
+    put user_password_path(format: :json), params: { user: fields }, as: :json
+    expect(response.parsed_body).to include("success" => true)
+    expect(user.reload.valid_password?(fields[:password])).to be(true)
+
+    put user_password_path(format: :json), params: { user: fields }, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body).to include("invalid_reset_link" => true)
+  end
+
   it "renders the tenant profile after updating an account through Devise" do
     user.tenant_profile_for.update!(display_name: "Tenant artist")
     sign_in user

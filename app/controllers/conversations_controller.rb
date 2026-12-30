@@ -1,107 +1,59 @@
 class ConversationsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_conversation, only: [:show, :update, :archived, :close]
+  before_action :set_conversation, only: [:show, :archived, :close, :activate]
 
   def index
-    @conversations = current_user.conversations
-                               .includes(:messages, participants: :user)
-                               .order(updated_at: :desc)
+    return render_blank if request.format.html?
+
+    @conversations = current_user.conversations.order(updated_at: :desc).includes(participants: { user: { avatar_attachment: :blob } })
+    ids = @conversations.map(&:id)
+    latest = Message.where(conversation_id: ids).group(:conversation_id).select("MAX(messages.id)")
+    @last_messages = Message.where(id: latest).includes(:message_reads, user: { avatar_attachment: :blob }).index_by(&:conversation_id)
+    @unread_counts = current_user.unread_messages.group(:conversation_id).count(:id)
+  end
+
+  def new
+    render_blank
   end
 
   def show
-    if @conversation.participant?(current_user)
-      # Eager load messages and participants for the conversation
-      @conversation = Conversation.includes(
-        messages: :user,
-        participants: :user
-      ).find(@conversation.id)
-    else
-      render json: { error: "Not authorized" }, status: :unauthorized
-    end
+    return head :unauthorized unless @conversation.participant?(current_user)
+    render_blank if request.format.html?
   end
 
   def create
-    @conversation = Conversation.new(conversation_params)
-    @conversation.status = 'active'
-    @conversation.messageable_type = 'User'
-    @conversation.messageable_id = current_user.id unless params[:messageable_id].present?
-
-    if @conversation.save
-      # Add the creator as owner
-      @conversation.add_participant(current_user, 'owner')
-      
-      # Add other participants if provided
-      if params[:participant_ids].present?
-        User.where(id: params[:participant_ids]).find_each do |user|
-          @conversation.add_participant(user, 'member')
-        end
-      end
-
-      # Broadcast to all participants
-      @conversation.participants.each do |participant|
-        NotificationsChannel.broadcast_to(
-          participant.user,
-          {
-            type: 'new_conversation',
-            conversation: {
-              id: @conversation.id,
-              subject: @conversation.subject,
-              status: @conversation.status,
-              messageable_type: @conversation.messageable_type,
-              messageable_id: @conversation.messageable_id,
-              created_at: @conversation.created_at,
-              updated_at: @conversation.updated_at,
-              participants: @conversation.participants.map { |p|
-                {
-                  id: p.id,
-                  role: p.role,
-                  user: {
-                    id: p.user.id,
-                    username: p.user.username,
-                    full_name: [p.user.first_name, p.user.last_name].compact.join(' '),
-                    avatar_url: p.user.avatar.attached? ? url_for(p.user.avatar) : nil
-                  }
-                }
-              }
-            }
-          }
-        )
-      end
-
-      render :show, status: :created
-    else
-      render json: { errors: @conversation.errors }, status: :unprocessable_entity
+    recipients = User.where(id: params[:participant_ids]).where.not(id: current_user.id).to_a
+    if params.key?(:initial_message) && recipients.empty?
+      return render json: { errors: { participant_ids: ["required"] } }, status: :unprocessable_entity
     end
+
+    # Participant and message notifications run after the entire thread commits.
+    Conversation.transaction do
+      @conversation = Conversation.create!(
+        subject: params.require(:conversation).permit(:subject)[:subject],
+        messageable: current_user, status: "active"
+      )
+      @conversation.participants.create!(user: current_user, role: "owner")
+      recipients.each { |user| @conversation.participants.create!(user: user, role: "member") }
+      if params.key?(:initial_message)
+        @conversation.messages.create!(user: current_user, message_type: "text", body: params[:initial_message])
+      end
+    end
+    render :show, status: :created
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { errors: e.record.errors }, status: :unprocessable_entity
   end
 
   def archived
-    participant = @conversation.participants.find_by(user: current_user)
-    
-    if participant&.can_manage?
-      @conversation.update(status: 'archived')
-
-      # Broadcast status change to all participants
-      broadcast_status_change('archived')
-
-      render :show
-    else
-      render json: { error: "Not authorized" }, status: :unauthorized
-    end
+    change_status("archived")
   end
 
   def close
-    participant = @conversation.participants.find_by(user: current_user)
-    
-    if participant&.can_manage?
-      @conversation.update(status: 'closed')
+    change_status("closed")
+  end
 
-      # Broadcast status change to all participants
-      broadcast_status_change('closed')
-
-      render :show
-    else
-      render json: { error: "Not authorized" }, status: :unauthorized
-    end
+  def activate
+    change_status("active")
   end
 
   private
@@ -110,24 +62,16 @@ class ConversationsController < ApplicationController
     @conversation = Conversation.find(params[:id])
   end
 
-  def conversation_params
-    params.require(:conversation).permit(
-      :subject,
-      :messageable_type,
-      :messageable_id
-    )
-  end
+  def change_status(status)
+    return head :unauthorized unless @conversation.participants.find_by(user: current_user)&.can_manage?
 
-  def broadcast_status_change(status)
-    @conversation.participants.each do |participant|
+    @conversation.update!(status: status)
+    @conversation.participants.includes(:user).each do |participant|
       NotificationsChannel.broadcast_to(
         participant.user,
-        {
-          type: 'conversation_status_changed',
-          conversation_id: @conversation.id,
-          status: status
-        }
+        { type: "conversation_status_changed", conversation_id: @conversation.id, status: status }
       )
     end
+    render :show
   end
 end

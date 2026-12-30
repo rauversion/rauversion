@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useOutletContext } from 'react-router-dom'
 import { get } from '@rails/request.js'
 import { Plus } from 'lucide-react'
+import I18n from "@/stores/locales"
+import { cn } from "@/lib/utils"
+import * as styles from "../gallery/styles"
 import useAuthStore from '../../stores/authStore'
 import { getUserDisplayName } from '@/utils/userDisplayName'
 
-export default function UserAbout() {
+export default function UserAbout({ gallery = false }) {
+  const profile = useOutletContext()
   const { username } = useParams()
   const [data, setData] = useState(null)
-  const currentUser = useAuthStore((state) => state.user)
+  const currentUser = useAuthStore((state) => state.currentUser)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -29,7 +33,7 @@ export default function UserAbout() {
     fetchData()
   }, [username])
 
-  if (loading || !data?.user) {
+  if (loading || (!data?.user && !gallery)) {
     return (
       <div className="flex justify-center py-8">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500"></div>
@@ -37,8 +41,33 @@ export default function UserAbout() {
     )
   }
 
-  const { user, stats } = data
+  const user = data?.user || profile.user
+  const stats = data?.stats
   const displayName = getUserDisplayName(user)
+
+  if (gallery) {
+    return (
+      <section className={cn(styles.frame, "grid gap-8 py-9 md:grid-cols-[28%_1fr]")}>
+        <div>
+          <h2 className={styles.sectionTitle}>{I18n.t("users.artist_page.bio")}</h2>
+          {stats && <p className="mt-5 text-lg font-semibold">{I18n.t("gallery.listeners", { count: stats.monthly_listeners || 0 })}</p>}
+          {stats?.top_countries?.filter(place => place.country && place.count > 0).map(place => (
+            <p key={place.country} className="text-sm text-muted-foreground">{place.country} · {place.count}</p>
+          ))}
+        </div>
+        <div>
+          <p className={styles.description}>{profile.user.bio || displayName}</p>
+          <div className="mt-6 grid grid-cols-2 gap-4">
+            {user.photos?.map(photo => (
+              <a href={photo.image_url} key={photo.id} target="_blank" rel="noopener noreferrer">
+                <img className="w-full rounded-[3px]" src={photo.variants.medium} alt={displayName} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <div className="relative mx-auto max-w-7xl px-4 sm:static sm:px-6 lg:px-8">

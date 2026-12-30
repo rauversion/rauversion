@@ -1,269 +1,104 @@
-import React from "react"
-import { useParams } from "react-router-dom"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import React, { useState } from "react"
+import { useNavigate, useOutletContext } from "react-router-dom"
+import { FormProvider, useForm, useWatch } from "react-hook-form"
 import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { Checkbox } from "@/components/ui/checkbox"
-import { useForm } from "react-hook-form"
-import { get, patch } from "@rails/request.js"
-import { useToast } from "@/hooks/use-toast"
-import { ImageUploader } from "@/components/ui/image-uploader"
-import { Separator } from "@/components/ui/separator"
-import I18n from 'stores/locales'
+import { cn } from "@/lib/utils"
+import useAuthStore from "@/stores/authStore"
+import { Field, fieldGrid, heading, PublicLink, SaveButton, SettingsHeader, t, Toggle, useSaveSettings } from "./SettingsUI"
+import ProfileImage from "./ProfileImage"
+
+function values(user) {
+  return {
+    username: user.username,
+    display_name: user.display_name || "",
+    hide_username_from_profile: !!user.hide_username_from_profile,
+    bio: user.bio || "",
+    first_name: user.first_name || "",
+    last_name: user.last_name || "",
+    country: user.country || "",
+    city: user.city || "",
+  }
+}
+
+function Identity({ user, onUpload, onUploadingChange, busy }) {
+  const [name, username, hidden] = useWatch({ name: ["display_name", "username", "hide_username_from_profile"] })
+  return (
+    <div className="mb-9 @lg:mb-12">
+      <ProfileImage kind="header" urls={user.profile_header_url} disabled={busy} onUploadingChange={onUploadingChange} onSave={id => onUpload("profile_header", id)} />
+      <div className="flex items-end gap-5 px-3 @lg:gap-7 @lg:px-7">
+        <div className="-mt-10 @lg:-mt-16">
+          <ProfileImage id={user.id} urls={user.avatar_url} disabled={busy} onUploadingChange={onUploadingChange} onSave={id => onUpload("avatar", id)} />
+        </div>
+        <div className="min-w-0 pt-3 @lg:pb-1 @lg:pt-4" aria-live="polite">
+          <p className={cn(heading, "truncate leading-tight")}>{name.trim() || username || user.username}</p>
+          {!hidden && <p className="truncate text-sm tracking-tight text-muted-foreground @lg:text-base">@{username}</p>}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default function ProfileForm() {
-  const { username } = useParams()
-  const { toast } = useToast()
-  const [user, setUser] = React.useState(null)
-  const [avatarBlobId, setAvatarBlobId] = React.useState(null)
-  const [headerBlobId, setHeaderBlobId] = React.useState(null)
+  const { user, updateUser } = useOutletContext()
+  const navigate = useNavigate()
+  const form = useForm({ defaultValues: values(user) })
+  const { isSubmitting, isDirty } = form.formState
+  const [uploading, setUploading] = useState(false)
+  const save = useSaveSettings("profile")
+  const busy = uploading || isSubmitting
 
-  const { register, handleSubmit, reset, getValues } = useForm({
-    defaultValues: {
-      username: "",
-      display_name: "",
-      hide_username_from_profile: false,
-      first_name: "",
-      last_name: "",
-      bio: "",
-      country: "",
-      city: "",
-    }
-  })
-
-  const fetchUser = async () => {
-    const response = await get(`/${username}/settings.json`)
-    if (response.ok) {
-      const data = await response.json
-
-      // Reset form with user data
-      reset({
-        username: data.user.username,
-        display_name: data.user.display_name,
-        hide_username_from_profile: data.user.hide_username_from_profile,
-        first_name: data.user.first_name,
-        last_name: data.user.last_name,
-        bio: data.user.bio,
-        country: data.user.country,
-        city: data.user.city,
-      })
-
-      setUser(data.user)
-      setAvatarBlobId(data.user.avatar_blob_id)
-      setHeaderBlobId(data.user.profile_header_blob_id)
-    }
+  function syncProfile(saved) {
+    updateUser(saved)
+    const { currentUser, setCurrentUser } = useAuthStore.getState()
+    if (currentUser?.id !== saved.id) return
+    const { username, avatar_url, display_name, first_name, last_name } = saved
+    setCurrentUser({ ...currentUser, username, avatar_url, display_name, first_name, last_name })
   }
 
-  React.useEffect(() => {
-    fetchUser()
-  }, [username, reset])
-
-  const onSubmit = async (data) => {
-    try {
-      const response = await patch(`/${username}/settings/profile.json`, {
-        body: JSON.stringify({
-          user: {
-            ...data
-          }
-        }),
-        responseKind: "json"
-      })
-
-      if (response.ok) {
-        toast({
-          title: "Success",
-          description: I18n.t('user_settings.profile.messages.success'),
-        })
-        // Reset blob IDs after successful update
-        setAvatarBlobId(null)
-        setHeaderBlobId(null)
-        fetchUser()
-      } else {
-        const error = await response.json
-        toast({
-          title: "Error",
-          description: error.message || I18n.t('user_settings.profile.messages.error'),
-          variant: "destructive",
-        })
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: I18n.t('user_settings.profile.messages.error'),
-        variant: "destructive",
-      })
-    }
+  async function submit(fields) {
+    const saved = await save(fields, { form })
+    if (!saved) return
+    syncProfile(saved)
+    form.reset(values(saved))
+    if (saved.username !== user.username) navigate("/" + saved.username + "/settings/profile", { replace: true })
   }
 
-  const handleAvatarUpload = async (signedBlobId) => {
-    setAvatarBlobId(signedBlobId)
-    await onSubmit({
-      avatar: signedBlobId
-    })
+  async function upload(field, id) {
+    if (!id) return
+    setUploading(true)
+    const saved = await save({ [field]: id })
+    if (saved) syncProfile(saved)
+    setUploading(false)
   }
-
-  const handleHeaderUpload = async (signedBlobId, cropData) => {
-    setHeaderBlobId(signedBlobId)
-    const currentValues = getValues()
-    await onSubmit({
-      ...currentValues,
-      profile_header: signedBlobId,
-      crop_data: cropData ? JSON.stringify(cropData) : null
-    })
-  }
-
-  if (!user) return null
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>{I18n.t('user_settings.profile.title')}</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            {I18n.t('user_settings.profile.subtitle')}
-          </p>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="username">{I18n.t('user_settings.profile.form.username.label')}</Label>
-            <div className="flex rounded-md">
-              <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-muted text-muted-foreground text-sm">
-                {I18n.t('user_settings.profile.form.username.prefix')}
-              </span>
-
-              <Input
-                id="username"
-                {...register("username")}
-                className="rounded-l-none"
-              />
-            </div>
-            <div className="flex items-center space-x-2 pt-2">
-              <Checkbox
-                id="hide_username"
-
-                {...register("hide_username_from_profile")}
-              />
-              <Label
-                htmlFor="hide_username"
-                className="text-sm font-normal leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-              >
-                {I18n.t('user_settings.profile.form.username.hide')}
-              </Label>
-            </div>
+    <FormProvider {...form}>
+      <SettingsHeader section="profile" description={false}
+        action={<PublicLink to={"/" + user.username}>{t("profile.view")}</PublicLink>} />
+      <Identity user={user} onUpload={upload} onUploadingChange={setUploading} busy={busy} />
+      <form onSubmit={form.handleSubmit(submit)}>
+        <fieldset className="min-w-0 space-y-7">
+          <div className={fieldGrid}>
+            <Field name="display_name" label={t("profile.form.display_name.label")} autoComplete="nickname"
+              help={t("profile.form.display_name.help")} />
+            <Field name="username" label={t("profile.form.username.label")} prefix="@" autoCapitalize="none"
+              rules={{ required: t("profile.username_required") }} spellCheck={false} />
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="display_name">
-              {I18n.t('user_settings.profile.form.display_name.label')}
-            </Label>
-            <Input
-              id="display_name"
-              {...register("display_name")}
-            />
-            <p className="text-sm text-muted-foreground">
-              {I18n.t('user_settings.profile.form.display_name.help')}
-            </p>
+          <Field name="bio" label={t("profile.form.bio.label")} multiline placeholder={t("profile.form.bio.help")} />
+          <div className={fieldGrid}>
+            <Field name="first_name" label={t("profile.form.name.first")} autoComplete="given-name" />
+            <Field name="last_name" label={t("profile.form.name.last")} autoComplete="family-name" />
+            <Field name="city" label={t("profile.form.location.city")} autoComplete="address-level2" />
+            <Field name="country" label={t("profile.form.location.country")} autoComplete="country-name" />
           </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="first_name">{I18n.t('user_settings.profile.form.name.first')}</Label>
-              <Input
-                id="first_name"
-                {...register("first_name")}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="last_name">{I18n.t('user_settings.profile.form.name.last')}</Label>
-              <Input
-                id="last_name"
-                {...register("last_name")}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="bio">{I18n.t('user_settings.profile.form.bio.label')}</Label>
-            <Textarea
-              id="bio"
-              {...register("bio")}
-              className="min-h-[100px]"
-            />
-            <p className="text-sm text-muted-foreground">
-              {I18n.t('user_settings.profile.form.bio.help')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="country">{I18n.t('user_settings.profile.form.location.country')}</Label>
-              <Input
-                id="country"
-                {...register("country")}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="city">{I18n.t('user_settings.profile.form.location.city')}</Label>
-              <Input
-                id="city"
-                {...register("city")}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-medium">{I18n.t('user_settings.profile.form.images.title')}</h3>
-              <p className="text-sm text-muted-foreground">
-                {I18n.t('user_settings.profile.form.images.subtitle')}
-              </p>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-2">
-              <div className="space-y-2">
-                <Label>{I18n.t('user_settings.profile.form.images.avatar.label')}</Label>
-
-                <ImageUploader
-                  aspectRatio={1}
-                  maxSize={10}
-                  preview={true}
-                  variant="avatar"
-                  imageUrl={user.avatar_url?.medium}
-                  onUploadComplete={handleAvatarUpload}
-                  className="w-1/4 mx-auto"
-                />
-                <p className="text-xs text-muted-foreground text-center">
-                  {I18n.t('user_settings.profile.form.images.avatar.help')}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label>{I18n.t('user_settings.profile.form.images.header.label')}</Label>
-
-                <ImageUploader
-                  variant="header"
-                  aspectRatio={16 / 6}
-                  maxSize={10}
-                  preview={true}
-                  enableCropper={true}
-                  imageUrl={user.profile_header_url?.medium}
-                  onUploadComplete={handleHeaderUpload}
-                  className="w-full aspect-[3/1]"
-                />
-                <p className="text-xs text-muted-foreground text-center">
-                  {I18n.t('user_settings.profile.form.images.header.help')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <Button type="submit">{I18n.t('save')}</Button>
-          </div>
-        </CardContent>
-      </Card>
-    </form>
+          <Toggle name="hide_username_from_profile" label={t("profile.form.username.hide")} />
+        </fieldset>
+        <div className="mt-9 flex flex-wrap justify-end gap-3">
+          {isDirty && <Button variant="ghost" type="button" className="h-11 w-full rounded-full @sm:w-auto" disabled={busy}
+            onClick={() => form.reset()}>{t("discard")}</Button>}
+          <SaveButton busy={busy} />
+        </div>
+      </form>
+    </FormProvider>
   )
 }

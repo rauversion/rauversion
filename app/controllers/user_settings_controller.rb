@@ -83,6 +83,7 @@ class UserSettingsController < ApplicationController
     attrs = params.require(:user).permit(
       :username,
       :display_name,
+      :hide_username_from_profile,
       :email,
       :first_name,
       :last_name,

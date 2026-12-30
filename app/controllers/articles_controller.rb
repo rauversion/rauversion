@@ -1,59 +1,36 @@
 class ArticlesController < ApplicationController
+  include PageMetadata
+
   before_action :authenticate_user!, except: [:index, :show, :categories, :tags]
 
   def index
-    @articles = Post.published.order("created_at desc")
-      .with_attached_cover
-      .includes(user: {avatar_attachment: :blob})
-
-    # Filter by category if present
-    if params[:category].present?
-      @current_category = Category.friendly.find(params[:category])
-      @articles = @articles.where(category: @current_category)
+    category = params[:category].presence || params[:id].presence
+    @categories = published_categories
+    if category
+      # Older links use a FriendlyId slug. The menu uses a section name, which
+      # may have been seeded more than once with different FriendlyId suffixes.
+      @current_category = @categories.find { |item| item.slug == category || item.id.to_s == category } ||
+        @categories.find { |item| item.section_key == category }
     end
 
-    # Filter by tag if present
+    set_magazine_metadata
+    return render_blank if request.format.html? && layout_by_resource == "react"
+
+    @articles = public_articles.order(created_at: :desc, id: :desc)
+    if category
+      ids = @categories.select { |item| item.section_key == @current_category&.section_key }.map(&:id)
+      @articles = @articles.where(category_id: ids)
+    end
     if params[:tag].present?
-      @articles = @articles.where("tags @> ARRAY[?]::varchar[]", [params[:tag]])
+      @articles = @articles.where("tags @> ARRAY[?]::varchar[]", [params[:tag].to_s.downcase])
+    end
+    if params[:term].present?
+      term = "%#{Post.sanitize_sql_like(params[:term].to_s.strip)}%"
+      @articles = @articles.where("posts.title ILIKE :term OR posts.excerpt ILIKE :term", term: term)
     end
 
-    @articles = @articles.page(params[:page]).per(1)
-
-    if request.headers["Turbo-Frame"]&.include?("articles_list")
-      respond_to do |format|
-        format.html
-        format.turbo_stream
-      end and return
-    end
-   
-    # Get all categories with post counts
-    @categories = Category.joins(:posts)
-      .where(posts: { state: "published", tenant_id: Current.tenant.id })
-      .select('categories.*, COUNT(posts.id) as posts_count')
-      .group('categories.id')
-      .order('posts_count DESC')
-
-    # Get popular tags from published posts
-    @popular_tags = Post.published
-      .where.not(tags: [])
-      .select('unnest(tags) as tag, count(*) as count')
-      .group('unnest(tags)')
-      .order('count DESC')
-      .limit(10)
-
-    # Latest articles for sidebar
-    @latest_articles = Post.published.order("id desc")
-      .with_attached_cover
-      .includes(user: {avatar_attachment: :blob})
-      .page(2).per(7)
-
-    # Featured news section
-    @category = Category.friendly.find("news")
-    @news = Post.published.friendly
-      .where(category_id: @category)
-      .with_attached_cover
-      .includes(user: {avatar_attachment: :blob})
-      .order("id desc").page(1).per(7)
+    @articles = @articles.page(params[:page]).per(params[:catalog] == "true" ? 10 : 1)
+    @popular_tags = popular_tags
 
     respond_to do |format|
       format.html
@@ -69,27 +46,21 @@ class ArticlesController < ApplicationController
   def show
     @post = Post.published.friendly.find(params[:id])
 
-    set_meta_tags(
-      keywords: "",
-      title: "#{@post.title} on Rauversion",
-      description: "Read #{@post.title} by #{@post.user.username} on Rauversion.",
-      image: @post&.cover_url(:medium),
-
-      og: {
-        title: @post.title,
-        description: @post.excerpt,
-        image: @post&.cover_url(:medium)        
-      },
-
-      twitter: {
-        card: "summary",
-        site: "rauversion.com",
-        creator: "@rauversion",
-        title: @post.title,
-        description: @post.excerpt.truncate(120, separator: ' '),
-        "image:src": @post&.cover_url(:medium)
-      }
+    set_page_metadata(
+      title: @post.title,
+      description: helpers.article_teaser(@post).presence || @post.title,
+      image: @post.cover.attached? ? rails_blob_url(@post.cover) : default_article_image,
+      image_alt: @post.title,
+      url: article_url(@post, format: nil),
+      type: "article"
     )
+    return render_blank if request.format.html? && layout_by_resource == "react"
+
+    if request.format.json? && params[:catalog] == "true"
+      @related = public_articles.where.not(id: @post.id)
+        .in_order_of(:category_id, [@post.category_id], filter: false)
+        .order(created_at: :desc, id: :desc).limit(3)
+    end
 
     respond_to do |format|
       format.html
@@ -100,6 +71,8 @@ class ArticlesController < ApplicationController
   def preview
     @post = Post.find_signed(params[:id])
     raise ActiveRecord::RecordNotFound unless @post&.tenant_id == Current.tenant.id
+    return render_blank if request.format.html? && layout_by_resource == "react"
+
     render "show"
   end
 
@@ -170,31 +143,56 @@ class ArticlesController < ApplicationController
   end
 
   def categories
-    @categories = Category.joins(:posts)
-      .where(posts: { state: "published" })
-      .select('categories.*, COUNT(posts.id) as posts_count')
-      .group('categories.id')
-      .order('posts_count DESC')
-
-    respond_to do |format|
-      format.json
-    end
+    @categories = published_categories
+    respond_to { |format| format.json }
   end
 
   def tags
-    @popular_tags = Post.published
-      .where.not(tags: [])
-      .select('unnest(tags) as tag, count(*) as count')
-      .group('unnest(tags)')
-      .order('count DESC')
-      .limit(10)
-
-    respond_to do |format|
-      format.json
-    end
+    @popular_tags = popular_tags
+    respond_to { |format| format.json }
   end
 
   private
+
+  def public_articles
+    Post.published.with_attached_cover
+      .includes(:category, user: { avatar_attachment: :blob })
+  end
+
+  def published_categories
+    Category.joins(:posts).merge(Post.published)
+      .select("categories.*, COUNT(posts.id) as posts_count")
+      .group("categories.id")
+      .order("posts_count DESC, categories.id ASC")
+  end
+
+  def popular_tags
+    Post.published.where.not(tags: [])
+      .select("unnest(tags) as tag, count(*) as count")
+      .group("unnest(tags)")
+      .order("count DESC, tag ASC")
+      .limit(10)
+  end
+
+  def default_article_image
+    "#{request.base_url}#{AlbumsHelper.default_image_sqr}"
+  end
+
+  def set_magazine_metadata
+    section = @current_category&.section_key
+    title = I18n.t("menu.magazine")
+    if section
+      label = I18n.t("menu_main.magazine.#{section}.title", default: @current_category.name)
+      title = "#{label} · #{title}"
+    end
+    set_page_metadata(
+      title: title,
+      description: I18n.t("articles.selected_articles"),
+      image: default_article_image,
+      url: section ? "#{articles_url(format: nil)}/c/#{section}" : articles_url(format: nil),
+      type: "website"
+    )
+  end
 
   def article_params
     params.require(:post).permit(

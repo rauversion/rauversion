@@ -1,41 +1,49 @@
 class SearchController < ApplicationController
-  # POST /search
+  PLAYBACK_MEDIA = { mp3_audio_attachment: :blob, audio_attachment: :blob, video_attachment: :blob }.freeze
+
   def create
     query = params[:q].to_s.strip
+    return render json: { users: [], playlists: [], tracks: [] } if query.blank?
 
-    if query.blank?
-      render :create, locals: { users: [], playlists: [], tracks: [] }
-      return
+    @results = {}
+    type = params[:type]
+    if type.blank? || type == "users"
+      @results[:users] = page(ArtistDirectoryQuery.call(term: query, catalog: Current.tenant.central?))
     end
 
-    # Users: search username, display_name, first_name, last_name, bio, city, country
-    users_search = User.artists_for.ransack(
-      {
-        username_or_display_name_or_first_name_or_last_name_or_bio_or_city_or_country_cont: query
-      }
-    )
-    users = users_search.result.limit(10)
+    if type.blank? || type == "tracks"
+      @results[:tracks] = page(matching(Track.published, query)).preload(
+        PLAYBACK_MEDIA, cover_attachment: :blob,
+        user: { avatar_attachment: :blob }, artists: { avatar_attachment: :blob }
+      )
+    end
 
-    # Playlists: search title, description, genre, tags
-    playlists_search = Playlist.published.ransack(
-      {
-        title_or_description_or_genre_cont: query
-      }
-    )
-    playlists = playlists_search.result.limit(10)
+    if type.blank? || type == "playlists"
+      @results[:playlists] = page(matching(Playlist.published, query)).preload(
+        cover_attachment: :blob, user: { avatar_attachment: :blob },
+        track_playlists: { track: PLAYBACK_MEDIA }
+      )
+    end
 
-    # Tracks: search title, description, genre, and tags (array)
-    tracks_search = Track.published.ransack(
-      {
-        title_or_description_or_genre_cont: query
-      }
-    )
-    tracks = tracks_search.result
-    # Add tracks that match tags (Postgres array column)
-    tag_tracks = Track.for_tenant.where("? = ANY(tags)", query).limit(10)
-    # Merge and uniq by id, then limit
-    all_tracks = (tracks.to_a + tag_tracks.to_a).uniq { |t| t.id }[0, 10]
+    render :create
+  end
 
-    render :create, locals: { users: users, playlists: playlists, tracks: all_tracks }
+  private
+
+  def page(scope)
+    size = params[:per].to_s.to_i
+    scope.page(params[:page]).per([4, 12].include?(size) ? size : 10)
+  end
+
+  def matching(scope, query)
+    pattern = "%#{ActiveRecord::Base.sanitize_sql_like(query)}%"
+    artists = TenantProfile.for_tenant.where("username ILIKE :q OR display_name ILIKE :q", q: pattern.sub(/\A%@/, "%"))
+    text = scope.where(
+      "title ILIKE :q OR description ILIKE :q OR genre ILIKE :q OR metadata ->> 'genre' ILIKE :q",
+      q: pattern
+    )
+    text.or(scope.where("? = ANY(tags)", query.delete_prefix("#")))
+      .or(scope.where(user_id: artists.select(:user_id)))
+      .order(id: :desc)
   end
 end

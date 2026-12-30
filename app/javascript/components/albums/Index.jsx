@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { get } from '@rails/request.js'
 import { usePageMetadata } from '@/hooks/usePageMetadata'
 import { useInfiniteScroll } from '../../hooks/useInfiniteScroll'
+import RecordCollection from "../gallery/RecordCollection"
 import { motion } from 'framer-motion'
 import I18n from '@/stores/locales'
 import {
@@ -16,7 +17,7 @@ const ALBUM_TYPES = [
   // { id: 'single', label: 'Singles' }
 ]
 
-export default function AlbumsIndex() {
+export default function AlbumsIndex({ gallery = false }) {
   const [selectedType, setSelectedType] = useState('all')
   const [metadata, setMetadata] = useState(null)
 
@@ -40,7 +41,9 @@ export default function AlbumsIndex() {
     items: albums,
     loading,
     lastElementRef
-  } = useInfiniteScroll(`/playlists.json?type=${selectedType === 'all' ? '' : selectedType}`)
+  } = useInfiniteScroll(`/playlists.json?type=${selectedType === 'all' ? '' : selectedType}`, { enabled: !gallery })
+  if (gallery) return <RecordCollection scope="albums" />
+
   const showInitialSkeletons = loading && albums.length === 0
   const showLoadingMoreSkeletons = loading && albums.length > 0
 

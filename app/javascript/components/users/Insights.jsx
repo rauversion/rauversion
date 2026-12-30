@@ -1,309 +1,218 @@
-import React, { useEffect, useState, useRef } from 'react'
-import { useParams } from 'react-router-dom'
-import { get } from '@rails/request.js'
-import { Play } from 'lucide-react'
-import Chart from 'chart.js/auto'
+import React, { useEffect, useRef } from "react"
+import { Link, useParams, useSearchParams } from "react-router-dom"
+import { useQuery } from "@tanstack/react-query"
+import { get } from "@rails/request.js"
+import { ArrowUpRight, ChartNoAxesColumn } from "lucide-react"
+import Chart from "chart.js/auto"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { cn } from "@/lib/utils"
+import useAuthStore from "@/stores/authStore"
+import { useThemeStore } from "@/stores/theme"
+import I18n from "@/stores/locales"
+import { getUserDisplayName } from "@/utils/userDisplayName"
+import Artwork from "../gallery/Artwork"
+import { GalleryError } from "../gallery/TrackGallery"
+import * as styles from "../gallery/styles"
+
+const t = key => I18n.t("insights." + key)
+const periods = ["30d", "6m", "12m"]
+const metrics = ["plays", "listeners", "tracks", "countries"]
+const number = count => count.toLocaleString(I18n.locale)
+
+function PlaysChart({ series, period }) {
+  const canvas = useRef(null)
+  const dark = useThemeStore(state => state.isDarkMode)
+  const locale = I18n.locale
+
+  useEffect(() => {
+    const daily = period === "30d"
+    const tick = new Intl.DateTimeFormat(locale, { month: "short", day: daily ? "numeric" : undefined })
+    const full = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", day: daily ? "numeric" : undefined })
+    // These are calendar dates, not instants in UTC.
+    const dates = series.map(item => new Date(item.day.slice(0, 10) + "T00:00:00"))
+    const color = dark ? "#aaaab1" : "#67676d"
+    const font = { family: "ui-monospace, monospace", size: 11 }
+    const chart = new Chart(canvas.current, {
+      type: "bar",
+      data: {
+        labels: dates.map(date => tick.format(date)),
+        datasets: [{
+          label: t("plays"),
+          data: series.map(item => item.count),
+          backgroundColor: getComputedStyle(canvas.current).color,
+          hoverBackgroundColor: dark ? "#fafafa" : "#111113",
+          barPercentage: 0.93,
+          categoryPercentage: 0.88,
+          borderRadius: 2,
+        }],
+      },
+      options: {
+        locale,
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        interaction: { intersect: false, mode: "index" },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            displayColors: false, padding: 12, cornerRadius: 3,
+            callbacks: { title: items => full.format(dates[items[0].dataIndex]) },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false }, border: { display: false },
+            ticks: { color, font, padding: 8, autoSkipPadding: 12, maxRotation: 0 },
+          },
+          y: {
+            beginAtZero: true, border: { display: false },
+            grid: { color: dark ? "#ffffff21" : "#00000015", drawTicks: false },
+            ticks: { color, font, padding: 10, precision: 0, maxTicksLimit: 5 },
+          },
+        },
+      },
+    })
+    return () => chart.destroy()
+  }, [series, period, dark, locale])
+
+  return (
+    <div className="relative mt-6 h-[clamp(13rem,30vh,21rem)]">
+      <canvas ref={canvas} className="text-primary" role="img" aria-label={t("plays") + " · " + t(period)}>
+        {series.map(item => <p key={item.day}>{item.day} · {number(item.count)}</p>)}
+      </canvas>
+    </div>
+  )
+}
+
+function locationName(country) {
+  if (!/^[a-z]{2}$/i.test(country)) return country
+  return new Intl.DisplayNames(I18n.locale, { type: "region" }).of(country.toUpperCase())
+}
+
+function Ranking({ type, items }) {
+  const tracks = type === "tracks"
+  const countries = type === "countries"
+  return (
+    <section className="min-w-0">
+      <h2 className="mb-6 text-2xl font-semibold tracking-[-.05em] xl:text-[1.75rem]">{t("top_" + type)}</h2>
+      {!items.length ? <p className="text-sm text-muted-foreground">{t("empty_" + type)}</p> :
+        <ol className="space-y-5">
+          {items.map((item, index) => {
+            const name = countries ? locationName(item.country) : tracks ? item.title : getUserDisplayName(item)
+            const content = (
+              <>
+                <span className={cn(styles.mono, "text-muted-foreground")}>{String(index + 1).padStart(2, "0")}</span>
+                {countries ? (
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium tracking-tight">{name}</p>
+                    <div className="mt-1 h-1.5 bg-muted">
+                      <div className="h-full bg-primary" style={{ width: (item.count / items[0].count) * 100 + "%" }} />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <Artwork item={item} small className={cn("size-11 shrink-0", !tracks && "rounded-full")} />
+                    <span className="min-w-0 flex-1 truncate font-semibold tracking-tight group-hover:underline" title={name}>{name}</span>
+                  </>
+                )}
+                <span className="text-sm font-medium tabular-nums">{number(item.count)}<span className="sr-only"> {t("plays")}</span></span>
+              </>
+            )
+            return (
+              <li key={item.id || item.country}>
+                {countries ? <div className="flex h-11 items-center gap-3">{content}</div> :
+                  <Link className="group flex items-center gap-3" to={tracks ? "/tracks/" + item.slug : "/" + item.username}>{content}</Link>}
+              </li>
+            )
+          })}
+        </ol>}
+    </section>
+  )
+}
 
 export default function Insights() {
   const { username } = useParams()
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const chartRef = useRef(null)
-  const chartInstance = useRef(null)
-
+  const user = useAuthStore(state => state.currentUser)
+  const [params, setParams] = useSearchParams()
+  const period = periods.includes(params.get("period")) ? params.get("period") : "12m"
+  const title = I18n.t("gallery.navigation.insights")
+  const Heading = username ? "h2" : "h1"
+  const Container = username ? "section" : "main"
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await get(`/${username}/insights.json`)
-        if (response.ok) {
-          const jsonData = await response.json
-          setData(jsonData)
-        }
-      } catch (error) {
-        console.error('Error fetching insights:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
+    if (username) return
+    const previous = document.title
+    document.title = [title, window.ENV.APP_NAME].filter(Boolean).join(" | ")
+    return () => { document.title = previous }
+  }, [username, title])
 
-    fetchData()
-
-    return () => {
-      if (chartInstance.current) {
-        chartInstance.current.destroy()
-      }
-    }
-  }, [username])
-
-  useEffect(() => {
-    // Only initialize chart when both data and canvas element are available
-    if (data?.chart_data && chartRef.current) {
-      const ctx = chartRef.current.getContext('2d')
-
-      if (chartInstance.current) {
-        chartInstance.current.destroy()
-      }
-
-      // Format dates for display
-      const formatDate = (dateString) => {
-        const date = new Date(dateString)
-        return date.toLocaleDateString('default', { month: 'short', day: 'numeric' })
-      }
-
-      chartInstance.current = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: data.chart_data.map(d => formatDate(d.day)),
-          datasets: [{
-            label: 'Plays',
-            data: data.chart_data.map(d => d.count),
-            borderColor: 'rgb(75, 192, 192)',
-            backgroundColor: 'rgba(75, 192, 192, 0.1)',
-            tension: 0.4,
-            fill: true
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: {
-            intersect: false,
-            mode: 'index'
-          },
-          plugins: {
-            legend: {
-              display: true,
-              position: 'top',
-              labels: {
-                color: document.documentElement.classList.contains('dark') ? '#fff' : '#000'
-              }
-            },
-            tooltip: {
-              callbacks: {
-                title: (context) => {
-                  const dataIndex = context[0].dataIndex
-                  return new Date(data.chart_data[dataIndex].day).toLocaleDateString('default', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                  })
-                }
-              }
-            }
-          },
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: {
-                color: document.documentElement.classList.contains('dark') ? '#fff' : '#000',
-                precision: 0
-              },
-              grid: {
-                color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
-              }
-            },
-            x: {
-              ticks: {
-                color: document.documentElement.classList.contains('dark') ? '#fff' : '#000'
-              },
-              grid: {
-                color: document.documentElement.classList.contains('dark') ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)'
-              }
-            }
-          }
-        }
+  const { data, isPending, refetch } = useQuery({
+    queryKey: ["insights", window.ENV.TENANT_ID, user.id, username, period],
+    retry: 1,
+    queryFn: async ({ signal }) => {
+      const response = await get((username ? "/" + username : "") + "/insights.json", {
+        query: { period }, responseKind: "json", signal,
       })
-    }
-  }, [data, chartRef.current]) // Re-run when data or canvas element changes
+      if (!response.ok) throw new Error("Could not load insights")
+      return response.json
+    },
+  })
 
-  if (loading || !data) {
-    return (
-      <div className="flex-grow bg-default text-default">
-        <div className="mx-auto w-3/4 py-8">
-          <div className="flex justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-500"></div>
-          </div>
-        </div>
-      </div>
-    )
+  function changePeriod(value) {
+    if (!value) return
+    const next = new URLSearchParams(params)
+    next.set("period", value)
+    setParams(next, { replace: true, preventScrollReset: true })
   }
 
   return (
-    <div className="flex-grow bg-default text-default">
-      <div className="mx-auto w-3/4">
-        <div className="pt-4">
-          <h3 className="text-lg leading-6 font-medium text-foreground dark:text-muted">
-            Last 30 days
-          </h3>
-          <dl className="hidden mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
-            <div className="px-4 py-5 bg-white shadow rounded-lg overflow-hidden sm:p-6 dark:bg-card">
-              <dt className="text-sm font-medium text-muted-foreground truncate">
-                Total de escuchas
-              </dt>
-              <dd className="mt-1 text-3xl font-semibold text-foreground dark:text-muted">
-                {data.stats.plays}
-              </dd>
-            </div>
-
-            <div className="px-4 py-5 bg-white shadow rounded-lg overflow-hidden sm:p-6 dark:bg-card">
-              <dt className="text-sm font-medium text-muted-foreground truncate">
-                Me gusta
-              </dt>
-              <dd className="mt-1 text-3xl font-semibold text-foreground dark:text-muted">
-                {data.stats.likes}
-              </dd>
-            </div>
-
-            <div className="px-4 py-5 bg-white shadow rounded-lg overflow-hidden sm:p-6 dark:bg-card">
-              <dt className="text-sm font-medium text-muted-foreground truncate">
-                Repost
-              </dt>
-              <dd className="mt-1 text-3xl font-semibold text-foreground dark:text-muted">
-                {data.stats.reposts}
-              </dd>
-            </div>
-
-            <div className="px-4 py-5 bg-white shadow rounded-lg overflow-hidden sm:p-6 dark:bg-card">
-              <dt className="text-sm font-medium text-muted-foreground truncate">Descargas</dt>
-              <dd className="mt-1 text-3xl font-semibold text-foreground dark:text-muted">
-                {data.stats.downloads}
-              </dd>
-            </div>
-
-            <div className="px-4 py-5 bg-white shadow rounded-lg overflow-hidden sm:p-6 dark:bg-card">
-              <dt className="text-sm font-medium text-muted-foreground truncate">Comentarios</dt>
-              <dd className="mt-1 text-3xl font-semibold text-foreground dark:text-muted">
-                {data.stats.comments}
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        <div>
-          <div className="shadow-lg rounded-lg overflow-hidden my-4 dark:bg-card">
-            <canvas
-              ref={chartRef}
-              className="p-10"
-              style={{ height: '539px', width: '100%' }}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div className="p-4 shadow-lg rounded-lg col-span-2 md:col-span-1 overflow-hidden dark:bg-card">
-            <div className="py-5">
-              <h3 className="text-lg leading-6 font-medium text-foreground dark:text-muted">
-                Mejores canciones
-              </h3>
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Últimos 12 meses
-              </p>
-            </div>
-
-            <div className="flow-root mt-6">
-              <ul role="list" className="-my-5 divide-y divide-gray-200 dark:divide-gray-700">
-                {data.top_tracks.map((track) => (
-                  <li key={track.id} className="py-4">
-                    <div className="flex items-center space-x-4">
-                      <div className="flex-shrink-0">
-                        <img src={track.cover_url.small} alt="" className="h-8 w-8 rounded-xs" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground dark:text-muted truncate">
-                          {track.title}
-                        </p>
-                        <div className="text-sm text-muted-foreground space-x-2 flex items-center">
-                          <Play className="h-5 w-5" />
-                          <span>reproduce {track.count}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="p-4 shadow-lg rounded-lg col-span-2 md:col-span-1 overflow-hidden dark:bg-card">
-            <div className="py-5">
-              <h3 className="text-lg leading-6 font-medium text-foreground dark:text-muted">
-                Top oyentes
-              </h3>
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Últimos 12 meses
-              </p>
-            </div>
-
-            <div className="flow-root mt-6">
-              <ul role="list" className="-my-5 divide-y divide-gray-200 dark:divide-gray-700">
-                {data.top_listeners.map((listener) => (
-                  <li key={listener.id} className="py-4">
-                    <div className="flex items-center space-x-4">
-                      <div className="flex-shrink-0">
-                        <img
-                          src={listener.avatar_url.small}
-                          alt={listener.username}
-                          className="h-8 w-8 rounded-full"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground dark:text-muted truncate">
-                          {listener.username}
-                        </p>
-                        <div className="text-sm text-muted-foreground space-x-2 flex items-center">
-                          <Play className="h-5 w-5" />
-                          <span>reproduce {listener.count}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="p-4 col-span-2 shadow-lg rounded-lg overflow-hidden dark:bg-card">
-            <div className="py-5">
-              <h3 className="text-lg leading-6 font-medium text-foreground dark:text-muted">
-                Locaciones recurrentes
-              </h3>
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Datos personales y aplicación.
-              </p>
-            </div>
-
-            <div className="flow-root mt-6">
-              <ul role="list" className="-my-5 divide-y divide-gray-200 dark:divide-gray-800">
-                {data.top_countries.map((location, index) => (
-                  location.country && (
-                    <li key={index} className="py-4">
-                      <div className="flex items-center space-x-4">
-                        <div className="flex-shrink-0">
-                          <img
-                            className="rounded-sm"
-                            src={location.flag_url}
-                            alt={location.country}
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground dark:text-muted truncate">
-                            {location.country}
-                          </p>
-                          <div className="text-sm text-muted-foreground space-x-2 flex items-center">
-                            <Play className="h-5 w-5" />
-                            <span>reproduce {location.count}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  )
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+    <Container className={cn(styles.frame, "py-8 md:py-10")}>
+      <header className="mb-9 flex flex-wrap items-center justify-between gap-5 md:mb-12">
+        <Heading className={cn(username ? styles.sectionTitle : "text-[clamp(2.7rem,6.5vw,6.5rem)]", styles.detailTitle)}>{title}</Heading>
+        {!username && <Link className="flex min-w-0 items-center gap-2 text-sm font-medium tracking-tight hover:underline" to={"/" + user.username}>
+          <Artwork item={user} small className="size-8 shrink-0" />
+          <span className="truncate">@{user.username}</span><ArrowUpRight className="size-4 shrink-0" />
+        </Link>}
+      </header>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className={styles.eyebrow}><span className="size-2 rounded-full bg-primary" />{t("activity")}</span>
+        <ToggleGroup type="single" value={period} onValueChange={changePeriod} aria-label={t("period")}>
+          {periods.map(value => <ToggleGroupItem key={value} value={value}
+            className="rounded-full px-3 tracking-tight data-[state=on]:bg-foreground data-[state=on]:text-background sm:px-4">
+            {t(value)}
+          </ToggleGroupItem>)}
+        </ToggleGroup>
       </div>
-    </div>
+      {isPending ? (
+        <div role="status" aria-label={I18n.t("gallery.loading")} className="mt-7 space-y-8">
+          <Skeleton className="h-24" /><Skeleton className="h-64" />
+        </div>
+      ) : !data ? <GalleryError retry={refetch} /> : (
+        <>
+          <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-4">
+            {metrics.map(metric => (
+              <div key={metric} className="flex min-w-0 flex-col-reverse justify-end gap-1.5">
+                <dt className="text-sm tracking-tight text-muted-foreground md:text-base">{t(metric)}</dt>
+                <dd className={cn("text-[clamp(2rem,4.2vw,4.5rem)] font-semibold leading-none tracking-[-.06em] tabular-nums [overflow-wrap:anywhere]",
+                  metric === "plays" && "text-primary dark:text-ring")}>{number(data.stats[metric])}</dd>
+              </div>
+            ))}
+          </dl>
+          {data.stats.plays ? (
+            <>
+              <PlaysChart series={data.chart_data} period={period} />
+              <div className="mt-10 grid gap-x-[5%] gap-y-12 border-t pt-8 md:grid-cols-2 xl:grid-cols-3">
+                {["tracks", "listeners", "countries"].map(type => <Ranking key={type} type={type} items={data["top_" + type]} />)}
+              </div>
+            </>
+          ) : (
+            <div className="mt-10 flex min-h-64 flex-col items-center justify-center gap-4 rounded-[3px] bg-muted px-6 text-center" role="status">
+              <ChartNoAxesColumn className="size-11 text-primary dark:text-ring" />
+              <p className="max-w-[24ch] text-balance text-2xl font-semibold leading-tight tracking-[-.045em]">{t("empty")}</p>
+            </div>
+          )}
+        </>
+      )}
+    </Container>
   )
 }

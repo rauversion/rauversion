@@ -8,6 +8,7 @@ export function useInfiniteScroll(fetchUrl, options = {}) {
   const [loading, setLoading] = useState(true)
   const [hasMore, setHasMore] = useState(true)
   const [page, setPage] = useState(1)
+  const pageUrl = useRef(fetchUrl)
   const observer = useRef()
   const activeRequestsRef = useRef(0)
   const collectionVersionRef = useRef(0)
@@ -85,11 +86,17 @@ export function useInfiniteScroll(fetchUrl, options = {}) {
   }, [enabled, fetchUrl, refresh])
 
   useEffect(() => {
+    // Changing filters already requests page one via refresh. Never append
+    // the previous filter's page number to the new collection.
+    if (pageUrl.current !== fetchUrl) {
+      pageUrl.current = fetchUrl
+      return
+    }
     if (!enabled) return
     if (page === 1) return
 
     void fetchItems(page, collectionVersionRef.current)
-  }, [enabled, fetchItems, page])
+  }, [enabled, fetchItems, fetchUrl, page])
 
   return {
     items,

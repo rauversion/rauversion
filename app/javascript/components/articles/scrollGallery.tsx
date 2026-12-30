@@ -4,6 +4,8 @@ import styled from "@emotion/styled";
 import axios from "axios";
 // import { image } from "../icons";
 import { Image } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+import I18n from "@/stores/locales";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 export const StyleWrapper = styled(NodeViewWrapper)``;
 
@@ -15,7 +17,8 @@ export default function ScrollGalleryBlock(props: any) {
   const fileInput1Ref = useRef<HTMLInputElement | null>(null);
   const fileInput2Ref = useRef<HTMLInputElement | null>(null);
 
-  const { url1, url2, loading1, loading2 } = props.node.attrs;
+  const { url1, url2 } = props.node.attrs;
+  const [uploading, setUploading] = useState({ url1: false, url2: false });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,30 +58,6 @@ export default function ScrollGalleryBlock(props: any) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  function startLoader1() {
-    props.updateAttributes({ loading1: true });
-  }
-
-  function stopLoader1() {
-    props.updateAttributes({ loading1: false });
-  }
-
-  function startLoader2() {
-    props.updateAttributes({ loading2: true });
-  }
-
-  function stopLoader2() {
-    props.updateAttributes({ loading2: false });
-  }
-
-  function setImage1(url: string) {
-    props.updateAttributes({ url1: url });
-  }
-
-  function setImage2(url: string) {
-    props.updateAttributes({ url2: url });
-  }
-
   function formatData(file: File) {
     const formData = new FormData();
     const formName = props.extension.options.upload_formName || "file";
@@ -111,11 +90,11 @@ export default function ScrollGalleryBlock(props: any) {
     // custom upload handler
     if (props.extension.options.upload_handler) {
       onStart();
-      return props.extension.options.upload_handler(file, props);
+      return props.extension.options.upload_handler(file, { onComplete, onError });
     }
 
     if (!props.extension.options.upload_url) {
-      return;
+      return onError(new Error("Missing gallery upload endpoint"));
     }
 
     onStart();
@@ -142,40 +121,22 @@ export default function ScrollGalleryBlock(props: any) {
       });
   }
 
-  function handleFileInput1(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileInput(e: React.ChangeEvent<HTMLInputElement>, slot: "url1" | "url2") {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const localUrl = URL.createObjectURL(file);
-    props.updateAttributes({ url1: localUrl });
-
+    // Only persist the finished upload. A local blob URL expires with the editor tab.
+    e.target.value = "";
+    const setBusy = (busy: boolean) => setUploading(state => ({ ...state, [slot]: busy }));
     uploadFile(file, {
-      onStart: startLoader1,
-      onComplete: (uploadedUrl) => {
-        setImage1(uploadedUrl);
-        stopLoader1();
+      onStart: () => setBusy(true),
+      onComplete: (url) => {
+        props.updateAttributes({ [slot]: url });
+        setBusy(false);
       },
       onError: () => {
-        stopLoader1();
-      },
-    });
-  }
-
-  function handleFileInput2(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const localUrl = URL.createObjectURL(file);
-    props.updateAttributes({ url2: localUrl });
-
-    uploadFile(file, {
-      onStart: startLoader2,
-      onComplete: (uploadedUrl) => {
-        setImage2(uploadedUrl);
-        stopLoader2();
-      },
-      onError: () => {
-        stopLoader2();
+        setBusy(false);
+        toast({ variant: "destructive", title: I18n.t("gallery.magazine.upload_error") });
       },
     });
   }
@@ -224,6 +185,7 @@ export default function ScrollGalleryBlock(props: any) {
                   {/* Top image uploader */}
                   <button
                     type="button"
+                    disabled={uploading.url1}
                     onClick={() => fileInput1Ref.current?.click()}
                     className="group relative flex w-full items-center justify-between rounded-xl border border-dashed border-zinc-700/80 bg-zinc-900/40 px-4 py-3 text-left shadow-sm transition hover:border-pink-500/70 hover:bg-zinc-900/80"
                   >
@@ -246,7 +208,7 @@ export default function ScrollGalleryBlock(props: any) {
                           Seleccionada
                         </span>
                       )}
-                      {loading1 && (
+                      {uploading.url1 && (
                         <span className="text-xs text-zinc-400">
                           Subiendo…
                         </span>
@@ -257,6 +219,7 @@ export default function ScrollGalleryBlock(props: any) {
                   {/* Bottom image uploader */}
                   <button
                     type="button"
+                    disabled={uploading.url2}
                     onClick={() => fileInput2Ref.current?.click()}
                     className="group relative flex w-full items-center justify-between rounded-xl border border-dashed border-zinc-700/80 bg-zinc-900/40 px-4 py-3 text-left shadow-sm transition hover:border-pink-500/70 hover:bg-zinc-900/80"
                   >
@@ -279,7 +242,7 @@ export default function ScrollGalleryBlock(props: any) {
                           Seleccionada
                         </span>
                       )}
-                      {loading2 && (
+                      {uploading.url2 && (
                         <span className="text-xs text-zinc-400">
                           Subiendo…
                         </span>
@@ -293,14 +256,14 @@ export default function ScrollGalleryBlock(props: any) {
                   ref={fileInput1Ref}
                   type="file"
                   accept="image/*"
-                  onChange={handleFileInput1}
+                  onChange={event => handleFileInput(event, "url1")}
                   className="hidden"
                 />
                 <input
                   ref={fileInput2Ref}
                   type="file"
                   accept="image/*"
-                  onChange={handleFileInput2}
+                  onChange={event => handleFileInput(event, "url2")}
                   className="hidden"
                 />
               </div>
@@ -373,19 +336,13 @@ export const ScrollGalleryBlockConfig = (options = {}) => {
       class: "self-start",
       url1: { default: null },
       url2: { default: null },
-      loading1: { default: false },
-      loading2: { default: false },
     },
     widget_options: {
       displayOnInlineTooltip: true,
       insertion: "insertion",
       insert_block: "ScrollGalleryBlock",
     },
-    options: {
-      upload_handler: (file: any, ctx: any) => {
-        console.log("UPLOADED FILE (scroll gallery)", file, ctx);
-      },
-    },
+    options: {},
   };
 
   return Object.assign(config, options);

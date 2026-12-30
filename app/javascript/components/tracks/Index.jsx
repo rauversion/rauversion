@@ -31,6 +31,10 @@ import {
 import { cn } from "@/lib/utils";
 import I18n from "@/stores/locales";
 import useAudioStore from "@/stores/audioStore";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import Shelf, { describeArtist, describePlaylist } from "../gallery/Shelf";
+import * as galleryStyles from "../gallery/styles";
+import TrackGallery, { GalleryError, GalleryLoading, playable, t as galleryTitle } from "../gallery/TrackGallery";
 
 const EMPTY_FACETS = {
   genres: [],
@@ -505,7 +509,7 @@ function DiscoveryFilters({
   );
 }
 
-export default function TracksIndex({ mode = "tracks", endpoint = "/tracks.json", showSupplemental = true }) {
+export default function TracksIndex({ mode = "tracks", endpoint = "/tracks.json", showSupplemental = true, gallery = false }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const translationScope = mode === "dj_sets" ? "tracks.dj_sets.discovery" : "tracks.discovery";
   const t = useCallback(
@@ -526,6 +530,8 @@ export default function TracksIndex({ mode = "tracks", endpoint = "/tracks.json"
   const [tracks, setTracks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [highlightedPlaylist, setHighlightedPlaylist] = useState(null);
   const [artists, setArtists] = useState([]);
   const [featuredAlbums, setFeaturedAlbums] = useState([]);
@@ -542,7 +548,9 @@ export default function TracksIndex({ mode = "tracks", endpoint = "/tracks.json"
 
   const requestKey = searchParams.toString();
   const currentPage = Number(searchParams.get("page") || 1);
-  const resultQueueTrackIds = tracks.map((track) => track.id);
+  const resultQueueTrackIds = React.useMemo(() => (
+    (gallery ? tracks.filter(playable) : tracks).map(track => track.id)
+  ), [tracks, gallery]);
   const activeFilterEntries = Object.entries(activeFilters || {}).filter(
     ([key, value]) => key !== "sort" && value !== null && value !== undefined && value !== ""
   );
@@ -571,12 +579,14 @@ export default function TracksIndex({ mode = "tracks", endpoint = "/tracks.json"
     }
 
     const fetchTracks = async () => {
+      setFailed(false);
       try {
         const query = searchParams.toString();
         const url = query ? `${endpoint}?${query}` : endpoint;
         const response = await get(url);
 
-        if (!response.ok || cancelled) return;
+        if (cancelled) return;
+        if (!response.ok) throw new Error("Could not load tracks");
 
         const data = await response.json;
 
@@ -593,6 +603,7 @@ export default function TracksIndex({ mode = "tracks", endpoint = "/tracks.json"
         setActiveFilters(data.active_filters || {});
         setMeta(data.meta || { total_count: 0, current_page: 1, total_pages: 1 });
       } catch (error) {
+        if (!cancelled) setFailed(true);
         console.error("Error loading tracks discovery:", error);
       } finally {
         if (!cancelled) {
@@ -607,7 +618,7 @@ export default function TracksIndex({ mode = "tracks", endpoint = "/tracks.json"
     return () => {
       cancelled = true;
     };
-  }, [endpoint, requestKey, searchParams]);
+  }, [endpoint, requestKey, searchParams, retry]);
 
   const updateSearchParams = (updater) => {
     const next = new URLSearchParams(searchParams);
@@ -670,7 +681,78 @@ export default function TracksIndex({ mode = "tracks", endpoint = "/tracks.json"
     });
   };
 
-  if (loading) return <LoadingSkeleton />;
+  if (loading) return gallery ? <GalleryLoading /> : <LoadingSkeleton />;
+  if (failed && gallery) return <GalleryError retry={() => setRetry(value => value + 1)} />;
+
+  if (gallery) {
+    const playlists = highlightedPlaylist
+      ? [highlightedPlaylist, ...curatedPlaylists.filter(list => list.id !== highlightedPlaylist.id)]
+      : curatedPlaylists;
+
+    return (
+      <main>
+        <TrackGallery
+          title={galleryTitle(mode === "dj_sets" ? "mixes" : "catalog")}
+          tracks={tracks} count={meta.total_count}
+          onQueue={() => { queueContextRef.current = "results" }}
+          actions={meta.current_page < meta.total_pages && (
+            <Button type="button" variant="link" disabled={loadingMore} onClick={loadMore}>
+              {t(loadingMore ? "results.loading_more" : "results.load_more")}
+            </Button>
+          )}
+        >
+          <form className={galleryStyles.options} onSubmit={handleSearchSubmit}>
+            <div className="relative w-full sm:min-w-52 sm:flex-1">
+              <Input className="h-11 rounded-full pr-12 shadow-none" type="search" value={draftQuery} onChange={event => setDraftQuery(event.target.value)}
+                placeholder={t("hero.search_placeholder")} aria-label={t("hero.search_placeholder")} />
+              <Button size="icon" variant="ghost" className="absolute right-1 top-1 rounded-full" type="submit" aria-label={t("hero.search_button")}><Search /></Button>
+            </div>
+            <Select value={activeFilters.sort || "featured"} onValueChange={setSort}>
+              <SelectTrigger className="h-11 w-44 rounded-full shadow-none" aria-label={I18n.t("music_library_layout.sort_by")}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {SORT_OPTIONS.map(option => <SelectItem key={option.value} value={option.value}>{t(option.labelKey)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Sheet>
+              <SheetTrigger type="button" className="inline-flex items-center gap-2 text-sm font-medium hover:underline">
+                <SlidersHorizontal size={16} />{t("filters.eyebrow")}{hasActiveFilters && " (" + activeFilterEntries.length + ")"}
+              </SheetTrigger>
+              <SheetContent side="right" aria-describedby={undefined} className="w-[92vw] overflow-y-auto sm:max-w-xl">
+                <SheetHeader className="mb-6"><SheetTitle>{t("filters.title")}</SheetTitle></SheetHeader>
+                <DiscoveryFilters {...{ t, facets, activeFilters, setFilter, toggleFilter, clearFilters, hasActiveFilters }} />
+              </SheetContent>
+            </Sheet>
+            {hasActiveFilters && <Button variant="ghost" type="button" onClick={clearFilters}>{t("filters.reset_all")}</Button>}
+          </form>
+        </TrackGallery>
+        {!hasActiveFilters && (
+          <div className={cn(galleryStyles.frame, "space-y-6 border-y py-7")}>
+            {["genre", "mood"].map(key => {
+              const section = discoverySections[key + "s"];
+              if (!section?.items?.length) return null;
+              return (
+                <section key={key} className="flex flex-wrap items-center gap-2">
+                  <h2 className="mr-4 text-2xl font-semibold tracking-tight">{section.title}</h2>
+                  {section.items.map(item => (
+                    <Button key={item.value} variant="outline" className="rounded-full shadow-none"
+                      onClick={() => setFilter(key, item.value)}>
+                      {item.value} <span className="text-muted-foreground">({item.count})</span>
+                    </Button>
+                  ))}
+                </section>
+              );
+            })}
+          </div>
+        )}
+        {showSupplemental && <>
+          <Shelf items={artists} describe={describeArtist} href="/artists" title={I18n.t("home.featured_artists.title")} />
+          <Shelf items={featuredAlbums} describe={describePlaylist} href="/albums" title={t("featured_albums.title")} />
+          <Shelf items={playlists} describe={describePlaylist} href="/playlists" title={t("curated_playlists.title")} />
+          <Shelf items={labels} describe={describeArtist} title={t("labels.title")} />
+        </>}
+      </main>
+    );
+  }
 
   return (
     <DiscoveryCopyContext.Provider value={t}>

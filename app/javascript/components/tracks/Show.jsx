@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { TrackDetail } from "../gallery/RecordDetail"
+import { GalleryLoading } from "../gallery/TrackGallery"
 import TrackPlayer from './TrackPlayer'
 import { get } from '@rails/request.js'
 import { Comments } from "@/components/comments/Comments"
@@ -47,7 +49,7 @@ function releaseYear(releaseDate) {
   return Number.isNaN(date.getTime()) ? null : date.getFullYear()
 }
 
-export default function TrackShow() {
+export default function TrackShow({ gallery = false }) {
   const { slug } = useParams()
   const [track, setTrack] = useState(null)
   const [appearsOnPlaylists, setAppearsOnPlaylists] = useState([])
@@ -57,17 +59,20 @@ export default function TrackShow() {
   const { isPending: isLikePending, toggleLike } = useTrackLikeAction()
   const { subscribe, unsubscribe } = useActionCable()
 
-  const { currentTrackId, isPlaying, play, pause } = useAudioStore()
+  const currentTrackId = useAudioStore(state => state.currentTrackId)
+  const isPlaying = useAudioStore(state => state.isPlaying)
+  const { play, pause } = useAudioStore.getState()
 
-  const fetchTrack = async () => {
+  const fetchTrack = async (signal) => {
     setLoading(true)
 
     try {
       const [trackResponse, appearsOnResponse] = await Promise.all([
-        get(`/tracks/${slug}.json`),
-        get(`/tracks/${slug}/appears_on.json`)
+        get(`/tracks/${slug}.json`, { signal }),
+        get(`/tracks/${slug}/appears_on.json`, { signal })
       ])
 
+      if (signal?.aborted) return
       if (trackResponse.ok) {
         const data = await trackResponse.json
         setTrack(data.track)
@@ -82,16 +87,19 @@ export default function TrackShow() {
         setAppearsOnPlaylists([])
       }
     } catch (error) {
+      if (signal?.aborted) return
       console.error('Error fetching track:', error)
       setTrack(null)
       setAppearsOnPlaylists([])
     } finally {
-      setLoading(false)
+      if (!signal?.aborted) setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchTrack()
+    const controller = new AbortController()
+    fetchTrack(controller.signal)
+    return () => controller.abort()
   }, [slug, currentUser?.id])
 
   const handleProcessingEvent = useCallback((data) => {
@@ -145,6 +153,8 @@ export default function TrackShow() {
       return
     }
 
+    const player = useAudioStore.getState()
+    if (gallery && !player.playlist.includes(trackId)) player.setPlaylist([trackId])
     play(trackId)
   }
 
@@ -165,7 +175,7 @@ export default function TrackShow() {
     `${currentTrackId}` === `${track?.id}`
 
   if (loading) {
-    return <TrackSkeleton />
+    return gallery ? <GalleryLoading /> : <TrackSkeleton />
   }
 
   if (!track) {
@@ -203,6 +213,61 @@ export default function TrackShow() {
     title: track.title,
     artist: getUserDisplayName(track.user),
   })
+
+  const processingStatus = isProcessing && (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex items-start gap-4 rounded-lg border border-border bg-muted/40 p-5"
+    >
+      {processingFailed ? (
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+      ) : (
+        <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-primary" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold text-foreground">
+          {t(processingFailed ? "processing_failed_title" : "processing_title")}
+        </p>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+          {t(processingFailed ? "processing_failed_description" : "processing_description")}
+        </p>
+        {ownsTrack && !processingFailed && (
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            {t("processing_live_updates")}
+          </p>
+        )}
+        <div className="mt-4 flex items-center justify-between gap-4 text-xs font-medium text-muted-foreground">
+          <span>{t(`processing_steps.${processingStep}`)}</span>
+          {!processingFailed && <span>{processingProgress}%</span>}
+        </div>
+        {!processingFailed && (
+          <Progress value={processingProgress} className="mt-2 h-2" />
+        )}
+      </div>
+    </div>
+  )
+  const editor = track && canEditTrack && (
+    <TrackEdit
+      track={track}
+      canDelete={ownsTrack}
+      open={editOpen}
+      onOpenChange={setEditOpen}
+      onOk={() => fetchTrack()}
+    />
+  )
+
+  if (gallery) {
+    return (
+      <>
+        <TrackDetail key={track.id} track={track} playing={isCurrentTrackPlaying} onPlay={handlePlay}
+          onEdit={canEditTrack ? () => setEditOpen(true) : null} signedIn={!!currentUser}
+          mastering={ownsTrack && currentUser.mastering_allowed} processing={processingStatus}
+          playlists={appearsOnPlaylists} />
+        {editor}
+      </>
+    )
+  }
 
   return (
     <main className="flex-1 relative z-0 overflow-y-auto focus:outline-none xl:order-last">
@@ -243,39 +308,7 @@ export default function TrackShow() {
                     />
                   </div>
                 )}
-                {isProcessing && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="flex items-start gap-4 rounded-lg border border-border bg-muted/40 p-5"
-                  >
-                    {processingFailed ? (
-                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
-                    ) : (
-                      <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-primary" />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-foreground">
-                        {t(processingFailed ? "processing_failed_title" : "processing_title")}
-                      </p>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                        {t(processingFailed ? "processing_failed_description" : "processing_description")}
-                      </p>
-                      {ownsTrack && !processingFailed && (
-                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                          {t("processing_live_updates")}
-                        </p>
-                      )}
-                      <div className="mt-4 flex items-center justify-between gap-4 text-xs font-medium text-muted-foreground">
-                        <span>{t(`processing_steps.${processingStep}`)}</span>
-                        {!processingFailed && <span>{processingProgress}%</span>}
-                      </div>
-                      {!processingFailed && (
-                        <Progress value={processingProgress} className="mt-2 h-2" />
-                      )}
-                    </div>
-                  </div>
-                )}
+                {processingStatus}
               </div>
               <div className="order-1 w-full md:order-2 md:w-1/3">
                 <div className="relative mx-auto w-full max-w-xs md:max-w-none">
@@ -606,15 +639,7 @@ export default function TrackShow() {
         </div>
       </div>
 
-      {track && canEditTrack && (
-        <TrackEdit
-          track={track}
-          canDelete={ownsTrack}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-          onOk={fetchTrack}
-        />
-      )}
+      {editor}
     </main>
   )
 }

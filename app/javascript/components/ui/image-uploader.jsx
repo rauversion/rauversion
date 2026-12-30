@@ -13,6 +13,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import I18n from "@/stores/locales"
+
+const t = (key, options) => I18n.t("image_uploader." + key, options)
 
 const NAMED_ASPECT_RATIOS = {
   auto: NaN,
@@ -58,6 +61,9 @@ export function ImageUploader({
   onUploadComplete,
   onSuccess,
   onRemove,
+  renderTrigger,
+  onUploadingChange,
+  disabled = false,
   aspectRatio = 16 / 9,
   cropAspectRatios = null,
   maxSize = 10, // MB
@@ -68,7 +74,7 @@ export function ImageUploader({
   value = null,
   imageUrl = null,
   imageCropped = null,
-  cropUploadMode = "crop" // "crop" (default) or "original_with_coords"
+  cropUploadMode = "crop" // "always_crop" also uploads a fresh crop of an existing image
 }) {
   const { toast } = useToast()
   const resolvedImageUrl = value ?? imageUrl
@@ -141,7 +147,7 @@ export function ImageUploader({
     setDragActive(false)
 
     const file = e.dataTransfer.files[0]
-    if (file) {
+    if (file && !disabled && !loading) {
       await handleFile(file)
     }
   }
@@ -151,7 +157,7 @@ export function ImageUploader({
     if (file.size > maxSize * 1024 * 1024) {
       toast({
         title: "Error",
-        description: `El archivo es demasiado grande. Máximo ${maxSize}MB permitido.`,
+        description: t("max_size", { size: maxSize }),
         variant: "destructive",
       })
       return
@@ -161,7 +167,7 @@ export function ImageUploader({
     if (!file.type.startsWith('image/')) {
       toast({
         title: "Error",
-        description: "Por favor selecciona un archivo de imagen válido",
+        description: t("invalid"),
         variant: "destructive",
       })
       return
@@ -182,6 +188,7 @@ export function ImageUploader({
 
   const handleUpload = async (file, cropData = null) => {
     setLoading(true)
+    onUploadingChange?.(true)
     try {
       const upload = new DirectUpload(
         file,
@@ -190,28 +197,27 @@ export function ImageUploader({
 
       upload.create((error, blob) => {
         setLoading(false)
+        onUploadingChange?.(false)
         if (error) {
           console.error('Error uploading file:', error)
           toast({
             title: "Error",
-            description: "No se pudo subir la imagen",
+            description: t("error"),
             variant: "destructive",
           })
         } else {
           const serviceUrl = blob.service_url
           notifyUploadResult(blob.signed_id, cropData, serviceUrl)
-          toast({
-            title: "Éxito",
-            description: "Imagen subida correctamente",
-          })
+          if (!renderTrigger) toast({ description: t("success") })
         }
       })
     } catch (error) {
       setLoading(false)
+      onUploadingChange?.(false)
       console.error('Error in upload:', error)
       toast({
         title: "Error",
-        description: "No se pudo subir la imagen",
+        description: t("error"),
         variant: "destructive",
       })
     }
@@ -219,6 +225,12 @@ export function ImageUploader({
 
   const onButtonClick = () => {
     inputRef.current.click()
+  }
+
+  const editImage = () => {
+    setImage(resolvedImageUrl)
+    setOriginalFile(null)
+    setCropperOpen(true)
   }
 
   const selectAspectRatio = (value) => {
@@ -244,7 +256,7 @@ export function ImageUploader({
         aspectRatioPreset: selectedAspectRatio
       }
 
-      if (!originalFile && image && image === resolvedImageUrl) {
+      if (cropUploadMode !== "always_crop" && !originalFile && image && image === resolvedImageUrl) {
         // Cropping an already-uploaded image: just send new cropData
         // Assume parent has the signed_id and imageUrl
         notifyUploadResult(undefined, cropData, resolvedImageUrl)
@@ -256,10 +268,15 @@ export function ImageUploader({
         setOriginalFile(null)
       } else {
         // Default: upload cropped image
-        const canvas = cropper.getCroppedCanvas()
-        // Convert canvas to blob
-        const blob = await new Promise(resolve => canvas.toBlob(resolve))
-        const file = new File([blob], 'cropped.jpg', { type: 'image/jpeg' })
+        let blob
+        try {
+          const canvas = cropper.getCroppedCanvas()
+          blob = await new Promise(resolve => canvas.toBlob(resolve))
+        } catch {
+          // Browsers may refuse to export a cross-origin image.
+        }
+        if (!blob) return toast({ description: t("crop_error"), variant: "destructive" })
+        const file = new File([blob], "cropped.png", { type: blob.type })
         await handleUpload(file, cropData)
         setCropperOpen(false)
         setOriginalFile(null)
@@ -269,9 +286,9 @@ export function ImageUploader({
 
   return (
     <>
-      <div className="relative">
+      <div className={cn("relative", renderTrigger && className)}>
         <div
-          className={cn(
+          className={renderTrigger ? "size-full" : cn(
             "flex border border-dashed rounded-lg p-4 space-y-4",
             dragActive ? "border-pink-500" : "border-zinc-700",
             className
@@ -284,16 +301,18 @@ export function ImageUploader({
           <input
             ref={inputRef}
             type="file"
+            disabled={disabled || loading}
             className="hidden"
             accept="image/*"
             onChange={(e) => {
               const file = e.target.files[0]
+              e.target.value = ""
               if (file) {
                 handleFile(file)
               }
             }}
           />
-          <div
+          {renderTrigger ? renderTrigger({ select: onButtonClick, edit: editImage, loading, dragActive }) : <div
             className="aspect-[16/9]- py-4 bg-subtle rounded-lg flex items-center justify-center cursor-pointer"
             onClick={onButtonClick}
           >
@@ -318,7 +337,7 @@ export function ImageUploader({
                 </p>
               </div>
             )}
-          </div>
+          </div>}
         </div>
         {loading && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10 rounded-lg">
@@ -330,7 +349,7 @@ export function ImageUploader({
         )}
       </div>
 
-      {preview && resolvedImageUrl && (
+      {!renderTrigger && preview && resolvedImageUrl && (
         <div className="flex justify-between items-center mt-2">
           <div className="flex gap-2">
             <Button
@@ -339,9 +358,7 @@ export function ImageUploader({
               variant="secondary"
               onClick={e => {
                 e.stopPropagation()
-                setImage(resolvedImageUrl)
-                setOriginalFile(null)
-                setCropperOpen(true)
+                editImage()
               }}
             >
               Crop
@@ -365,11 +382,11 @@ export function ImageUploader({
       }
 
       <Dialog open={cropperOpen} onOpenChange={setCropperOpen}>
-        <DialogContent className="sm:max-w-[800px] max-h-[90vh] flex flex-col">
+        <DialogContent className={cn("sm:max-w-[800px] max-h-[90vh] flex flex-col", renderTrigger && "w-[94%] border-0 sm:rounded-[3px]")}>
           <DialogHeader>
-            <DialogTitle>Ajustar imagen</DialogTitle>
+            <DialogTitle className={renderTrigger && "text-3xl tracking-[-.05em]"}>{t("title")}</DialogTitle>
             <DialogDescription>
-              Recorta y ajusta la imagen antes de subirla
+              {t("subtitle")}
             </DialogDescription>
           </DialogHeader>
 
@@ -406,17 +423,21 @@ export function ImageUploader({
             />
           </div>
 
-          <div className="mt-4 flex justify-end space-x-2 pt-4 border-t">
+          <div className="flex justify-end gap-2 pt-2">
             <Button
-              variant="outline"
+              type="button"
+              variant="ghost"
+              className="h-11 rounded-full px-5"
               onClick={() => setCropperOpen(false)}
             >
-              Cancelar
+              {I18n.t("cancel")}
             </Button>
             <Button
+              type="button"
+              className="h-11 rounded-full px-5 shadow-none"
               onClick={getCropData}
             >
-              Guardar
+              {I18n.t("save")}
             </Button>
           </div>
         </DialogContent>

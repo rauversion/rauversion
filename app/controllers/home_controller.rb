@@ -27,6 +27,12 @@ class HomeController < ApplicationController
     when 'albums'
       @playlists = fetch_albums
       render "playlists/index" and return
+    when 'spotlight'
+      @playlists = fetch_albums(curated_only: false).per(4)
+      render "playlists/index" and return
+    when 'gallery'
+      @tracks = fetch_latest_releases.per(4)
+      render "home/gallery" and return
     when 'playlists'
       @playlists = fetch_playlists
       render "playlists/index" and return
@@ -76,7 +82,7 @@ class HomeController < ApplicationController
   def fetch_posts
     Post.published.for_tenant
       .with_attached_cover
-      .includes(user: { avatar_attachment: :blob })
+      .includes(:category, user: { avatar_attachment: :blob })
       .latests
       .page(params[:page])
       .per(5)
@@ -90,9 +96,11 @@ class HomeController < ApplicationController
       .per(10)
   end
 
-  def fetch_albums
-    Playlist.published.for_tenant
-      .latests
+  def fetch_albums(curated_only: true)
+    albums = Playlist.published.for_tenant
+    albums = albums.latests.where.not(editor_choice_position: nil) if curated_only
+
+    albums
       .where(playlist_type: ["ep", "album"])
       .with_attached_cover
         .includes(
@@ -107,8 +115,7 @@ class HomeController < ApplicationController
             ]
           }
         )
-      .where("editor_choice_position is not null")
-      .order("editor_choice_position asc, release_date desc, id desc")
+      .order("editor_choice_position asc, release_date desc NULLS LAST, id desc")
       .page(params[:page])
       .per(10)
   end

@@ -2052,6 +2052,244 @@
         }
       }
     },
+    "gallery": {
+      "all_results": "Search all categories",
+      "all_tracks": "Browse catalog",
+      "artist": "Artist",
+      "catalog": "Catalog",
+      "clear_filters": "Clear filters",
+      "clear_search": "Clear search",
+      "comment": "Write a comment…",
+      "courses": {
+        "about": "About the course",
+        "completed": "Completed",
+        "download_error": "We couldn’t download the file. Please try again.",
+        "empty": "No courses found.",
+        "empty_completed": "You haven’t completed any courses yet.",
+        "empty_lessons": "This course has no lessons yet.",
+        "empty_progress": "You don’t have any courses in progress yet.",
+        "empty_resources": "This course has no downloadable resources yet.",
+        "failed": "We couldn’t load the courses.",
+        "free": "Free",
+        "intro": "Learn at your own pace with artists and producers on Rauversion.",
+        "invite": "By invitation",
+        "lesson_error": "We couldn’t start the lesson. Please try again.",
+        "lessons": {
+          "one": "One lesson",
+          "other": "%{count} lessons"
+        },
+        "loading": "Loading courses…",
+        "public": "Open access",
+        "results": "Results",
+        "search": "Search courses or instructors",
+        "sign_in": "Sign in",
+        "unavailable": "This course is unavailable."
+      },
+      "create_release": "Create release",
+      "delete_track": "Delete track",
+      "done": "Done",
+      "edit_spotlights": "Edit spotlights",
+      "editorial": "Features",
+      "empty": "No tracks to show.",
+      "events": {
+        "about": "About the event",
+        "continue": "Continue",
+        "date_tickets": "Date and tickets",
+        "empty": "No events found.",
+        "hidden": "Location revealed after purchase",
+        "lineup": "Lineup",
+        "live": "In progress",
+        "no_tickets": "No tickets available right now.",
+        "no_upcoming": "No upcoming events to show.",
+        "organizer": "Hosted by",
+        "past": "Past",
+        "search": "Search events or cities",
+        "status_live": "In progress",
+        "status_past": "Event ended",
+        "status_upcoming": "Upcoming event",
+        "upcoming": "Upcoming",
+        "view_tickets": "View tickets"
+      },
+      "explore": "Explore",
+      "failed": "Could not load music.",
+      "featured": "Featured",
+      "featured_artists": "Featured",
+      "follow_error": "Could not update follow status.",
+      "for_you": "For you",
+      "grid": "Grid view",
+      "label": "Label",
+      "labels": "Labels",
+      "lesson": {
+        "completed": "Lesson completed",
+        "course_completed": "You’ve completed the course",
+        "empty": "This lesson has no content yet.",
+        "load_error": "We couldn’t load the lesson.",
+        "outline": "Syllabus",
+        "position": "Lesson %{current} of %{total}",
+        "progress_error": "We couldn’t save your progress. Please try again.",
+        "video_error": "We couldn’t load the video."
+      },
+      "list": "List view",
+      "listen": "Listen",
+      "listeners": {
+        "one": "%{count} monthly listener",
+        "other": "%{count} monthly listeners"
+      },
+      "loading": "Loading music…",
+      "magazine": {
+        "all": "All articles",
+        "embed": "Embedded media",
+        "minutes": "%{count} min read",
+        "missing_image": "Image unavailable",
+        "more": "Keep reading",
+        "preview": "Preview",
+        "read": "Read article",
+        "search": "Search articles",
+        "sections": "Magazine sections",
+        "tags": "Tags",
+        "unavailable": "This article is unavailable.",
+        "upload_error": "Could not upload the image. Please try again.",
+        "zoom": "Enlarge image"
+      },
+      "menu": "Open menu",
+      "mixes": "DJ sets",
+      "more": "Load more",
+      "mute": "Mute",
+      "navigation": {
+        "account": "Account for %{name}",
+        "admin": "Administration",
+        "all_events": "All events",
+        "all_modes": "All formats",
+        "digital": "Online",
+        "event_mode": "Format",
+        "hybrid": "Hybrid",
+        "insights": "Insights",
+        "mixes": "Sets and mixes from community DJs.",
+        "physical": "In person"
+      },
+      "next": "Next",
+      "no_comments": "No comments yet.",
+      "no_results": "No results",
+      "no_saved": "Your favorite tracks will appear here.",
+      "pause": "Pause",
+      "play": "Play",
+      "play_all": "Play all",
+      "previous": "Previous",
+      "publish_comment": "Post comment",
+      "record_type": "Release type",
+      "releases": "New releases",
+      "repost_error": "Could not update repost.",
+      "result_type": "Result type",
+      "retry": "Retry",
+      "saved": "Saved",
+      "search": "Search",
+      "search_artists": "Search artists or cities",
+      "search_hint": "Tracks, artists, playlists and genres",
+      "see_all": "See all",
+      "see_results": "See all results for %{type}",
+      "see_tracks": "View all tracks",
+      "seek": "Playback position",
+      "shuffle": "Shuffle",
+      "sign_in_comment": "Sign in to comment",
+      "stats": {
+        "followers": {
+          "one": "Follower",
+          "other": "Followers"
+        },
+        "mixes": {
+          "one": "Mix",
+          "other": "Mixes"
+        },
+        "tracks": {
+          "one": "Track",
+          "other": "Tracks"
+        }
+      },
+      "store": {
+        "additional": "%{price} per additional item",
+        "category": "Category",
+        "delivery": "Format",
+        "digital": "Digital album",
+        "empty": "No products found.",
+        "failed": "We couldn't load the products.",
+        "home": "Home",
+        "inactive": "Inactive",
+        "included": "Included",
+        "intro": "A meeting place for musicians, collectors and music lovers.",
+        "loading": "Loading products…",
+        "market": "Rauversion\nMarket",
+        "more": "More from %{seller}",
+        "notice": {
+          "one": "One day's notice",
+          "other": "%{count} days’ notice"
+        },
+        "photo": "View photo %{number}",
+        "price_notes": "Pricing notes",
+        "search": "Search the store",
+        "shelves": {
+          "accessories": {
+            "action": "Browse accessories",
+            "description": "Cables, stands and cases for performing, recording and touring.",
+            "title": "Studio and stage accessories"
+          },
+          "all": {
+            "action": "View the full catalog",
+            "description": "Discover more products on the Rauversion market.",
+            "title": "More from the community"
+          },
+          "gear": {
+            "action": "Browse gear",
+            "description": "Find synths, drum machines and audio gear for your band or music project.",
+            "title": "New and used instruments"
+          },
+          "merch": {
+            "action": "Browse merch",
+            "description": "Shirts, posters and collectibles from the bands and labels you follow.",
+            "title": "Artist and label merch"
+          },
+          "music": {
+            "action": "Explore music",
+            "description": "Limited editions for collectors. Discover records from the artists and labels on Rauversion.",
+            "title": "CDs, tapes and vinyl"
+          },
+          "performers": {
+            "action": "Find performers",
+            "description": "Listen to artists and send them a booking proposal for your next show.",
+            "title": "DJs and live acts"
+          },
+          "services": {
+            "action": "Browse services",
+            "description": "Get direct feedback and mentoring from electronic music professionals. Find lessons, coaching and personalized services.",
+            "title": "RAU ADVISOR"
+          }
+        },
+        "shipping_days": {
+          "one": "One business day",
+          "other": "%{count} business days"
+        },
+        "slides": {
+          "classes": "Music lessons",
+          "coaching": "Music coaching",
+          "merch": "Merch",
+          "production": "Music production",
+          "records": "Vinyl, tapes and CDs",
+          "synths": "Synths and machines"
+        },
+        "stock": {
+          "one": "Last one",
+          "other": "%{count} available"
+        },
+        "unavailable": "This product is no longer available.",
+        "zoom": "Enlarge photo"
+      },
+      "theme": "Toggle theme",
+      "track": "Track",
+      "track_actions": "Actions for %{title}",
+      "try_another": "Try another name, genre or tag.",
+      "unmute": "Unmute",
+      "view_release": "View release",
+      "volume": "Volume"
+    },
     "hello": "Hello world",
     "helpers": {
       "page_entries_info": {
@@ -2152,7 +2390,7 @@
         "header": {
           "activity_badge": "Based on your activity",
           "badge": "Personalized home",
-          "description": "Editor-curated playlists, your most-played tracks, related podcasts, and listening events worth keeping close."
+          "description": "Playlists, podcasts and events based on what you listen to."
         },
         "library": {
           "likes": {
@@ -2186,7 +2424,7 @@
           "single": "Single"
         },
         "quick_access": {
-          "subtitle": "Fast access to favorites, recent plays, and immediate recommendations.",
+          "subtitle": "Your favorites, recent plays and suggestions in one place.",
           "title": "Pick up where you left off"
         },
         "reasons": {
@@ -2218,11 +2456,11 @@
             "title": "Latest releases"
           },
           "magazine_articles": {
-            "subtitle": "A quick editorial row with recent reads from Rauversion.",
+            "subtitle": "The latest stories from the scene in Rauversion.",
             "title": "From the magazine"
           },
           "most_played_tracks": {
-            "subtitle": "A direct read of the tracks you repeat the most.",
+            "subtitle": "The tracks you come back to, ranked by play count.",
             "title": "Your most-played tracks"
           },
           "podcasts_for_you": {
@@ -2234,15 +2472,16 @@
             "title": "Recently played"
           },
           "recommended_playlists": {
-            "subtitle": "Playlists and releases suggested from your recent listening events.",
+            "subtitle": "Playlists and releases based on what you’ve been listening to.",
             "title": "Recommended for you"
           },
           "upcoming_events": {
-            "subtitle": "Public events near your recent listening and the artists you follow.",
-            "title": "Listening events and upcoming shows"
+            "subtitle": "Listening sessions and shows from artists you follow and the community.",
+            "title": "Upcoming events"
           }
         },
         "state": {
+          "empty": "There’s nothing here for this selection yet.",
           "label": "Home",
           "load_error_message": "Your personalized home could not be loaded.",
           "load_error_title": "Your personalized home could not be loaded"
@@ -2264,6 +2503,33 @@
         "subtitle": "Escucha los podcasts de la comunidad",
         "title": "Podcasts"
       }
+    },
+    "image_uploader": {
+      "crop_error": "We couldn't crop this image. Try uploading it again.",
+      "error": "We couldn't upload this image.",
+      "invalid": "Choose a valid image file.",
+      "max_size": "Choose an image up to %{size} MB.",
+      "subtitle": "Crop your image before uploading it.",
+      "success": "Image uploaded",
+      "title": "Adjust image"
+    },
+    "insights": {
+      "12m": "12 months",
+      "30d": "30 days",
+      "6m": "6 months",
+      "activity": "Activity",
+      "countries": "Countries",
+      "empty": "No plays in this period",
+      "empty_countries": "No location data available.",
+      "empty_listeners": "No signed-in listeners in this period.",
+      "empty_tracks": "No tracks identified.",
+      "listeners": "Signed-in listeners",
+      "period": "Period",
+      "plays": "Plays",
+      "top_countries": "Top countries",
+      "top_listeners": "Top listeners",
+      "top_tracks": "Top tracks",
+      "tracks": "Tracks played"
     },
     "interest_alert": {
       "default_message": "I'm interested in becoming a %{type} on the platform.",
@@ -2309,7 +2575,7 @@
       "back_to_label": "back to: %{username}",
       "dark_mode": "Dark mode",
       "events": "Events",
-      "home": "Start/Beginning",
+      "home": "Home",
       "language": "Language",
       "light_mode": "Light mode",
       "log_in": "Sign in",
@@ -2318,7 +2584,7 @@
       "messages": "Messages",
       "music": "Music",
       "my_articles": "My articles",
-      "my_courses": "Mis courses",
+      "my_courses": "My courses",
       "my_events": "My events",
       "my_label": "My Label",
       "my_music": "My music",
@@ -2417,37 +2683,84 @@
       }
     },
     "messages": {
-      "cancel": "Cancel",
-      "create_conversation": "Create Conversation",
-      "loading": "Loading...",
-      "new_conversation": "New Conversation",
-      "new_message": "New Message",
-      "no_conversations": "No conversations found",
-      "no_conversations_desc": "Start a new conversation with someone",
-      "no_messages": "No messages found",
-      "no_messages_desc": "Start a new conversation with someone",
-      "no_participants_found": "No participants found",
+      "action": {
+        "active": "Reopen",
+        "archived": "Archive conversation",
+        "closed": "Close conversation"
+      },
+      "back": "Back to messages",
+      "booking": "View booking",
+      "choose": "Choose a conversation",
+      "clear": "Clear search",
+      "clear_filters": "Clear filters",
+      "details": "Conversation details",
+      "error": "Messaging error",
+      "filter": "Filter conversations",
+      "filter_all": "All",
+      "filter_archived": "Archived",
+      "filter_closed": "Closed",
+      "filter_unread": "Unread",
+      "latest": "Jump to latest message",
+      "links": "Shared links",
+      "load_error": "Couldn’t load the data.",
+      "loading": "Loading messages…",
+      "manage": "Manage conversation",
+      "manage_help": "Archiving or closing keeps the conversation visible to everyone and pauses replies until you reopen it.",
+      "message": "Message",
+      "new_message": "New message",
+      "no_conversations": "No conversations yet",
+      "no_links": "No links in the messages loaded so far.",
+      "no_messages": "Send the first message",
+      "no_participants_found": "No one found with that name.",
+      "no_results": "No matching conversations.",
       "notifications": {
-        "created": "Created",
-        "message_error": "Error sending message",
-        "message_sent": "Message sent",
-        "status_updated": "Status updated"
+        "error": {
+          "create": "Couldn’t start the conversation. Please try again."
+        }
       },
+      "older": "Show earlier messages",
+      "participants": "Participants",
       "placeholders": {
-        "message": "Message",
-        "participants": "Participants",
-        "search": "Search",
-        "subject": "Subject"
+        "message": "Write your message…",
+        "participants": "Search by name or username",
+        "subject": "What’s this about?"
       },
-      "reply": "Reply",
-      "search": "Search",
+      "proposal": "View proposal",
+      "readonly": {
+        "archived": "This archived conversation is read-only.",
+        "closed": "This closed conversation is read-only."
+      },
+      "reply": "Write a reply…",
+      "required_message": "Write a message.",
+      "required_recipients": "Choose at least one recipient.",
+      "required_subject": "Add a subject.",
+      "retry": "Try again",
+      "role": {
+        "member": "Member",
+        "owner": "Owner"
+      },
+      "search": "Search conversations",
+      "search_hint": "Enter at least two characters.",
+      "searching": "Searching…",
       "send": "Send",
-      "start_conversation": "Start a conversation",
+      "send_error": "Couldn’t send your message. Please try again.",
       "status": {
         "active": "Active",
-        "archived": "Archived"
+        "archived": "Archived",
+        "closed": "Closed"
       },
-      "title": "Messages"
+      "status_error": "Couldn’t update the status.",
+      "subject": "Subject",
+      "title": "Messages",
+      "to": "To",
+      "today": "Today",
+      "unavailable": "Conversation unavailable",
+      "unread_count": {
+        "one": "One unread message",
+        "other": "%{count} unread messages"
+      },
+      "yesterday": "Yesterday",
+      "you": "You"
     },
     "more": "More",
     "music": {
@@ -2470,10 +2783,11 @@
       }
     },
     "music_library_layout": {
+      "collapse_library": "Collapse library",
       "create": "Create",
       "create_playlist": {
         "cancel": "Cancel",
-        "description": "Create a new playlist without leaving the main layout.",
+        "description": "Choose a name and a release type.",
         "description_label": "Description",
         "description_placeholder": "Optional",
         "error_description": "We couldn't create the playlist.",
@@ -2679,13 +2993,20 @@
       "purchase_includes": "Incluye transmisión ilimitada a través de la app %{app_name}, más descarga de alta calidad en MP3, FLAC"
     },
     "player_queue": {
+      "clear": "Clear",
       "clear_all": "Clear queue",
-      "description": "Your current playback queue.",
+      "description": "Play or remove tracks from your queue.",
       "empty": "The queue is empty.",
+      "error": "Could not load the queue.",
+      "heading": "Queue",
       "loading": "Loading queue...",
       "open": "Open playback queue",
+      "paused": "Paused",
+      "previous": "Previous tracks",
+      "queued": "In the queue",
       "remove_track": "Remove track from queue",
-      "title": "Playback queue"
+      "title": "Playback queue",
+      "undo": "Undo"
     },
     "playlists": {
       "add_to_playlists": "Add to list",
@@ -4477,15 +4798,59 @@
       }
     },
     "sessions": {
+      "access": {
+        "back_to_login": "Back to sign in",
+        "check_email": "Check your email",
+        "confirm_next": "Open it to activate your account.",
+        "email_example": "name@example.com",
+        "forgot_hint": "Enter the email address for your account and we'll send you a link to reset your password.",
+        "forgot_title": "Reset your password",
+        "form_error": "We couldn't load the form.",
+        "hide_confirmation": "Hide password confirmation",
+        "hide_current_password": "Hide current password",
+        "hide_password": "Hide password",
+        "invalid_confirmation": "This activation link is no longer valid. Enter your email to request another one.",
+        "invalid_hint": "This link has expired or has already been used. Request another one to reset your password.",
+        "invalid_title": "Invalid link",
+        "link_sent": "We sent a link to",
+        "minimum": "At least %{length} characters",
+        "new_link": "Request a new link",
+        "new_password": "New password",
+        "new_password_hint": "Choose a new password and enter it twice to confirm.",
+        "not_received": "Didn't get the email?",
+        "open_mail": "Open Gmail",
+        "resend": "Resend link",
+        "resend_hint": "Enter the email you registered with to receive a new activation link.",
+        "resend_title": "Confirm your account",
+        "reset_next": "Open it to choose a new password.",
+        "retry": "Try again",
+        "send": "Send link",
+        "send_error": "We couldn't send the link. Check your email address and try again.",
+        "sending": "Sending…",
+        "show_confirmation": "Show password confirmation",
+        "show_current_password": "Show current password",
+        "show_password": "Show password",
+        "steps": {
+          "email": "Email",
+          "password": "Password",
+          "username": "Username"
+        },
+        "update": "Save password",
+        "update_error": "We couldn't change your password. Please try again.",
+        "updated": "Password updated",
+        "updated_hint": "You can now sign in with your new password.",
+        "updating": "Saving…",
+        "username_hint": "Use at least 3 characters. Letters, numbers, hyphens and underscores are allowed."
+      },
       "discord": "Log in with Discord",
       "email": {
         "invalid": "Invalid email address",
         "label": "Email",
         "required": "The email is required"
       },
-      "forgot_pass": "Did you forget your password?",
+      "forgot_pass": "Forgot your password?",
       "google": "Sign in with Google",
-      "no_account": "Don't you have an account?",
+      "no_account": "Don't have an account?",
       "or_continue_with": "Or continue with",
       "password": {
         "label": "Password",
@@ -4496,7 +4861,7 @@
         "login_link": "Sign in",
         "navigation": {
           "back": "Back",
-          "complete": "Complete Registration",
+          "complete": "Create account",
           "next": "Next"
         },
         "progress": {
@@ -4514,7 +4879,7 @@
             "required": "The email address is required"
           },
           "password": {
-            "confirm_label": "Confirm Password",
+            "confirm_label": "Confirm password",
             "confirm_required": "Please confirm your password",
             "label": "Create a password",
             "min_length": "The password must have at least 6 characters",
@@ -4536,8 +4901,8 @@
             "title": "Error"
           },
           "success": {
-            "message": "Your account has been successfully created",
-            "title": "Welcome aboard! 🎉"
+            "message": "Your account is ready to use.",
+            "title": "Account created"
           }
         }
       },
@@ -4553,8 +4918,8 @@
           "title": "Error"
         },
         "success": {
-          "message": "You have successfully logged in",
-          "title": "Welcome back! 👋"
+          "message": "You're signed in.",
+          "title": "Welcome back"
         }
       }
     },
@@ -5072,7 +5437,7 @@
       "loading_queue": "Loading queue...",
       "media_type_audio": "Audio",
       "media_type_video": "Video",
-      "next_in_queue": "Next in queue...",
+      "next_in_queue": "Up next",
       "now_playing_label": "Now playing",
       "open_queue": "Open playback queue",
       "share_description": "Listen to %{title} by %{artist} on Rauversion",
@@ -5346,7 +5711,7 @@
           "title": "What are you publishing?"
         },
         "controls": {
-          "clear_all": "Clean Everything",
+          "clear_all": "Clear all",
           "complete": "Completed",
           "create_playlist": "Create a playlist with these tracks",
           "playlist_privacy": "Playlist privacy",
@@ -5364,7 +5729,9 @@
           "privacy": "Privacy",
           "private": "Private",
           "public": "Public",
-          "start_upload": "Start Upload",
+          "remove": "Remove %{name}",
+          "retry": "Retry",
+          "start_upload": "Start upload",
           "uploading": "Uploading...",
           "waiting": "Waiting..."
         },
@@ -5375,11 +5742,14 @@
           "title": "DJ sets and mixes on Rauversion"
         },
         "form": {
+          "change_cover": "Change cover",
+          "cover": "Upload cover",
           "description": "Description",
-          "private_track": "Private Track",
-          "save": "Save All Tracks",
-          "tags": "Labels",
-          "tags_placeholder": "Select labels",
+          "heading": "Release details",
+          "private_track": "Private track",
+          "save": "Save and continue",
+          "tags": "Tags",
+          "tags_placeholder": "Select tags",
           "title": "Title"
         },
         "label_artist": {
@@ -5393,8 +5763,10 @@
         "messages": {
           "artist_interest_submitted": "Your interest in becoming an artist has been submitted. We'll review your request shortly.",
           "audio_only": "Only audio files are allowed",
+          "copy_error": "Couldn’t copy the link.",
           "cover_error": "Error uploading the cover image",
           "error_title": "Error",
+          "file_error": "Couldn’t upload this file.",
           "file_too_large": "Files cannot exceed %{size}MB.",
           "invalid_files": "Invalid files",
           "invalid_label_artist": "must be an active artist from your label on this site",
@@ -5410,19 +5782,28 @@
           "upload_success": "%{count} track%{plural} uploaded successfully"
         },
         "share": {
-          "copy_link": "Copy Link",
+          "another": "Upload more files",
+          "copy_link": "Copy link",
           "copy_playlist_link": "Copy playlist link",
           "go_to_playlist": "Go to the playlist",
           "go_to_track": "Go to the track",
           "share": "Share",
-          "share_twitter": "Share on Twitter",
+          "share_twitter": "Share on X",
           "upload_complete": "Upload completed"
         },
+        "steps": {
+          "category": "Category",
+          "info": "Details",
+          "label": "Upload steps",
+          "share": "Share",
+          "upload": "Files"
+        },
         "upload": {
-          "button": "Upload media files",
+          "button": "Choose audio or video",
           "change_category": "Change category",
+          "drop": "Drop your files here",
           "or_drop": "or drag and drop",
-          "size_limit": "Media files up to %{size}MB",
+          "size_limit": "Up to %{size} MB per file",
           "subtitle": "It provides FLAC, WAV, ALAC, or AIFF for the best audio quality",
           "subtitle_by_category": {
             "dj_set": "Mixes and radio shows will be published without monetization and without direct downloads.",
@@ -5518,6 +5899,7 @@
       "upload_label": "Subir %{name}"
     },
     "user_settings": {
+      "discard": "Discard changes",
       "email": {
         "buttons": {
           "update": "Update Email"
@@ -5529,16 +5911,19 @@
         },
         "messages": {
           "error": "The email could not be updated",
-          "success": "Email updated successfully"
+          "success": "Check your new inbox to confirm the change."
         },
-        "subtitle": "Update your email address. You will need to verify any new email address.",
-        "title": "Email Configuration"
+        "pending": "Please confirm %{email}. Your current address will stay active until you do.",
+        "subtitle": "Enter your current password and check your new inbox to confirm the change.",
+        "title": "Email address",
+        "unchanged": "Enter a different email address."
       },
       "integrations": {
         "buttons": {
           "connect": "Connect",
           "disconnect": "Disconnect"
         },
+        "confirm": "This will disconnect %{name} from your account. You can reconnect it later.",
         "connected_with": "Connected with ID",
         "messages": {
           "error": "Could not connect",
@@ -5570,13 +5955,16 @@
             "name": "Zoom"
           }
         },
-        "subtitle": "Connect your account with other services to unlock additional features",
+        "remove_error": "We couldn't disconnect this service.",
+        "removed": "Service disconnected.",
+        "subtitle": "Manage the services connected to your account.",
         "title": "Integrations"
       },
       "invitations": {
         "buttons": {
           "send": "Send Invitation"
         },
+        "copy": "Copy email address",
         "form": {
           "email": {
             "label": "Email",
@@ -5588,26 +5976,47 @@
           }
         },
         "messages": {
+          "copy_error": "We couldn't copy this email address.",
+          "copy_success": "Email address copied",
           "error": "The invitations could not be sent",
-          "success": "Invitations sent successfully"
+          "success": "Invitation sent"
         },
         "sent": {
+          "empty": "You haven't sent any invitations yet.",
           "status": {
-            "accepted": "Aceptada el %{date}",
+            "accepted": "Accepted on %{date}",
             "not_sent": "Not sent yet",
-            "pending": "Enviada el %{date}"
+            "pending": "Sent on %{date}"
           },
           "subtitle": "Track the status of your sent invitations",
-          "title": "Invitations Sent"
+          "title": "Sent invitations"
         },
         "subtitle": "Invite other users to join the platform",
-        "title": "Send Invitations"
+        "title": "Invitations"
+      },
+      "load_error": "We couldn't load your settings.",
+      "loading": "Loading settings",
+      "nav": {
+        "account": "Account",
+        "creator": "Creator tools",
+        "email": "Email",
+        "integrations": "Integrations",
+        "invitations": "Invitations",
+        "notifications": "Notifications",
+        "podcast": "Podcast",
+        "profile": "Profile",
+        "radio": "Live radio",
+        "security": "Password",
+        "social_links": "Links page",
+        "stripe": "Stripe payments",
+        "title": "Settings",
+        "transbank": "Transbank"
       },
       "notifications": {
         "form": {
           "labels": {
-            "app": "Notifications in the App",
-            "email": "Email Notifications"
+            "app": "App",
+            "email": "Email"
           },
           "sections": {
             "comments": {
@@ -5616,7 +6025,7 @@
             },
             "likes_plays": {
               "description": "When someone likes or plays your content",
-              "title": "I like and Reproductions"
+              "title": "Likes and plays"
             },
             "messages": {
               "description": "When you receive new messages",
@@ -5644,8 +6053,8 @@
           "error": "The notification preferences could not be updated",
           "success": "Notification preferences successfully updated."
         },
-        "subtitle": "Manage your email and in-app notification preferences",
-        "title": "Configuration of Email and App Notifications"
+        "subtitle": "Choose how to receive each notification. Changes are saved automatically.",
+        "title": "Notifications"
       },
       "podcast": {
         "buttons": {
@@ -5657,7 +6066,7 @@
             "label": "About"
           },
           "active": {
-            "label": "Profile of Active Podcaster"
+            "label": "Enable podcast profile"
           },
           "avatar": {
             "help": "Recommended: Square image, minimum 400x400px",
@@ -5697,12 +6106,18 @@
           "load_error": "The podcast settings could not be loaded.",
           "success": "Podcast settings successfully updated"
         },
-        "subtitle": "Configure your podcast profile and settings.",
-        "title": "Podcast Configuration"
+        "pending": "Save your changes to publish the new cover.",
+        "subtitle": "Edit your introduction and add links to your episodes.",
+        "title": "Podcast"
       },
       "podcast_info": "Podcast Info",
       "podcaster_info": "Podcaster Information",
       "profile": {
+        "add_header": "Add cover",
+        "crop": "Crop image",
+        "edit_avatar": "Edit profile photo",
+        "edit_header": "Edit cover",
+        "edit_podcast": "Edit podcast cover",
         "form": {
           "bio": {
             "help": "Write some sentences about yourself",
@@ -5743,7 +6158,10 @@
           "success": "Profile successfully updated"
         },
         "subtitle": "Update your personal information and profile details",
-        "title": "Profile Information"
+        "title": "Edit profile",
+        "upload": "Upload image",
+        "username_required": "Enter a username.",
+        "view": "View profile"
       },
       "radio": {
         "buttons": {
@@ -5761,7 +6179,7 @@
         },
         "messages": {
           "error": "The Icecast URL could not be saved. Use a complete HTTP or HTTPS URL.",
-          "success": "Your public radio page is ready.",
+          "success": "Radio settings saved.",
           "success_title": "Signal connected"
         },
         "metadata": {
@@ -5771,6 +6189,8 @@
         "subtitle": "Paste the public live mount URL. Rauversion will create your radio page and refresh Icecast metadata automatically.",
         "title": "Live Radio"
       },
+      "save": "Save changes",
+      "saving": "Saving…",
       "security": {
         "buttons": {
           "update": "Update Password"
@@ -5787,8 +6207,9 @@
           "error": "The password could not be updated",
           "success": "Password updated successfully"
         },
-        "subtitle": "Update your password to keep your account secure.",
-        "title": "Security Configuration"
+        "required": "Enter your current password.",
+        "subtitle": "Enter your current password and choose a new one.",
+        "title": "Password"
       },
       "social_links": {
         "analytics": {
@@ -5860,7 +6281,28 @@
           },
           "subtitle": "Customize how your profile appears in search engines.",
           "title": "SEO settings"
-        }
+        },
+        "title": "Links page",
+        "view": "View page"
+      },
+      "stripe": {
+        "cancel": "Cancel",
+        "charges_enabled": "Charges",
+        "choose": "Choose the country where you'll receive payments.",
+        "connect": "Connect with Stripe",
+        "continue": "Continue",
+        "country": "Select a country",
+        "dashboard": "Open Stripe",
+        "details_submitted": "Account details",
+        "disabled": "Disabled",
+        "enabled": "Enabled",
+        "error": "We couldn't connect to Stripe. Please try again.",
+        "payouts_enabled": "Payouts",
+        "pending": "Pending",
+        "status": "Account status",
+        "submitted": "Submitted",
+        "subtitle": "Connect your Stripe account to receive payments and manage your transactions.",
+        "title": "Stripe payments"
       },
       "sub_account": "Basic account information.",
       "sub_credentials": "Change your credentials",
@@ -7956,6 +8398,244 @@
       "your_events": "Tus eventos"
     },
     "false": "No",
+    "gallery": {
+      "all_results": "Buscar en todas las categorías",
+      "all_tracks": "Ver catálogo",
+      "artist": "Artista",
+      "catalog": "Catálogo",
+      "clear_filters": "Limpiar filtros",
+      "clear_search": "Borrar búsqueda",
+      "comment": "Escribe un comentario…",
+      "courses": {
+        "about": "Sobre el curso",
+        "completed": "Completados",
+        "download_error": "No pudimos descargar el archivo. Vuelve a intentarlo.",
+        "empty": "No encontramos cursos.",
+        "empty_completed": "Todavía no has completado ningún curso.",
+        "empty_lessons": "Este curso aún no tiene lecciones.",
+        "empty_progress": "Todavía no tienes cursos en progreso.",
+        "empty_resources": "Este curso aún no tiene recursos descargables.",
+        "failed": "No pudimos cargar los cursos.",
+        "free": "Gratis",
+        "intro": "Aprende a tu ritmo con artistas y productores de Rauversion.",
+        "invite": "Por invitación",
+        "lesson_error": "No pudimos iniciar la lección. Vuelve a intentarlo.",
+        "lessons": {
+          "one": "Una lección",
+          "other": "%{count} lecciones"
+        },
+        "loading": "Cargando cursos…",
+        "public": "Acceso abierto",
+        "results": "Resultados",
+        "search": "Buscar curso o instructor",
+        "sign_in": "Iniciar sesión",
+        "unavailable": "Este curso no está disponible."
+      },
+      "create_release": "Crear lanzamiento",
+      "delete_track": "Eliminar pista",
+      "done": "Listo",
+      "edit_spotlights": "Editar destacados",
+      "editorial": "Especiales",
+      "empty": "No hay pistas para mostrar.",
+      "events": {
+        "about": "Sobre el evento",
+        "continue": "Continuar",
+        "date_tickets": "Fecha y entradas",
+        "empty": "No encontramos eventos.",
+        "hidden": "Ubicación disponible al comprar",
+        "lineup": "Participantes",
+        "live": "En curso",
+        "no_tickets": "No hay entradas disponibles en este momento.",
+        "no_upcoming": "No hay próximos eventos para mostrar.",
+        "organizer": "Organiza",
+        "past": "Pasados",
+        "search": "Buscar evento o ciudad",
+        "status_live": "En curso",
+        "status_past": "Evento finalizado",
+        "status_upcoming": "Próximo evento",
+        "upcoming": "Próximos",
+        "view_tickets": "Ver entradas"
+      },
+      "explore": "Explorar",
+      "failed": "No pudimos cargar la música.",
+      "featured": "Selección",
+      "featured_artists": "Destacados",
+      "follow_error": "No pudimos actualizar el seguimiento.",
+      "for_you": "Para ti",
+      "grid": "Ver portadas",
+      "label": "Sello",
+      "labels": "Sellos",
+      "lesson": {
+        "completed": "Lección completada",
+        "course_completed": "Completaste el curso",
+        "empty": "Todavía no hay contenido para esta lección.",
+        "load_error": "No pudimos cargar la lección.",
+        "outline": "Temario",
+        "position": "Lección %{current} de %{total}",
+        "progress_error": "No pudimos guardar tu avance. Vuelve a intentarlo.",
+        "video_error": "No pudimos cargar el video."
+      },
+      "list": "Ver lista",
+      "listen": "Escuchar",
+      "listeners": {
+        "one": "%{count} oyente mensual",
+        "other": "%{count} oyentes mensuales"
+      },
+      "loading": "Cargando música…",
+      "magazine": {
+        "all": "Todos los artículos",
+        "embed": "Contenido multimedia",
+        "minutes": "%{count} min de lectura",
+        "missing_image": "Imagen no disponible",
+        "more": "Sigue leyendo",
+        "preview": "Vista previa",
+        "read": "Leer artículo",
+        "search": "Buscar artículos",
+        "sections": "Secciones de la revista",
+        "tags": "Etiquetas",
+        "unavailable": "Este artículo no está disponible.",
+        "upload_error": "No se pudo subir la imagen. Vuelve a intentarlo.",
+        "zoom": "Ampliar imagen"
+      },
+      "menu": "Abrir menú",
+      "mixes": "DJ sets",
+      "more": "Mostrar más",
+      "mute": "Silenciar",
+      "navigation": {
+        "account": "Cuenta de %{name}",
+        "admin": "Administración",
+        "all_events": "Todos los eventos",
+        "all_modes": "Todas las modalidades",
+        "digital": "Digitales",
+        "event_mode": "Modalidad",
+        "hybrid": "Híbridos",
+        "insights": "Estadísticas",
+        "mixes": "Sesiones y mezclas de DJs de la comunidad.",
+        "physical": "Presenciales"
+      },
+      "next": "Siguiente",
+      "no_comments": "Aún no hay comentarios.",
+      "no_results": "Sin resultados",
+      "no_saved": "Tus pistas favoritas aparecerán aquí.",
+      "pause": "Pausar",
+      "play": "Reproducir",
+      "play_all": "Reproducir todo",
+      "previous": "Anterior",
+      "publish_comment": "Publicar comentario",
+      "record_type": "Tipo de lanzamiento",
+      "releases": "Lanzamientos",
+      "repost_error": "No se pudo actualizar la republicación.",
+      "result_type": "Tipo de resultado",
+      "retry": "Reintentar",
+      "saved": "Guardados",
+      "search": "Buscar",
+      "search_artists": "Buscar artistas o ciudades",
+      "search_hint": "Pistas, artistas, playlists y géneros",
+      "see_all": "Ver todo",
+      "see_results": "Ver todos los resultados de %{type}",
+      "see_tracks": "Ver todas las pistas",
+      "seek": "Posición de reproducción",
+      "shuffle": "Aleatorio",
+      "sign_in_comment": "Inicia sesión para comentar",
+      "stats": {
+        "followers": {
+          "one": "Seguidor",
+          "other": "Seguidores"
+        },
+        "mixes": {
+          "one": "Mix",
+          "other": "Mixes"
+        },
+        "tracks": {
+          "one": "Pista",
+          "other": "Pistas"
+        }
+      },
+      "store": {
+        "additional": "%{price} por unidad adicional",
+        "category": "Categoría",
+        "delivery": "Modalidad",
+        "digital": "Álbum digital",
+        "empty": "No se encontraron productos.",
+        "failed": "No pudimos cargar los productos.",
+        "home": "Portada",
+        "inactive": "Inactivo",
+        "included": "Incluido",
+        "intro": "El punto de encuentro para músicos, coleccionistas y amantes de la música.",
+        "loading": "Cargando productos…",
+        "market": "Mercado\nRauversion",
+        "more": "Más de %{seller}",
+        "notice": {
+          "one": "Un día de anticipación",
+          "other": "%{count} días de anticipación"
+        },
+        "photo": "Ver foto %{number}",
+        "price_notes": "Notas sobre el precio",
+        "search": "Buscar en la tienda",
+        "shelves": {
+          "accessories": {
+            "action": "Ver accesorios",
+            "description": "Cables, soportes y estuches para tocar, grabar y salir de gira.",
+            "title": "Accesorios de estudio y escenario"
+          },
+          "all": {
+            "action": "Ver todo el catálogo",
+            "description": "Descubre otros productos publicados en el mercado de Rauversion.",
+            "title": "Más de la comunidad"
+          },
+          "gear": {
+            "action": "Ver equipos",
+            "description": "Encuentra sintes, máquinas de ritmo y equipos de audio para tu banda o proyecto musical.",
+            "title": "Instrumentos nuevos y usados"
+          },
+          "merch": {
+            "action": "Ver merch",
+            "description": "Poleras, afiches y objetos de las bandas y sellos que sigues.",
+            "title": "Merch de artistas y sellos"
+          },
+          "music": {
+            "action": "Explorar música",
+            "description": "Ediciones limitadas para coleccionistas. Descubre los discos que publican los artistas y sellos de Rauversion.",
+            "title": "CD, casetes y vinilos"
+          },
+          "performers": {
+            "action": "Buscar artistas para tu evento",
+            "description": "Escucha a los artistas y envíales una propuesta para tu próxima fecha.",
+            "title": "DJs y shows en vivo"
+          },
+          "services": {
+            "action": "Ver servicios",
+            "description": "Recibe feedback y tutorías directas de profesionales de la música electrónica. Encuentra clases, coaching y servicios personalizados.",
+            "title": "RAU ADVISOR"
+          }
+        },
+        "shipping_days": {
+          "one": "Un día hábil",
+          "other": "%{count} días hábiles"
+        },
+        "slides": {
+          "classes": "Clases de música",
+          "coaching": "Coaching musical",
+          "merch": "Merch",
+          "production": "Producción musical",
+          "records": "Vinilos, casetes y CD",
+          "synths": "Sintes y maquinitas"
+        },
+        "stock": {
+          "one": "Última unidad",
+          "other": "%{count} disponibles"
+        },
+        "unavailable": "Este producto ya no está disponible.",
+        "zoom": "Ampliar foto"
+      },
+      "theme": "Cambiar tema",
+      "track": "Pista",
+      "track_actions": "Acciones de %{title}",
+      "try_another": "Prueba con otro nombre, género o etiqueta.",
+      "unmute": "Activar sonido",
+      "view_release": "Ver lanzamiento",
+      "volume": "Volumen"
+    },
     "hello": "Hola mundo",
     "helpers": {
       "select": {
@@ -8038,7 +8718,7 @@
         "header": {
           "activity_badge": "Basado en tu actividad",
           "badge": "Inicio personalizado",
-          "description": "Playlists seleccionadas por editor, tus tracks más escuchados, podcasts relacionados y listening events que vale la pena tener a mano."
+          "description": "Playlists, podcasts y eventos según lo que escuchas."
         },
         "library": {
           "likes": {
@@ -8072,7 +8752,7 @@
           "single": "Sencillo"
         },
         "quick_access": {
-          "subtitle": "Accesos rápidos a favoritos, reproducciones recientes y recomendaciones inmediatas.",
+          "subtitle": "Tus favoritos, escuchas recientes y sugerencias a mano.",
           "title": "Vuelve a donde estabas"
         },
         "reasons": {
@@ -8104,11 +8784,11 @@
             "title": "Últimos lanzamientos"
           },
           "magazine_articles": {
-            "subtitle": "Una banda editorial rápida con lecturas recientes de Rauversion.",
+            "subtitle": "Las últimas historias de la escena en Rauversion.",
             "title": "Desde la revista"
           },
           "most_played_tracks": {
-            "subtitle": "Una lectura directa de las canciones que más repites.",
+            "subtitle": "Las pistas que vuelves a escuchar, ordenadas por reproducciones.",
             "title": "Tus tracks más escuchados"
           },
           "podcasts_for_you": {
@@ -8120,18 +8800,19 @@
             "title": "Escuchado recientemente"
           },
           "recommended_playlists": {
-            "subtitle": "Playlists y lanzamientos sugeridos a partir de tus listening events recientes.",
+            "subtitle": "Playlists y lanzamientos elegidos según tus últimas escuchas.",
             "title": "Recomendado para ti"
           },
           "upcoming_events": {
-            "subtitle": "Eventos públicos cercanos a tu escucha reciente y a los artistas que sigues.",
-            "title": "Listening events y próximos shows"
+            "subtitle": "Sesiones de escucha y shows de artistas que sigues y de la comunidad.",
+            "title": "Próximos eventos"
           }
         },
         "state": {
+          "empty": "Todavía no hay contenido para esta selección.",
           "label": "Inicio",
-          "load_error_message": "No se pudo cargar tu home personalizada.",
-          "load_error_title": "No se pudo cargar tu home personalizada"
+          "load_error_message": "No se pudo cargar tu inicio personalizado.",
+          "load_error_title": "No se pudo cargar tu inicio"
         },
         "stats": {
           "followed_artists_count": "artistas seguidos",
@@ -8150,6 +8831,33 @@
         "subtitle": "Escucha los podcasts de la comunidad",
         "title": "Podcasts"
       }
+    },
+    "image_uploader": {
+      "crop_error": "No pudimos recortar la imagen. Intenta subirla de nuevo.",
+      "error": "No pudimos subir la imagen.",
+      "invalid": "Selecciona un archivo de imagen válido.",
+      "max_size": "Usa una imagen de hasta %{size} MB.",
+      "subtitle": "Recorta la imagen antes de subirla.",
+      "success": "Imagen subida",
+      "title": "Ajustar imagen"
+    },
+    "insights": {
+      "12m": "12 meses",
+      "30d": "30 días",
+      "6m": "6 meses",
+      "activity": "Actividad",
+      "countries": "Países",
+      "empty": "No hay reproducciones en este período",
+      "empty_countries": "No hay datos de ubicación.",
+      "empty_listeners": "No hay oyentes con cuenta en este período.",
+      "empty_tracks": "No hay tracks identificados.",
+      "listeners": "Oyentes con cuenta",
+      "period": "Período",
+      "plays": "Reproducciones",
+      "top_countries": "Países con más escuchas",
+      "top_listeners": "Principales oyentes",
+      "top_tracks": "Tracks más escuchados",
+      "tracks": "Tracks reproducidos"
     },
     "interest_alert": {
       "default_message": "Estoy interesado en convertirme en %{type} en la plataforma.",
@@ -8196,7 +8904,7 @@
       "dark_mode": "Modo oscuro",
       "events": "Eventos",
       "home": "Inicio",
-      "language": "idioma",
+      "language": "Idioma",
       "light_mode": "Modo claro",
       "log_in": "Iniciar sesión",
       "log_out": "Cerrar sesión",
@@ -8214,11 +8922,11 @@
       "my_sales": "Mis ventas",
       "newsletter": "Newsletter",
       "notifications": "Notificaciones",
-      "profile": "Mi Página",
+      "profile": "Mi página",
       "register": "Registrar",
       "service_booking_proposals": "Propuestas de shows",
       "service_bookings": "Reservas",
-      "settings": "Configuraciones",
+      "settings": "Configuración",
       "store": "Tienda",
       "upload": "Subir música"
     },
@@ -8226,15 +8934,15 @@
       "events": {
         "digital": {
           "description": "Únete a transmisiones en vivo, seminarios web y experiencias musicales en línea.",
-          "title": "Eventos Digitales"
+          "title": "Eventos digitales"
         },
         "hybrid": {
           "description": "Participa en eventos que combinan experiencias físicas y digitales.",
-          "title": "Eventos Híbridos"
+          "title": "Eventos híbridos"
         },
         "physical": {
           "description": "Asiste a conciertos, festivales y encuentros presenciales.",
-          "title": "Eventos Presenciales"
+          "title": "Eventos presenciales"
         }
       },
       "magazine": {
@@ -8247,7 +8955,7 @@
           "title": "Noticias"
         },
         "releases": {
-          "description": "conversamos acerca de los contenidos más recientes.",
+          "description": "Conversamos sobre los lanzamientos más recientes.",
           "title": "Lanzamientos"
         },
         "reviews": {
@@ -8257,8 +8965,8 @@
       },
       "music": {
         "all": {
-          "description": "Ep, LP y Pistas disponibles.",
-          "title": "Toda la Música"
+          "description": "Explora los tracks, EPs y álbumes disponibles.",
+          "title": "Toda la música"
         },
         "artists": {
           "description": "Explora artistas y sellos.",
@@ -8266,7 +8974,7 @@
         },
         "playlists": {
           "description": "Listas seleccionadas desde la comunidad Rauversion.",
-          "title": "Listas de Reproducción"
+          "title": "Listas de reproducción"
         },
         "releases": {
           "description": "Los lanzamientos musicales recientes.",
@@ -8281,14 +8989,14 @@
         "descr": "Recibe feedback o tutorías directas de expertos en música electrónica en un par de clics.",
         "gear": {
           "description": "Encuentra equipos, instrumentos y usados únicos.",
-          "title": "Equipos Musicales"
+          "title": "Equipos musicales"
         },
         "merch": {
           "description": "Pilla ropa, objetos y merch edición limitada.",
           "title": "Merch"
         },
         "music": {
-          "description": "Baja tracks, compra discos en formato fisico y lanzamientos exclusivos.",
+          "description": "Descarga tracks, compra discos y descubre lanzamientos exclusivos.",
           "title": "Música"
         },
         "performers": {
@@ -8303,37 +9011,84 @@
       }
     },
     "messages": {
-      "cancel": "Cancelar",
-      "create_conversation": "Nuevo Mensaje",
-      "loading": "Cargando mensajes...",
-      "new_conversation": "Nueva Conversación",
-      "new_message": "Nuevo Mensaje",
-      "no_conversations": "No hay conversaciones",
-      "no_conversations_desc": "Empieza una conversación con otros",
-      "no_messages": "No hay mensajes",
-      "no_messages_desc": "Envía un mensaje a otros usuarios",
-      "no_participants_found": "No hay participantes",
+      "action": {
+        "active": "Reabrir",
+        "archived": "Archivar conversación",
+        "closed": "Cerrar conversación"
+      },
+      "back": "Volver a mensajes",
+      "booking": "Ver reserva",
+      "choose": "Elige una conversación",
+      "clear": "Borrar búsqueda",
+      "clear_filters": "Limpiar filtros",
+      "details": "Detalles de la conversación",
+      "error": "Error en los mensajes",
+      "filter": "Filtrar conversaciones",
+      "filter_all": "Todas",
+      "filter_archived": "Archivadas",
+      "filter_closed": "Cerradas",
+      "filter_unread": "Sin leer",
+      "latest": "Ir al último mensaje",
+      "links": "Enlaces compartidos",
+      "load_error": "No pudimos cargar los datos.",
+      "loading": "Cargando mensajes…",
+      "manage": "Administrar conversación",
+      "manage_help": "Al archivar o cerrar la conversación, todos podrán leerla y las respuestas quedarán pausadas hasta que la reabras.",
+      "message": "Mensaje",
+      "new_message": "Nuevo mensaje",
+      "no_conversations": "Aún no hay conversaciones",
+      "no_links": "No hay enlaces en los mensajes cargados.",
+      "no_messages": "Envía el primer mensaje",
+      "no_participants_found": "No encontramos a nadie con ese nombre.",
+      "no_results": "No hay conversaciones que coincidan.",
       "notifications": {
-        "created": "Creado",
-        "message_error": "Error al enviar mensaje",
-        "message_sent": "Mensaje enviado",
-        "status_updated": "Estado actualizado"
+        "error": {
+          "create": "No pudimos iniciar la conversación. Vuelve a intentarlo."
+        }
       },
+      "older": "Ver mensajes anteriores",
+      "participants": "Participantes",
       "placeholders": {
-        "message": "Mensajes",
-        "participants": "Participantes",
-        "search": "Buscar",
-        "subject": "Asunto"
+        "message": "Escribe tu mensaje…",
+        "participants": "Buscar por nombre o usuario",
+        "subject": "¿De qué quieres hablar?"
       },
-      "reply": "Nuevo Mensaje",
-      "search": "Buscar Mensajes",
+      "proposal": "Ver propuesta",
+      "readonly": {
+        "archived": "Conversación archivada. Solo lectura.",
+        "closed": "Conversación cerrada. Solo lectura."
+      },
+      "reply": "Escribe una respuesta…",
+      "required_message": "Escribe un mensaje.",
+      "required_recipients": "Elige al menos una persona.",
+      "required_subject": "Agrega un asunto.",
+      "retry": "Reintentar",
+      "role": {
+        "member": "Participante",
+        "owner": "Administrador"
+      },
+      "search": "Buscar conversaciones",
+      "search_hint": "Escribe al menos dos caracteres.",
+      "searching": "Buscando…",
       "send": "Enviar",
-      "start_conversation": "Nuevo Mensaje",
+      "send_error": "No pudimos enviar tu mensaje. Vuelve a intentarlo.",
       "status": {
-        "active": "Activo",
-        "archived": "Archivado"
+        "active": "Activa",
+        "archived": "Archivada",
+        "closed": "Cerrada"
       },
-      "title": "Mensajes"
+      "status_error": "No pudimos cambiar el estado.",
+      "subject": "Asunto",
+      "title": "Mensajes",
+      "to": "Para",
+      "today": "Hoy",
+      "unavailable": "Conversación no disponible",
+      "unread_count": {
+        "one": "Un mensaje sin leer",
+        "other": "%{count} mensajes sin leer"
+      },
+      "yesterday": "Ayer",
+      "you": "Tú"
     },
     "more": "Más",
     "music": {
@@ -8356,10 +9111,11 @@
       }
     },
     "music_library_layout": {
+      "collapse_library": "Contraer biblioteca",
       "create": "Crear",
       "create_playlist": {
         "cancel": "Cancelar",
-        "description": "Crea una playlist nueva sin salir del layout principal.",
+        "description": "Dale un nombre y elige el tipo de lanzamiento.",
         "description_label": "Descripción",
         "description_placeholder": "Opcional",
         "error_description": "No se pudo crear la playlist.",
@@ -8569,13 +9325,20 @@
       "purchase_includes": "Incluye transmisión ilimitada a través de la app %{app_name}, más descarga de alta calidad en MP3, FLAC"
     },
     "player_queue": {
-      "clear_all": "Vaciar fila",
-      "description": "Tu fila de reproducción actual.",
-      "empty": "La fila está vacía.",
-      "loading": "Cargando fila...",
-      "open": "Abrir fila de reproducción",
-      "remove_track": "Quitar track de la fila",
-      "title": "Fila de reproducción"
+      "clear": "Vaciar",
+      "clear_all": "Vaciar cola",
+      "description": "Reproduce o quita pistas de tu cola.",
+      "empty": "La cola está vacía.",
+      "error": "No se pudo cargar la cola.",
+      "heading": "Cola",
+      "loading": "Cargando cola…",
+      "open": "Abrir cola de reproducción",
+      "paused": "En pausa",
+      "previous": "Anteriores",
+      "queued": "En la cola",
+      "remove_track": "Quitar de la cola",
+      "title": "Cola de reproducción",
+      "undo": "Deshacer"
     },
     "playlists": {
       "add_to_playlists": "Añadir a lista",
@@ -10363,6 +11126,50 @@
       }
     },
     "sessions": {
+      "access": {
+        "back_to_login": "Volver al inicio de sesión",
+        "check_email": "Revisa tu correo",
+        "confirm_next": "Ábrelo para activar tu cuenta.",
+        "email_example": "nombre@ejemplo.com",
+        "forgot_hint": "Ingresa el correo de tu cuenta y te enviaremos un enlace para cambiar la contraseña.",
+        "forgot_title": "Recupera tu contraseña",
+        "form_error": "No pudimos cargar el formulario.",
+        "hide_confirmation": "Ocultar confirmación de contraseña",
+        "hide_current_password": "Ocultar contraseña actual",
+        "hide_password": "Ocultar contraseña",
+        "invalid_confirmation": "Este enlace de activación ya no es válido. Ingresa tu correo para pedir otro.",
+        "invalid_hint": "Este enlace ya se usó o caducó. Pide otro para cambiar tu contraseña.",
+        "invalid_title": "Enlace no válido",
+        "link_sent": "Enviamos un enlace a",
+        "minimum": "Mínimo %{length} caracteres",
+        "new_link": "Pedir otro enlace",
+        "new_password": "Nueva contraseña",
+        "new_password_hint": "Elige una nueva contraseña y escríbela dos veces para confirmarla.",
+        "not_received": "¿No te llegó el correo?",
+        "open_mail": "Abrir Gmail",
+        "resend": "Reenviar enlace",
+        "resend_hint": "Ingresa el correo que usaste al registrarte para recibir otro enlace de activación.",
+        "resend_title": "Confirma tu cuenta",
+        "reset_next": "Ábrelo para elegir una nueva contraseña.",
+        "retry": "Volver a intentar",
+        "send": "Enviar enlace",
+        "send_error": "No pudimos enviar el enlace. Revisa el correo que ingresaste y vuelve a intentarlo.",
+        "sending": "Enviando…",
+        "show_confirmation": "Mostrar confirmación de contraseña",
+        "show_current_password": "Mostrar contraseña actual",
+        "show_password": "Mostrar contraseña",
+        "steps": {
+          "email": "Correo",
+          "password": "Contraseña",
+          "username": "Usuario"
+        },
+        "update": "Guardar contraseña",
+        "update_error": "No pudimos actualizar tu contraseña. Vuelve a intentarlo.",
+        "updated": "Contraseña actualizada",
+        "updated_hint": "Ya puedes iniciar sesión con tu nueva contraseña.",
+        "updating": "Guardando…",
+        "username_hint": "Usa al menos 3 caracteres. Puedes incluir letras, números, guiones y guiones bajos."
+      },
       "discord": "Iniciar sesión con Discord",
       "email": {
         "invalid": "Correo electrónico inválido",
@@ -10382,7 +11189,7 @@
         "login_link": "Iniciar sesión",
         "navigation": {
           "back": "Atrás",
-          "complete": "Completar Registro",
+          "complete": "Crear cuenta",
           "next": "Siguiente"
         },
         "progress": {
@@ -10400,7 +11207,7 @@
             "required": "El correo electrónico es requerido"
           },
           "password": {
-            "confirm_label": "Confirmar Contraseña",
+            "confirm_label": "Confirmar contraseña",
             "confirm_required": "Por favor confirma tu contraseña",
             "label": "Crea una contraseña",
             "min_length": "La contraseña debe tener al menos 6 caracteres",
@@ -10422,8 +11229,8 @@
             "title": "Error"
           },
           "success": {
-            "message": "Tu cuenta ha sido creada exitosamente",
-            "title": "¡Bienvenido a bordo! 🎉"
+            "message": "Ya puedes usar tu cuenta.",
+            "title": "Cuenta creada"
           }
         }
       },
@@ -10439,8 +11246,8 @@
           "title": "Error"
         },
         "success": {
-          "message": "Has iniciado sesión exitosamente",
-          "title": "¡Bienvenido de nuevo! 👋"
+          "message": "Iniciaste sesión.",
+          "title": "Bienvenido de nuevo"
         }
       }
     },
@@ -10933,7 +11740,7 @@
       "artist": "Artista",
       "auth_follow_required_description": "Inicia sesión para seguir artistas",
       "collapse_panel": "Contraer panel",
-      "empty_queue": "No hay más canciones en la fila.",
+      "empty_queue": "No hay más pistas en la cola.",
       "error_title": "Error",
       "expand_panel": "Expandir panel",
       "follow": "Seguir",
@@ -10947,12 +11754,12 @@
       "hide_panel": "Ocultar panel del track",
       "likes_badge": "%{count} me gusta",
       "likes_label": "Likes",
-      "loading_queue": "Cargando fila...",
+      "loading_queue": "Cargando cola…",
       "media_type_audio": "Audio",
       "media_type_video": "Video",
-      "next_in_queue": "Siguiente en la fila...",
+      "next_in_queue": "A continuación",
       "now_playing_label": "Reproduciendo ahora",
-      "open_queue": "Abrir la fila de reproducción",
+      "open_queue": "Abrir la cola de reproducción",
       "share_description": "Escucha %{title} de %{artist} en Rauversion",
       "share_track": "Compartir track",
       "single_fallback": "Single",
@@ -11224,7 +12031,7 @@
           "title": "¿Qué vas a publicar?"
         },
         "controls": {
-          "clear_all": "Limpiar Todo",
+          "clear_all": "Quitar todos",
           "complete": "Completado",
           "create_playlist": "Crear una lista de reproducción con estas pistas",
           "playlist_privacy": "Privacidad de la playlist",
@@ -11242,7 +12049,9 @@
           "privacy": "Privacidad",
           "private": "Privado",
           "public": "Público",
-          "start_upload": "Iniciar Subida",
+          "remove": "Quitar %{name}",
+          "retry": "Reintentar",
+          "start_upload": "Iniciar subida",
           "uploading": "Subiendo...",
           "waiting": "Esperando..."
         },
@@ -11253,9 +12062,12 @@
           "title": "DJ sets y mixes en Rauversion"
         },
         "form": {
+          "change_cover": "Cambiar portada",
+          "cover": "Subir portada",
           "description": "Descripción",
-          "private_track": "Pista Privada",
-          "save": "Guardar Todas las Pistas",
+          "heading": "Detalles de la publicación",
+          "private_track": "Track privado",
+          "save": "Guardar y continuar",
           "tags": "Etiquetas",
           "tags_placeholder": "Seleccionar etiquetas",
           "title": "Título"
@@ -11271,8 +12083,10 @@
         "messages": {
           "artist_interest_submitted": "Tu interés en convertirte en artista fue enviado. Revisaremos tu solicitud pronto.",
           "audio_only": "Solo se permiten archivos de audio",
+          "copy_error": "No se pudo copiar el enlace.",
           "cover_error": "Error al subir la imagen de portada",
           "error_title": "Error",
+          "file_error": "No se pudo subir este archivo.",
           "file_too_large": "Los archivos no pueden superar los %{size}MB.",
           "invalid_files": "Archivos inválidos",
           "invalid_label_artist": "debe ser un artista activo de tu sello en este sitio",
@@ -11288,19 +12102,28 @@
           "upload_success": "Se subieron %{count} archivo(s) exitosamente"
         },
         "share": {
-          "copy_link": "Copiar Enlace",
+          "another": "Subir más archivos",
+          "copy_link": "Copiar enlace",
           "copy_playlist_link": "Copiar enlace de la playlist",
           "go_to_playlist": "Ir a la playlist",
           "go_to_track": "Ir a la pista",
           "share": "Compartir",
-          "share_twitter": "Compartir en Twitter",
+          "share_twitter": "Compartir en X",
           "upload_complete": "Subida completada"
         },
+        "steps": {
+          "category": "Categoría",
+          "info": "Detalles",
+          "label": "Pasos de la publicación",
+          "share": "Compartir",
+          "upload": "Archivos"
+        },
         "upload": {
-          "button": "Subir archivos de audio o video",
+          "button": "Elegir audio o video",
           "change_category": "Cambiar categoría",
+          "drop": "Arrastra tus archivos aquí",
           "or_drop": "o arrastra y suelta",
-          "size_limit": "Archivos de hasta %{size}MB",
+          "size_limit": "Hasta %{size} MB por archivo",
           "subtitle": "Proporciona FLAC, WAV, ALAC o AIFF para la mejor calidad de audio",
           "subtitle_by_category": {
             "dj_set": "Los mixes y radio shows se publicarán sin monetización y sin descarga directa.",
@@ -11396,9 +12219,10 @@
       "upload_label": "Subir %{name}"
     },
     "user_settings": {
+      "discard": "Descartar cambios",
       "email": {
         "buttons": {
-          "update": "Actualizar Email"
+          "update": "Cambiar correo"
         },
         "form": {
           "email": {
@@ -11407,16 +12231,19 @@
         },
         "messages": {
           "error": "No se pudo actualizar el email",
-          "success": "Email actualizado exitosamente"
+          "success": "Revisa tu nuevo correo para confirmar el cambio."
         },
-        "subtitle": "Actualiza tu dirección de email. Necesitarás verificar cualquier nueva dirección de email.",
-        "title": "Configuración de Email"
+        "pending": "Falta confirmar la dirección %{email}. Tu correo actual seguirá activo hasta que la confirmes.",
+        "subtitle": "Para cambiar tu correo, ingresa tu contraseña actual y confirma la nueva dirección desde tu bandeja de entrada.",
+        "title": "Correo electrónico",
+        "unchanged": "Ingresa una dirección distinta de la actual."
       },
       "integrations": {
         "buttons": {
           "connect": "Conectar",
           "disconnect": "Desconectar"
         },
+        "confirm": "Se quitará la conexión de %{name} con tu cuenta. Puedes volver a conectarla más adelante.",
         "connected_with": "Conectado con ID",
         "messages": {
           "error": "No se pudo conectar",
@@ -11444,13 +12271,16 @@
             "name": "Zoom"
           }
         },
-        "subtitle": "Conecta tu cuenta con otros servicios para desbloquear funciones adicionales",
+        "remove_error": "No pudimos desconectar el servicio.",
+        "removed": "Conexión eliminada.",
+        "subtitle": "Gestiona los servicios conectados a tu cuenta.",
         "title": "Integraciones"
       },
       "invitations": {
         "buttons": {
-          "send": "Enviar Invitación"
+          "send": "Enviar invitación"
         },
+        "copy": "Copiar correo",
         "form": {
           "email": {
             "label": "Email",
@@ -11462,26 +12292,47 @@
           }
         },
         "messages": {
+          "copy_error": "No pudimos copiar el correo.",
+          "copy_success": "Correo copiado",
           "error": "No se pudieron enviar las invitaciones",
-          "success": "Invitaciones enviadas exitosamente"
+          "success": "Invitación enviada"
         },
         "sent": {
+          "empty": "Todavía no has enviado invitaciones.",
           "status": {
             "accepted": "Aceptada el %{date}",
             "not_sent": "No enviada aún",
             "pending": "Enviada el %{date}"
           },
           "subtitle": "Rastrea el estado de tus invitaciones enviadas",
-          "title": "Invitaciones Enviadas"
+          "title": "Invitaciones enviadas"
         },
         "subtitle": "Invita a otros usuarios a unirse a la plataforma",
-        "title": "Enviar Invitaciones"
+        "title": "Invitaciones"
+      },
+      "load_error": "No pudimos cargar la configuración.",
+      "loading": "Cargando configuración",
+      "nav": {
+        "account": "Cuenta",
+        "creator": "Herramientas de creador",
+        "email": "Correo electrónico",
+        "integrations": "Integraciones",
+        "invitations": "Invitaciones",
+        "notifications": "Notificaciones",
+        "podcast": "Podcast",
+        "profile": "Perfil",
+        "radio": "Radio en vivo",
+        "security": "Contraseña",
+        "social_links": "Página de enlaces",
+        "stripe": "Pagos con Stripe",
+        "title": "Configuración",
+        "transbank": "Transbank"
       },
       "notifications": {
         "form": {
           "labels": {
-            "app": "Notificaciones en la App",
-            "email": "Notificaciones por Email"
+            "app": "App",
+            "email": "Correo"
           },
           "sections": {
             "comments": {
@@ -11490,7 +12341,7 @@
             },
             "likes_plays": {
               "description": "Cuando alguien da me gusta o reproduce tu contenido",
-              "title": "Me gusta y Reproducciones"
+              "title": "Me gusta y reproducciones"
             },
             "messages": {
               "description": "Cuando recibes nuevos mensajes",
@@ -11498,11 +12349,11 @@
             },
             "new_follower": {
               "description": "Cuando alguien te sigue",
-              "title": "Nuevo Seguidor"
+              "title": "Nuevos seguidores"
             },
             "new_posts": {
               "description": "Cuando alguien que sigues publica nuevo contenido",
-              "title": "Nuevas Publicaciones"
+              "title": "Nuevas publicaciones"
             },
             "reposts": {
               "description": "Cuando alguien repostea tu contenido",
@@ -11510,7 +12361,7 @@
             },
             "suggested": {
               "description": "Recomendaciones basadas en tus intereses",
-              "title": "Contenido Sugerido"
+              "title": "Contenido sugerido"
             }
           }
         },
@@ -11518,20 +12369,20 @@
           "error": "No se pudieron actualizar las preferencias de notificación",
           "success": "Preferencias de notificación actualizadas exitosamente"
         },
-        "subtitle": "Gestiona tus preferencias de notificaciones por email y en la aplicación",
-        "title": "Configuración de Notificaciones por Email y App"
+        "subtitle": "Elige dónde recibir cada aviso. Los cambios se guardan al instante.",
+        "title": "Notificaciones"
       },
       "podcast": {
         "buttons": {
           "save": "Guardar cambios",
-          "view_site": "Ver Sitio"
+          "view_site": "Ver podcast"
         },
         "form": {
           "about": {
             "label": "Acerca de"
           },
           "active": {
-            "label": "Perfil de Podcaster Activo"
+            "label": "Activar perfil de podcast"
           },
           "avatar": {
             "help": "Recomendado: Imagen cuadrada, mínimo 400x400px",
@@ -11559,7 +12410,7 @@
             "stitcher": {
               "label": "URL de Stitcher"
             },
-            "title": "Enlaces de Distribución"
+            "title": "Enlaces de distribución"
           },
           "title": {
             "label": "Título"
@@ -11571,20 +12422,26 @@
           "load_error": "No se pudieron cargar las configuraciones de podcast.",
           "success": "Configuración de podcast actualizada exitosamente"
         },
-        "subtitle": "Configura tu perfil y ajustes de podcast.",
-        "title": "Configuración de Podcast"
+        "pending": "Guarda los cambios para publicar la nueva portada.",
+        "subtitle": "Edita tu presentación y los enlaces para escuchar tus episodios.",
+        "title": "Podcast"
       },
       "podcast_info": "Podcast Info",
       "podcaster_info": "Información de Podcaster",
       "profile": {
+        "add_header": "Añadir portada",
+        "crop": "Recortar imagen",
+        "edit_avatar": "Editar foto de perfil",
+        "edit_header": "Editar portada",
+        "edit_podcast": "Editar portada del podcast",
         "form": {
           "bio": {
             "help": "Escribe algunas frases sobre ti",
             "label": "Biografía"
           },
           "display_name": {
-            "help": "Este no tiene que ser tu nombre real, puede ser un nombre artístico o alias",
-            "label": "Nombre para Mostrar",
+            "help": "Puedes usar tu nombre artístico o un alias.",
+            "label": "Nombre público",
             "placeholder": "El nombre que se mostrará en tu perfil y en la plataforma"
           },
           "images": {
@@ -11608,8 +12465,8 @@
             "last": "Apellido"
           },
           "username": {
-            "hide": "Ocultar nombre de usuario en la página de perfil",
-            "label": "Nombre de Usuario",
+            "hide": "Ocultar mi nombre de usuario en el perfil",
+            "label": "Nombre de usuario",
             "prefix": "Rauversion"
           }
         },
@@ -11618,11 +12475,14 @@
           "success": "Perfil actualizado exitosamente"
         },
         "subtitle": "Actualiza tu información personal y detalles del perfil",
-        "title": "Información del Perfil"
+        "title": "Editar perfil",
+        "upload": "Subir imagen",
+        "username_required": "Ingresa un nombre de usuario.",
+        "view": "Ver perfil"
       },
       "radio": {
         "buttons": {
-          "save": "Guardar señal live",
+          "save": "Guardar señal",
           "saving": "Guardando señal…",
           "view": "Ver mi radio"
         },
@@ -11630,40 +12490,43 @@
         "disable_help": "Para apagar la página de radio, borra la URL y vuelve a guardar.",
         "form": {
           "stream_url": {
-            "help": "Usa el mount directo de audio, por ejemplo http://radio.example.com:8000/live.mp3.",
-            "label": "URL live de Icecast"
+            "help": "Usa el enlace directo a la transmisión de audio.",
+            "label": "URL pública de Icecast"
           }
         },
         "messages": {
           "error": "No pudimos guardar la URL de Icecast. Usa una URL HTTP o HTTPS completa.",
-          "success": "Tu página pública de radio está lista.",
+          "success": "Configuración de radio guardada.",
           "success_title": "Señal conectada"
         },
         "metadata": {
-          "description": "Rauversion deriva el endpoint de estado desde el host del stream y refresca artista, título y cantidad de oyentes.",
-          "title": "Metadata now-playing automática"
+          "description": "Actualizamos el artista, el título y la cantidad de oyentes con los datos de Icecast.",
+          "title": "Sonando ahora"
         },
-        "subtitle": "Pega la URL pública del mount live. Rauversion creará tu página de radio y actualizará automáticamente la metadata de Icecast.",
-        "title": "Radio en Vivo"
+        "subtitle": "Conecta tu señal de Icecast para compartir una página de radio en vivo.",
+        "title": "Radio en vivo"
       },
+      "save": "Guardar cambios",
+      "saving": "Guardando…",
       "security": {
         "buttons": {
-          "update": "Actualizar Contraseña"
+          "update": "Cambiar contraseña"
         },
         "form": {
           "confirm_password": {
             "label": "Confirmar Contraseña"
           },
           "password": {
-            "label": "Contraseña Actual"
+            "label": "Contraseña actual"
           }
         },
         "messages": {
           "error": "No se pudo actualizar la contraseña",
           "success": "Contraseña actualizada exitosamente"
         },
-        "subtitle": "Actualiza tu contraseña para mantener tu cuenta segura.",
-        "title": "Configuración de Seguridad"
+        "required": "Ingresa tu contraseña actual.",
+        "subtitle": "Ingresa tu contraseña actual y elige una nueva.",
+        "title": "Contraseña"
       },
       "social_links": {
         "analytics": {
@@ -11735,7 +12598,28 @@
           },
           "subtitle": "Personaliza cómo aparece tu perfil en los motores de búsqueda.",
           "title": "Configuración SEO"
-        }
+        },
+        "title": "Página de enlaces",
+        "view": "Ver página"
+      },
+      "stripe": {
+        "cancel": "Cancelar",
+        "charges_enabled": "Cobros",
+        "choose": "Elige el país donde recibirás los pagos.",
+        "connect": "Conectar con Stripe",
+        "continue": "Continuar",
+        "country": "Selecciona un país",
+        "dashboard": "Abrir Stripe",
+        "details_submitted": "Datos de la cuenta",
+        "disabled": "Inactivos",
+        "enabled": "Activos",
+        "error": "No pudimos conectar con Stripe. Inténtalo de nuevo.",
+        "payouts_enabled": "Transferencias",
+        "pending": "Pendientes",
+        "status": "Estado de la cuenta",
+        "submitted": "Enviados",
+        "subtitle": "Conecta tu cuenta de Stripe para recibir pagos y gestionar tus transacciones.",
+        "title": "Pagos con Stripe"
       },
       "sub_account": "Información básica de la cuenta.",
       "sub_credentials": "Cambiar tus credenciales",
